@@ -60,8 +60,8 @@ Full taxonomy: [`docs/ai/frontend/structure.md`](./docs/ai/frontend/structure.md
 
 ## 4. The standard, and what this repo adds
 
-The universal rules live in one place:
-**[officina `standards/code.md`](https://github.com/AntonioVentilii/officina/blob/main/standards/code.md)**.
+The rules are in
+**[`docs/ai/code-standard.md`](./docs/ai/code-standard.md)**.
 Read it; this repo does not repeat it. What PandaMe adds on top:
 
 1. **Layering.** Component → `$lib/services/*.services.ts` → `$lib/api/*.api.ts`

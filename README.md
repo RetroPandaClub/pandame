@@ -20,7 +20,7 @@ entry point:
 
 - **[AGENTS.md](./AGENTS.md)**: universal entry for every AI agent; it
   links the shared
-  [officina code standard](https://github.com/AntonioVentilii/officina/blob/main/standards/code.md).
+  [code standard](./docs/ai/code-standard.md).
 - **[CLAUDE.md](./CLAUDE.md)**: a pointer to AGENTS.md for Claude Code.
 - **[docs/ai/](./docs/ai/README.md)**: long-form documentation (governance,
   PR and CI, frontend structure, patterns, reusability catalog, a11y,

@@ -1,9 +1,9 @@
 # Agent docs
 
 Long-form pages behind [`AGENTS.md`](../../AGENTS.md). Do not read them all:
-start from `AGENTS.md` and open the page its table names. The universal rules
+start from `AGENTS.md` and open the page its table names. The rules
 are in the
-[officina standard](https://github.com/AntonioVentilii/officina/blob/main/standards/code.md);
+[code standard](./code-standard.md);
 these pages only say what is specific to PandaMe.
 
 ```
