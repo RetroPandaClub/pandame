@@ -166,7 +166,7 @@ does not proxy calls to mainnet. Internet Identity, the ICP ledger and
 the satellite that hosts pandame's `profiles` datastore all run inside
 the local Docker container. The escrow Rust canister is **not**
 pre-installed there, so a working local setup needs the upstream
-[`../escrow/`](../escrow/) repo built and deployed into the same local
+[`../escrow/`](https://github.com/AntonioVentilii/escrow) repo built and deployed into the same local
 replica.
 
 1. **Start the local network:**
