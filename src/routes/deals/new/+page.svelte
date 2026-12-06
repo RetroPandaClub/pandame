@@ -19,9 +19,9 @@
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
 	import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
-	import { createAndFundDeal, DEFAULT_CREATION_FEE } from '$lib/services/deal.services';
+	import { createAndFundDeal, getFees } from '$lib/services/deal.services';
 	import { i18n } from '$lib/stores/i18n.store';
-	import type { Deal } from '$lib/types/deal';
+	import type { Deal, FeeSchedule } from '$lib/types/deal';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 	import { formatTokenAmount, msToNs, parseTokenAmount } from '$lib/utils/format.utils';
 
@@ -59,12 +59,25 @@
 			(counterpartyText.trim().length === 0 || counterparty !== undefined)
 	);
 
-	// Anti-spam creation fee — pulled at create time by the canister for
-	// every bound deal (recipient or payer pre-bound). Tip flows skip
-	// it. Mirrors `services::deals::create_deal` upstream.
+	// Anti-spam creation fee, pulled at create time by the canister for
+	// every bound deal (recipient or payer pre-bound). Tips skip it.
 	let isBound = $derived(counterparty !== undefined);
-	let creationFee = $derived(isBound ? DEFAULT_CREATION_FEE : 0n);
-	let totalAmount = $derived(amount !== undefined ? amount + token.fee + creationFee : undefined);
+	let fees = $state<FeeSchedule | undefined>(undefined);
+
+	// Loaded only once a counterparty is set: a tip has no fee to show.
+	$effect(() => {
+		if (!isBound || fees !== undefined) {
+			return;
+		}
+
+		getFees()
+			.then((schedule) => (fees = schedule))
+			.catch((err: unknown) => console.error('getFees failed:', err));
+	});
+	let creationFee = $derived(isBound ? fees?.creation_fee : 0n);
+	let totalAmount = $derived(
+		amount !== undefined && creationFee !== undefined ? amount + token.fee + creationFee : undefined
+	);
 
 	const submit = async () => {
 		if (!valid || amount === undefined || expiryNs === undefined) {
@@ -214,9 +227,13 @@
 				</dd>
 				<dt>{$i18n.create.summary_fee}</dt>
 				<dd class="text-right">{formatTokenAmount(token.fee, token)}</dd>
-				{#if creationFee > 0n}
+				{#if isBound}
 					<dt>{$i18n.create.summary_creation_fee}</dt>
-					<dd class="text-right">{formatTokenAmount(creationFee, token)}</dd>
+					<dd class="text-right">
+						{creationFee !== undefined
+							? formatTokenAmount(creationFee, token)
+							: $i18n.deals.row.none}
+					</dd>
 				{/if}
 				<dt class="font-sans font-medium">{$i18n.create.summary_total}</dt>
 				<dd class="text-right font-sans font-semibold">

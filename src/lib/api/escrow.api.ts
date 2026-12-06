@@ -209,6 +209,17 @@ export const getReliability = async ({
 	return await getReliability({ principal, ...queryParams });
 };
 
+export const getFees = async ({
+	identity,
+	...queryParams
+}: {
+	identity: Identity;
+} & QueryParams): Promise<EscrowDid.FeesView> => {
+	const { getFees } = await escrowCanister({ identity });
+
+	return await getFees(queryParams);
+};
+
 export const openDispute = async ({
 	identity,
 	dealId,
