@@ -40,7 +40,7 @@ concern before adding a file.
    user can hit gets copy in `i18n.errors.*` and a branch in
    [`escrow-error.utils.ts`](../../../../src/lib/utils/escrow-error.utils.ts).
 7. **UI.** The component calls the service and shows failures through
-   `friendlyEscrowError`.
+   `friendlyActionError`.
 8. **Tests.** Pure helpers always; services with branching via
    `vi.mock('$lib/api/escrow.api')`.
 9. **Catalog and gates.** Update [`../reusability.md`](../reusability.md),
