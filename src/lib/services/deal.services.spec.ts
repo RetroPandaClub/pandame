@@ -1,0 +1,59 @@
+import type { EscrowDid } from '$declarations';
+import * as escrowApi from '$lib/api/escrow.api';
+import * as ledgerApi from '$lib/api/icrc-ledger.api';
+import { ICP_TOKEN } from '$lib/constants/tokens.constants';
+import { createAndFundDeal, preApprovalAmount } from '$lib/services/deal.services';
+import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
+import { Principal } from '@icp-sdk/core/principal';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('$lib/api/escrow.api');
+vi.mock('$lib/api/icrc-ledger.api');
+vi.mock('$lib/stores/deals.store', () => ({ dealsStore: { upsert: vi.fn() } }));
+vi.mock('$lib/services/identity.services', () => ({
+	safeGetIdentityOnce: vi.fn(() => Promise.resolve(Ed25519KeyIdentity.generate()))
+}));
+
+const ledgerFee = 10_000n;
+const amount = 100_000_000n;
+const expiresAtNs = 1_000_000n;
+
+describe('deal.services', () => {
+	describe('preApprovalAmount', () => {
+		it('should cover a tip amount and the transfer_from fee', () => {
+			expect(preApprovalAmount({ role: 'tip-create', amount, ledgerFee })).toBe(
+				amount + ledgerFee + 1n
+			);
+		});
+	});
+
+	describe('createAndFundDeal', () => {
+		beforeEach(() => {
+			vi.clearAllMocks();
+			vi.mocked(ledgerApi.transactionFee).mockResolvedValue(ledgerFee);
+			vi.mocked(escrowApi.createDeal).mockResolvedValue({} as EscrowDid.DealView);
+		});
+
+		it('should approve the tip deposit before creating the tip', async () => {
+			await createAndFundDeal({ amount, expires_at_ns: expiresAtNs, token: ICP_TOKEN });
+
+			expect(ledgerApi.approve).toHaveBeenCalledWith(
+				expect.objectContaining({ amount: amount + ledgerFee + 1n, expiresAt: expiresAtNs })
+			);
+			expect(vi.mocked(ledgerApi.approve).mock.invocationCallOrder[0]).toBeLessThan(
+				vi.mocked(escrowApi.createDeal).mock.invocationCallOrder[0]
+			);
+		});
+
+		it('should still approve a two-party deal', async () => {
+			await createAndFundDeal({
+				amount,
+				expires_at_ns: expiresAtNs,
+				token: ICP_TOKEN,
+				recipient: Principal.anonymous()
+			});
+
+			expect(ledgerApi.approve).toHaveBeenCalledTimes(1);
+		});
+	});
+});

@@ -4,7 +4,7 @@ The patterns PandaMe really uses, each with an example to copy, and the
 anti-patterns already in the code so nobody copies them. If this page and
 `src/` disagree, the code wins: fix the page in the same PR.
 
-Stack: SvelteKit 2 (SPA, `adapter-static`), Svelte 5 runes, TypeScript,
+Stack: SvelteKit 3 (SPA, `adapter-static`), Svelte 5 runes, TypeScript,
 Tailwind v4 (no `tailwind.config.ts`), `@icp-sdk/auth` for Internet Identity,
 `@icp-sdk/core/agent` + `@dfinity/utils` `Canister<S>` for canisters,
 `@icp-sdk/canisters/ledger/icrc` for ledgers, `@icp-sdk/bindgen` for
@@ -140,7 +140,7 @@ route / component
 - Auth routes put `<AuthGuard />` at the top.
 - [`DevAuth.svelte`](../../../src/lib/components/DevAuth.svelte): `?dev=1` in
   `npm run dev` fakes a signed-in user for screenshots; it is gated on
-  `$app/environment`'s `dev`, so production builds drop it.
+  `$app/env`'s `dev`, so production builds drop it.
 
 ## Escrow domain
 
@@ -148,8 +148,10 @@ route / component
   [`tokens.constants.ts`](../../../src/lib/constants/tokens.constants.ts).
   It is ICP under `vite dev` / `vitest` and TESTICP in built artifacts.
   Tests may pin `ICP_TOKEN`. New tokens are added there, nowhere else.
-- **Funding:** tips fund atomically inside `create_deal`; two-party deals
-  fund in `create_deal` and `consent_deal`. The ICRC-2 allowance per role is
+- **Funding:** tips fund inside `create_deal` (the amount only, no reserve
+  and no creation fee); two-party deals fund in `create_deal` and
+  `consent_deal`. Every create and every consent that deposits needs an
+  allowance first. The ICRC-2 allowance per role is
   computed by [`preApprovalAmount`](../../../src/lib/services/deal.services.ts)
   (`tip-create`, `payer-create`, `recipient-create`, `recipient-consent`,
   `payer-consent`); its doc comment holds the formulas. The spender is always

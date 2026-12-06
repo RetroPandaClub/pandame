@@ -91,11 +91,11 @@
 
 	<Sheet paddingClass="px-[19px] pt-[28px] pb-[24px]" class="gap-[20px]">
 		<ChatBubble side="bot">
-			<span
-				>{$i18n.home.bot_greeting_prefix}<span class="font-medium"
-					>{$i18n.home.bot_greeting_brand}</span
-				>{$i18n.home.bot_greeting_suffix}</span
-			>
+			<span>
+				{$i18n.home.bot_greeting_prefix}<span class="font-medium">
+					{$i18n.home.bot_greeting_brand}
+				</span>{$i18n.home.bot_greeting_suffix}
+			</span>
 		</ChatBubble>
 
 		<ChatChoiceRow
