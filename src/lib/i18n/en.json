@@ -287,7 +287,7 @@
 			"reject_completion": "Reject completion",
 			"reclaim": "Reclaim",
 			"close_expired": "Close deal",
-			"close_expired_hint": "Missing signatures count as Yes: if nobody signed No the recipient is paid, if one party signed No a dispute opens.",
+			"close_expired_hint": "Missing signatures count as Yes: if nobody signed No the recipient is paid, one No opens a dispute, two Nos refund the payer.",
 			"view_dispute": "View dispute"
 		},
 		"status": {
