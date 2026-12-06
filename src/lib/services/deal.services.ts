@@ -34,11 +34,11 @@ interface CreateDealRequest {
 const opt = <T>(value: T | undefined): [] | [T] => toNullable(value);
 
 /**
- * Two-party deals need a pre-approval because `create_deal` pulls
- * funds in the same call; the exact amounts aren't known until the
- * deal is created, so we over-approve worst-case (harmless: the
- * canister pulls only what it needs and the leftover expires with
- * the deal). Tips skip pre-approval — they fund atomically.
+ * Every create needs a pre-approval because `create_deal` pulls the
+ * creator's deposit in the same call. Two-party amounts aren't known
+ * until the deal is created, so we over-approve worst-case (harmless:
+ * the canister pulls only what it needs and the leftover expires with
+ * the deal). A tip pulls only its amount.
  *
  * `{ created, funded }` is kept for call-site compatibility; for
  * two-party deals `funded` is the `Created` snapshot — it flips to
@@ -52,20 +52,18 @@ export const createAndFundDeal = async (
 	const ledger = createdLedger(token);
 	const role = inferCreateRole(request);
 
-	if (role !== 'tip-create') {
-		const ledgerFee = await ledgerApi.transactionFee({
-			identity,
-			ledgerCanisterId: token.ledgerCanisterId
-		});
+	const ledgerFee = await ledgerApi.transactionFee({
+		identity,
+		ledgerCanisterId: token.ledgerCanisterId
+	});
 
-		await ledgerApi.approve({
-			identity,
-			ledgerCanisterId: token.ledgerCanisterId,
-			amount: preApprovalAmount({ role, amount: request.amount, ledgerFee }),
-			spender: spenderAccount(),
-			expiresAt: request.expires_at_ns
-		});
-	}
+	await ledgerApi.approve({
+		identity,
+		ledgerCanisterId: token.ledgerCanisterId,
+		amount: preApprovalAmount({ role, amount: request.amount, ledgerFee }),
+		spender: spenderAccount(),
+		expiresAt: request.expires_at_ns
+	});
 
 	const created = await escrowApi.createDeal({
 		identity,
@@ -241,7 +239,7 @@ const worstCaseDisputeReservePerParty = (amount: bigint): bigint =>
 
 /** Each variant carries only the inputs its allowance math needs. */
 export type PreApprovalCall =
-	| { role: 'tip-create' }
+	| { role: 'tip-create'; amount: bigint; ledgerFee: bigint }
 	| { role: 'payer-create'; amount: bigint; ledgerFee: bigint }
 	| { role: 'recipient-create'; amount: bigint; ledgerFee: bigint }
 	| { role: 'recipient-consent'; disputeReservePerParty: bigint; ledgerFee: bigint }
@@ -257,14 +255,15 @@ export type PreApprovalCall =
  * `consent_deal` call. The `+1` tail covers an ICRC-2 approve
  * rounding edge: `icrc2_approve` charges its ledger fee from the
  * allowance itself, so an off-by-one would later trap as
- * `CreationFeeRequired` / `DisputeReserveRequired`. Create roles use
- * worst-case `DC/2` (no fee snapshot yet); consent roles read the
- * exact value off the deal.
+ * `CreationFeeRequired` / `DisputeReserveRequired`. Two-party create
+ * roles use worst-case `DC/2` (no fee snapshot yet); a tip carries no
+ * reserve and no creation fee; consent roles read the exact value off
+ * the deal.
  */
 export const preApprovalAmount = (call: PreApprovalCall): bigint => {
 	switch (call.role) {
 		case 'tip-create':
-			return 0n;
+			return call.amount + call.ledgerFee + 1n;
 		case 'payer-create': {
 			const dcHalf = worstCaseDisputeReservePerParty(call.amount);
 			return call.amount + dcHalf + DEFAULT_CREATION_FEE + 2n * call.ledgerFee + 1n;

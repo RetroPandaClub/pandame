@@ -1,7 +1,7 @@
 import { includeIgnoreFile } from '@eslint/compat';
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
-import importPlugin from 'eslint-plugin-import';
+import importPlugin from 'eslint-plugin-import-x';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 import { fileURLToPath } from 'node:url';
@@ -73,18 +73,18 @@ export default tseslint.config(
 	},
 	{
 		plugins: {
-			import: importPlugin
+			'import-x': importPlugin
 		},
 		rules: {
-			'import/no-duplicates': ['error', { 'prefer-inline': true }],
-			'import/no-relative-parent-imports': 'error'
+			'import-x/no-duplicates': ['error', { 'prefer-inline': true }],
+			'import-x/no-relative-parent-imports': 'error'
 		}
 	},
 	{
 		files: ['**/*.svelte', '*.svelte'],
 		rules: {
-			'import/order': ['error', { alphabetize: { order: 'asc' } }],
-			'import/no-duplicates': ['error', { 'prefer-inline': true }]
+			'import-x/order': ['error', { alphabetize: { order: 'asc' } }],
+			'import-x/no-duplicates': ['error', { 'prefer-inline': true }]
 		}
 	},
 	{
