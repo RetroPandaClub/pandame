@@ -34,9 +34,27 @@ export const friendlyEscrowError = (
 		return t.errors.creation_fee_required;
 	}
 
+	if ('Expired' in v) {
+		return t.errors.deal_expired;
+	}
+
 	if ('UnsupportedAsset' in v) {
 		return t.errors.unsupported_asset;
 	}
 
 	return error.message;
+};
+
+// What a failed escrow action shows: the mapped copy for an escrow
+// error, the raw message for anything else.
+export const friendlyActionError = (
+	err: unknown,
+	t: I18n,
+	token: Token = SETTLEMENT_TOKEN
+): string => {
+	if (err instanceof EscrowCanisterError) {
+		return friendlyEscrowError(err, t, token);
+	}
+
+	return err instanceof Error ? err.message : String(err);
 };

@@ -382,6 +382,7 @@ interface I18nErrors {
 	dispute_reserve_required: string;
 	creation_fee_required: string;
 	unsupported_asset: string;
+	deal_expired: string;
 }
 
 interface I18n {

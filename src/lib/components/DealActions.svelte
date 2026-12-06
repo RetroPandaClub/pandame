@@ -2,7 +2,6 @@
 	import { fromNullable } from '@dfinity/utils';
 	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
-	import { EscrowCanisterError } from '$lib/canisters/escrow.canister';
 	import Backdrop from '$lib/components/Backdrop.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
@@ -15,11 +14,18 @@
 		signNo,
 		signYes
 	} from '$lib/services/deal.services';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import { userStore } from '$lib/stores/user.store';
 	import type { Deal, DealSide } from '$lib/types/deal';
-	import { consentState, dealStatus, sideOf, signatureState } from '$lib/utils/deal.utils';
-	import { friendlyEscrowError } from '$lib/utils/escrow-error.utils';
+	import {
+		consentState,
+		dealStatus,
+		isExpired,
+		sideOf,
+		signatureState
+	} from '$lib/utils/deal.utils';
+	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 
 	interface Props {
 		deal: Deal;
@@ -48,21 +54,16 @@
 				: undefined
 	);
 	let isBound = $derived(fromNullable(deal.recipient) !== undefined);
-	let nowNs = $state(BigInt(Date.now()) * 1_000_000n);
-
-	$effect(() => {
-		const id = window.setInterval(() => {
-			nowNs = BigInt(Date.now()) * 1_000_000n;
-		}, 30_000);
-
-		return () => window.clearInterval(id);
-	});
-
-	let expired = $derived(deal.expires_at_ns <= nowNs);
+	let expired = $derived(isExpired(deal, $clockStore));
 	let disputeId = $derived(fromNullable(deal.dispute));
 
+	// The canister refuses a first consent, a signature and a tip claim
+	// once the deal has expired: the expiry rules settle it instead.
 	const canConsent = $derived(
-		mySide !== 'unknown' && status === DealStatuses.Created && myConsent !== ConsentStates.Accepted
+		mySide !== 'unknown' &&
+			status === DealStatuses.Created &&
+			myConsent !== ConsentStates.Accepted &&
+			!expired
 	);
 	const canReject = $derived(
 		mySide !== 'unknown' && status === DealStatuses.Created && myConsent !== ConsentStates.Rejected
@@ -73,10 +74,13 @@
 		isBound &&
 			mySide !== 'unknown' &&
 			status === DealStatuses.Funded &&
-			mySignature === SignatureStates.Empty
+			mySignature === SignatureStates.Empty &&
+			!expired
 	);
 	// Tip-only entrypoint; bound recipients use `signYes` / `signNo`.
-	const canAccept = $derived(!isBound && mySide === 'recipient' && status === DealStatuses.Funded);
+	const canAccept = $derived(
+		!isBound && mySide === 'recipient' && status === DealStatuses.Funded && !expired
+	);
 	const canReclaim = $derived(mySide === 'payer' && status === DealStatuses.Funded && expired);
 	const canViewDispute = $derived(disputeId !== undefined);
 
@@ -87,12 +91,7 @@
 		try {
 			await action();
 		} catch (err) {
-			error =
-				err instanceof EscrowCanisterError
-					? friendlyEscrowError(err, $i18n)
-					: err instanceof Error
-						? err.message
-						: String(err);
+			error = friendlyActionError(err, $i18n);
 			console.error(`${op} failed:`, err);
 		} finally {
 			progress = false;
