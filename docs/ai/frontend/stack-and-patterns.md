@@ -4,7 +4,7 @@ The patterns PandaMe really uses, each with an example to copy, and the
 anti-patterns already in the code so nobody copies them. If this page and
 `src/` disagree, the code wins: fix the page in the same PR.
 
-Stack: SvelteKit 2 (SPA, `adapter-static`), Svelte 5 runes, TypeScript,
+Stack: SvelteKit 3 (SPA, `adapter-static`), Svelte 5 runes, TypeScript,
 Tailwind v4 (no `tailwind.config.ts`), `@icp-sdk/auth` for Internet Identity,
 `@icp-sdk/core/agent` + `@dfinity/utils` `Canister<S>` for canisters,
 `@icp-sdk/canisters/ledger/icrc` for ledgers, `@icp-sdk/bindgen` for
