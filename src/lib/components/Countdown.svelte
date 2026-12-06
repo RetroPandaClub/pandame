@@ -74,7 +74,7 @@
 
 <time datetime={new Date(target).toISOString()} class="font-mono tabular-nums {toneClass}">
 	{#if expired}
-		{expiredLabel ?? $i18n.deals.status.refunded}
+		{expiredLabel ?? $i18n.core.text.ended}
 	{:else}
 		{display}
 	{/if}

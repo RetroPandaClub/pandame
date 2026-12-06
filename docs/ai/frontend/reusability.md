@@ -106,6 +106,7 @@ an icon library.
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `user.store`         | `userStore`: `User \| null \| undefined`                                                                                         |
 | `i18n.store`         | `i18n` (`$i18n.*`, `init`, `switchLang`), `I18nStore`                                                                            |
+| `clock.store`        | `clockStore`: current time in ns, ticking every second while subscribed; expiry gates read it                                    |
 | `deals.store`        | `dealsStore`: `set`, `upsert`, `remove`, `reset`                                                                                 |
 | `disputes.store`     | `disputesStore`: `set`, `upsert`, `remove`, `reset`                                                                              |
 | `profile.store`      | `profileStore`: `set`, `reset`                                                                                                   |
@@ -148,7 +149,7 @@ Canister IDs for deployed canisters are in
 | `deal.utils`         | `dealStatus`, `consentState`, `signatureState`, `isTerminal`, `isExpired`, `sideOf`, `isFullyConsented` **(unused)**                                                                   |
 | `dispute.utils`      | `disputePhase`, `phaseName`, `voteName`, `outcomeName`, `tallyOf`, `withdrawnVote`, `isOnPanel`, `myVote`, `VOTE_CC` / `VOTE_IC` / `VOTE_ABSTAIN`, `voteFromName`, `isSettlingOutcome` |
 | `arbitrator.utils`   | `arbitratorStatus`, `statusName`, `statusFromName`, `arbitratorScore`                                                                                                                  |
-| `escrow-error.utils` | `friendlyEscrowError(err, $i18n, token?)`: canister error to translated copy                                                                                                           |
+| `escrow-error.utils` | `friendlyActionError(err, $i18n, token?)`: any action error to copy; `friendlyEscrowError(err, $i18n, token?)`: canister error to translated copy                                      |
 | `events.utils`       | `emit({ message, detail? })` for typed project events                                                                                                                                  |
 | `storage.utils`      | `get`, `set`, `del` over `localStorage`, browser-safe                                                                                                                                  |
 | `clipboard.utils`    | `copyToClipboard(text)`: returns `true` / `false`; the caller owns the feedback                                                                                                        |

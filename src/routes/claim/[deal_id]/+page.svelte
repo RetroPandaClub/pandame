@@ -14,9 +14,11 @@
 	import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
 	import { userSignedIn } from '$lib/derived/user.derived';
 	import { acceptDeal, getClaimableDeal } from '$lib/services/deal.services';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { ClaimableDeal, Deal } from '$lib/types/deal';
-	import { dealStatus } from '$lib/utils/deal.utils';
+	import { dealStatus, isExpired } from '$lib/utils/deal.utils';
+	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 
 	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
 	let claimCode = $derived(page.url.searchParams.get('code') ?? undefined);
@@ -63,7 +65,7 @@
 		try {
 			claimed = await acceptDeal({ dealId, claimCode });
 		} catch (err) {
-			claimError = err instanceof Error ? err.message : String(err);
+			claimError = friendlyActionError(err, $i18n);
 			console.error('acceptDeal failed:', err);
 		} finally {
 			progress = false;
@@ -191,9 +193,13 @@
 			</p>
 		{/if}
 
-		<Button onclick={claim} loading={progress} fullWidth>
-			{$i18n.claim.submit}
-		</Button>
+		{#if isExpired(preview, $clockStore)}
+			<p class="text-body2 text-muted" role="note">{$i18n.errors.deal_expired}</p>
+		{:else}
+			<Button onclick={claim} loading={progress} fullWidth>
+				{$i18n.claim.submit}
+			</Button>
+		{/if}
 	{:else}
 		<p class="text-body2 text-muted" aria-live="polite">{$i18n.claim.loading_preview}</p>
 	{/if}

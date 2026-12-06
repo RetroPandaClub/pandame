@@ -2,7 +2,6 @@
 	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { EscrowCanisterError } from '$lib/canisters/escrow.canister';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import Backdrop from '$lib/components/Backdrop.svelte';
@@ -23,7 +22,7 @@
 	import { createAndFundDeal, getFees } from '$lib/services/deal.services';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, FeeSchedule } from '$lib/types/deal';
-	import { friendlyEscrowError } from '$lib/utils/escrow-error.utils';
+	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 	import { formatTokenAmount, msToNs, parseTokenAmount } from '$lib/utils/format.utils';
 
 	type Mode = 'pay' | 'receive';
@@ -107,18 +106,11 @@
 
 			createdDeal = funded;
 		} catch (err) {
-			error = friendlyError(err);
+			error = friendlyActionError(err, $i18n, token);
 		} finally {
 			progress = false;
 		}
 	};
-
-	function friendlyError(err: unknown): string {
-		if (err instanceof EscrowCanisterError) {
-			return friendlyEscrowError(err, $i18n, token);
-		}
-		return err instanceof Error ? err.message : String(err);
-	}
 
 	const closeShare = async () => {
 		createdDeal = undefined;
