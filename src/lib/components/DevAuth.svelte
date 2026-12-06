@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser, dev } from '$app/environment';
+	import { browser, dev } from '$app/env';
 	import { userStore } from '$lib/stores/user.store';
 	import type { User } from '$lib/types/user';
 

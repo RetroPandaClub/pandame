@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { nonNullish } from '@dfinity/utils';
 
 export const set = <T>({ key, value }: { key: string; value: T }) => {

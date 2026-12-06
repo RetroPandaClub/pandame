@@ -6,7 +6,6 @@
 		"./e2e/",
 		"./eslint.config.js",
 		"./playwright.config.ts",
-		"./svelte.config.js",
 		"./vite.config.ts",
 		"./vitest.config.ts",
 		"./vitest.setup.ts"

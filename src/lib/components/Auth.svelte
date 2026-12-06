@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { browser, dev } from '$app/environment';
+	import { browser, dev } from '$app/env';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { initAuth, watchAuth } from '$lib/services/auth.services';
 	import { ensureProfile } from '$lib/services/profile.services';

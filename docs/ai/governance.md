@@ -37,7 +37,7 @@ and the PR body calls the change out.
 | `package.json` (dependencies), `package-lock.json`                                                           | A new or upgraded dependency needs explicit approval.                                           |
 | `icp.yaml`, `.icp/data/mappings/**`, `dfx.json`                                                              | Canister IDs and recipes. Losing the mapping loses the canisters.                               |
 | `src/profiles/**`                                                                                            | The profiles canister; schema drift breaks stored profiles. See [backend](./backend/README.md). |
-| `eslint.config.js`, `.prettierrc`, `.prettierignore`, `tsconfig*.json`, `svelte.config.js`, `vite.config.ts` | Lint, format, TS and build policy.                                                              |
+| `eslint.config.js`, `.prettierrc`, `.prettierignore`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts` | Lint, format, TS and build policy.                                                              |
 | `scripts/{did,import-candid,compile-idl-js}.sh`, `scripts/lib/**`                                            | Bindings pipeline.                                                                              |
 | `static/.ic-assets.json5`                                                                                    | Asset canister headers (CSP, caching).                                                          |
 | `AntonioVentilii/escrow` (`../escrow/**`)                                                                    | External repo. Open it as its own workspace and follow its README.                              |

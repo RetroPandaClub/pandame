@@ -19,7 +19,7 @@ end-to-end (`e2e.yml`). The profiles canister has none yet; see
   and `src/lib/services/deal.services.spec.ts` (a service with its api
   modules mocked).
   [`storage.utils.spec.ts`](../../../src/lib/utils/storage.utils.spec.ts) is
-  the model: a hoisted `vi.mock('$app/environment', …)`, one `describe` per
+  the model: a hoisted `vi.mock('$app/env', …)`, one `describe` per
   module, nested per function, one `it` per behaviour.
 
 | Test                                                     | Skip                          |
