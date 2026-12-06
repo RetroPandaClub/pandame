@@ -1,8 +1,31 @@
-import { sveltekit } from '@sveltejs/kit/vite';
+import adapter from '@sveltejs/adapter-static';
+import { sveltekit, type Config } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+
+const { version } = JSON.parse(readFileSync(resolve('package.json'), 'utf-8'));
+
+// SvelteKit's own options; vitest.config.ts reads them from here too.
+export const kit: Config = {
+	preprocess: vitePreprocess(),
+	adapter: adapter({
+		fallback: 'index.html',
+		precompress: false
+	}),
+	version: {
+		name: version
+	},
+	alias: {
+		$lib: './src/lib',
+		$declarations: './src/declarations',
+		$routes: './src/routes',
+		$satellite: './src/satellite',
+		$root: './'
+	}
+};
 
 /**
  * The canister IDs `icp` records when it deploys, so a build carries the real
@@ -34,15 +57,7 @@ const canisterIdsFromMapping = (mode: string): Record<string, string> => {
 };
 
 export default defineConfig(({ mode }) => ({
-	plugins: [sveltekit(), tailwindcss()],
-	resolve: {
-		alias: {
-			$declarations: resolve('./src/declarations'),
-			$routes: resolve('./src/routes'),
-			$lib: resolve('./src/lib'),
-			$root: resolve('./')
-		}
-	},
+	plugins: [sveltekit(kit), tailwindcss()],
 	server: {
 		fs: {
 			allow: ['.']
@@ -61,7 +76,7 @@ export default defineConfig(({ mode }) => ({
 		}
 	},
 	worker: {
-		plugins: () => [sveltekit()],
+		plugins: () => [sveltekit(kit)],
 		format: 'es'
 	},
 	define: canisterIdsFromMapping(mode)
