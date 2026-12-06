@@ -391,7 +391,8 @@ export interface DealFees {
 	 * transfer); consumed by the arbitrator panel on
 	 * `Disputed → ArbitratedX`. Snapshot of
 	 * `compute_arbitration_fee(amount, DisputeConfig) / 2` at
-	 * create time.
+	 * create time. Set to `0` for tip flows, which cannot be
+	 * disputed.
 	 */
 	dispute_reserve_per_party: bigint;
 	/**
@@ -1061,6 +1062,55 @@ export interface Evidence {
 	artefact_sha256: [] | [Uint8Array];
 }
 /**
+ * Public, read-only snapshot of the canister's current fee schedule.
+ *
+ * Returned by the unguarded `get_fees` query so any caller (wallets,
+ * frontends, explorers) can quote the live economics without going
+ * through the controller-gated `config` endpoint, which exposes
+ * operational dispute parameters (panel sizes, windows, eligibility
+ * thresholds) that aren't relevant to consumers.
+ *
+ * Mirrors the fee-bearing fields of [`Config`] one-to-one. New deals
+ * snapshot the same values into `Deal.fees` at `create_deal` time
+ * (see `services::deals::compute_deal_fees`) — subsequent
+ * `update_config` calls never retroactively alter in-flight deals.
+ */
+export interface FeesView {
+	/**
+	 * Per-deal escrow service fee in the deal's token. Charged on
+	 * every terminal state. Mirrors [`Config::escrow_fee`].
+	 */
+	escrow_fee: bigint;
+	/**
+	 * Per-deal anti-spam creation fee. Pulled from the creator at
+	 * `create_deal` time on bound deals and routed to the treasury
+	 * subaccount; tips (`recipient = None`) skip it. Mirrors
+	 * [`Config::creation_fee`].
+	 */
+	creation_fee: bigint;
+	/**
+	 * Minimum arbitration fee in the deal's token. The effective
+	 * arbitration fee is
+	 * `max(arbitration_min_fee, amount * arbitration_fee_bps / 10_000)`.
+	 * Mirrors
+	 * [`crate::types::dispute::DisputeConfig::arbitration_min_fee`].
+	 */
+	arbitration_min_fee: bigint;
+	/**
+	 * Arbitration fee in basis points of the disputed amount
+	 * (`10_000` = 100%). Mirrors
+	 * [`crate::types::dispute::DisputeConfig::arbitration_fee_bps`].
+	 */
+	arbitration_fee_bps: number;
+	/**
+	 * Reduced percentage of the arbitration fee paid to the panel
+	 * when both parties resolve out-of-band via `withdraw_dispute`.
+	 * Mirrors
+	 * [`crate::types::dispute::DisputeConfig::withdraw_fee_pct`].
+	 */
+	withdraw_fee_pct: number;
+}
+/**
  * Arguments for `finalize_dispute`.
  *
  * Anyone (non-anonymous) can call. Idempotent — calling again after
@@ -1472,6 +1522,11 @@ export interface _SERVICE {
 	 * A cryptographically random claim code is generated and returned in the
 	 * `DealView`. This code must be included in QR / share links so that an
 	 * unbound recipient can later claim the deal.
+	 *
+	 * The creator's deposit is pulled via ICRC-2 inside this call. If it
+	 * fails the deal is stored as `Cancelled` and the call returns an error:
+	 * `DisputeReserveRequired` for a bound deal, the ledger's own
+	 * `TransferFailed` / `LedgerError` for a tip (which has no reserve).
 	 */
 	create_deal: ActorMethod<[CreateDealArgs], AcceptDealResult>;
 	/**
@@ -1522,6 +1577,23 @@ export interface _SERVICE {
 	 * Returns the escrow `Account` (canister principal + deal subaccount) for a deal.
 	 */
 	get_escrow_account: ActorMethod<[bigint], GetEscrowAccountResult>;
+	/**
+	 * Returns the canister's current fee schedule as a public, read-only
+	 * view ([`FeesView`]).
+	 *
+	 * Unguarded — any caller (including anonymous) may query. Fees are
+	 * public economic terms that wallets, claim pages, and explorers need
+	 * to quote before a user commits to creating or accepting a deal.
+	 * Distinct from [`config`], which is controller-gated because it also
+	 * surfaces operational dispute parameters (panel sizes, windows,
+	 * eligibility thresholds) that aren't relevant to consumers.
+	 *
+	 * Values reflect the **current** config. A deal created earlier may
+	 * have a different fee snapshot in its `Deal.fees` field — see
+	 * `services::deals::compute_deal_fees` — because `update_config`
+	 * never retroactively alters in-flight deals.
+	 */
+	get_fees: ActorMethod<[], FeesView>;
 	/**
 	 * Returns a reduced public view of a dispute (no party / panel
 	 * principals, no evidence URLs). Any non-anonymous caller may query.
@@ -1680,18 +1752,21 @@ export interface _SERVICE {
 	 */
 	open_dispute: ActorMethod<[CancelDealArgs], CastVoteResult>;
 	/**
-	 * Batch-processes expired deals by refunding escrowed tokens back to their
-	 * payers.
+	 * Batch-processes expired `Funded` deals, as the expiry sweep does.
 	 *
-	 * Scans up to `limit` expired-but-still-funded deals and attempts to reclaim
-	 * each one. Returns the IDs of deals that were successfully refunded.
+	 * Scans up to `limit` of them: tips are refunded to the payer, bound deals go
+	 * through the default-YES tally described on [`reclaim_deal`]. Returns the IDs
+	 * of the deals that were processed.
 	 */
 	process_expired_deals: ActorMethod<[number], ProcessExpiredDealsResult>;
 	/**
-	 * Reclaims escrowed funds from an expired, unclaimed deal back to the payer.
+	 * Resolves an expired `Funded` deal on the payer's request.
 	 *
-	 * Only callable after the deal's `expires_at_ns` deadline has passed. The deal
-	 * transitions from `Funded` to `Refunded`.
+	 * Only the payer can call it, and only after `expires_at_ns`. A tip is
+	 * refunded to the payer (`Refunded`). A bound deal goes through the same
+	 * default-YES tally as the expiry sweep: a missing signature counts as `Yes`,
+	 * so a silent deal settles to the recipient, both `No` refunds the payer
+	 * (`Aborted`), and a mixed tally opens a dispute.
 	 */
 	reclaim_deal: ActorMethod<[CancelDealArgs], GetDealResult>;
 	/**

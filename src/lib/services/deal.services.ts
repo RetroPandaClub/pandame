@@ -4,9 +4,9 @@ import * as ledgerApi from '$lib/api/icrc-ledger.api';
 import { ESCROW_CANISTER_ID } from '$lib/constants/canisters.constants';
 import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
 import { ConsentStates } from '$lib/enums/deal-status';
-import { safeGetIdentityOnce } from '$lib/services/identity.services';
+import { getIdentityOrAnonymous, safeGetIdentityOnce } from '$lib/services/identity.services';
 import { dealsStore } from '$lib/stores/deals.store';
-import type { Deal } from '$lib/types/deal';
+import type { Deal, FeeSchedule } from '$lib/types/deal';
 import type { Token } from '$lib/types/token';
 import { consentState, sideOf } from '$lib/utils/deal.utils';
 import { emit } from '$lib/utils/events.utils';
@@ -60,7 +60,7 @@ export const createAndFundDeal = async (
 	await ledgerApi.approve({
 		identity,
 		ledgerCanisterId: token.ledgerCanisterId,
-		amount: preApprovalAmount({ role, amount: request.amount, ledgerFee }),
+		amount: await createApprovalAmount({ role, amount: request.amount, ledgerFee }),
 		spender: spenderAccount(),
 		expiresAt: request.expires_at_ns
 	});
@@ -206,6 +206,10 @@ export const getClaimableDeal = async ({
 	return await escrowApi.getClaimableDeal({ identity, dealId });
 };
 
+// Public schedule: anyone may read it, signed in or not.
+export const getFees = async (): Promise<FeeSchedule> =>
+	await escrowApi.getFees({ identity: await getIdentityOrAnonymous() });
+
 export const getReliability = async ({
 	principal
 }: {
@@ -226,22 +230,21 @@ const spenderAccount = (): IcrcAccount => ({
 	subaccount: undefined
 });
 
-// Canister default (5% → DC/2 = amount/40). Only used by the
-// pre-create estimator; pre-consent reads the exact value off the deal.
-const ARBITRATION_FEE_BPS_DEFAULT = 500n;
+// Mirrors the canister's `compute_deal_fees`: half the arbitration
+// fee, rounded up, where the fee is the larger of the bps share and
+// the minimum.
+const disputeReservePerParty = (amount: bigint, fees: FeeSchedule): bigint => {
+	const bpsFee = (amount * BigInt(fees.arbitration_fee_bps)) / 10_000n;
+	const arbitrationFee = bpsFee > fees.arbitration_min_fee ? bpsFee : fees.arbitration_min_fee;
 
-// Exported so the create-deal summary can show the fee line without
-// re-deriving it. Tips pay zero (no counterparty to spam-harass).
-export const DEFAULT_CREATION_FEE = 20_000n;
-
-const worstCaseDisputeReservePerParty = (amount: bigint): bigint =>
-	(amount * ARBITRATION_FEE_BPS_DEFAULT) / 10_000n / 2n;
+	return (arbitrationFee + 1n) / 2n;
+};
 
 /** Each variant carries only the inputs its allowance math needs. */
 export type PreApprovalCall =
 	| { role: 'tip-create'; amount: bigint; ledgerFee: bigint }
-	| { role: 'payer-create'; amount: bigint; ledgerFee: bigint }
-	| { role: 'recipient-create'; amount: bigint; ledgerFee: bigint }
+	| { role: 'payer-create'; amount: bigint; ledgerFee: bigint; fees: FeeSchedule }
+	| { role: 'recipient-create'; amount: bigint; ledgerFee: bigint; fees: FeeSchedule }
 	| { role: 'recipient-consent'; disputeReservePerParty: bigint; ledgerFee: bigint }
 	| {
 			role: 'payer-consent';
@@ -256,22 +259,29 @@ export type PreApprovalCall =
  * rounding edge: `icrc2_approve` charges its ledger fee from the
  * allowance itself, so an off-by-one would later trap as
  * `CreationFeeRequired` / `DisputeReserveRequired`. Two-party create
- * roles use worst-case `DC/2` (no fee snapshot yet); a tip carries no
- * reserve and no creation fee; consent roles read the exact value off
- * the deal.
+ * roles compute the reserve from the live fee schedule (no deal
+ * snapshot yet); a tip carries no reserve and no creation fee; consent
+ * roles read the exact value off the deal.
  */
 export const preApprovalAmount = (call: PreApprovalCall): bigint => {
 	switch (call.role) {
 		case 'tip-create':
 			return call.amount + call.ledgerFee + 1n;
-		case 'payer-create': {
-			const dcHalf = worstCaseDisputeReservePerParty(call.amount);
-			return call.amount + dcHalf + DEFAULT_CREATION_FEE + 2n * call.ledgerFee + 1n;
-		}
-		case 'recipient-create': {
-			const dcHalf = worstCaseDisputeReservePerParty(call.amount);
-			return dcHalf + DEFAULT_CREATION_FEE + 2n * call.ledgerFee + 1n;
-		}
+		case 'payer-create':
+			return (
+				call.amount +
+				disputeReservePerParty(call.amount, call.fees) +
+				call.fees.creation_fee +
+				2n * call.ledgerFee +
+				1n
+			);
+		case 'recipient-create':
+			return (
+				disputeReservePerParty(call.amount, call.fees) +
+				call.fees.creation_fee +
+				2n * call.ledgerFee +
+				1n
+			);
 		case 'recipient-consent':
 			return call.disputeReservePerParty + call.ledgerFee + 1n;
 		case 'payer-consent':
@@ -279,13 +289,30 @@ export const preApprovalAmount = (call: PreApprovalCall): bigint => {
 	}
 };
 
+// A tip needs no fee schedule: it deposits only its amount.
+const createApprovalAmount = async ({
+	role,
+	amount,
+	ledgerFee
+}: {
+	role: CreateRole;
+	amount: bigint;
+	ledgerFee: bigint;
+}): Promise<bigint> => {
+	if (role === 'tip-create') {
+		return preApprovalAmount({ role, amount, ledgerFee });
+	}
+
+	return preApprovalAmount({ role, amount, ledgerFee, fees: await getFees() });
+};
+
+type CreateRole = 'tip-create' | 'payer-create' | 'recipient-create';
+
 // Mirrors the canister's "caller is whichever side wasn't pre-bound"
 // rule so we can pre-approve without round-tripping the deal first.
 // The "both bound" case is ambiguous; we resolve as payer because the
 // create-deal UI never produces it today.
-const inferCreateRole = (
-	req: CreateDealRequest
-): 'tip-create' | 'payer-create' | 'recipient-create' => {
+const inferCreateRole = (req: CreateDealRequest): CreateRole => {
 	const hasRecipient = req.recipient !== undefined;
 	const hasPayer = req.payer !== undefined;
 	if (!hasRecipient && !hasPayer) {
