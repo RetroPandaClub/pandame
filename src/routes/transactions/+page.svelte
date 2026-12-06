@@ -22,11 +22,18 @@
 		signNo,
 		signYes
 	} from '$lib/services/deal.services';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { dealsStore } from '$lib/stores/deals.store';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal } from '$lib/types/deal';
-	import { consentState, dealStatus, sideOf, signatureState } from '$lib/utils/deal.utils';
+	import {
+		consentState,
+		dealStatus,
+		isExpired,
+		sideOf,
+		signatureState
+	} from '$lib/utils/deal.utils';
 	import { emit } from '$lib/utils/events.utils';
 
 	type Tab = 'pending' | 'active' | 'disputed';
@@ -230,13 +237,15 @@
 					<DealCard {deal} href={`/deals/${deal.id}`} showPanelSize>
 						{#snippet actions()}
 							{#if myConsentOf(deal) === ConsentStates.Pending}
-								<button
-									type="button"
-									onclick={onConsent(deal)}
-									class="bg-success text-default-inverse flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
-								>
-									{$i18n.deals.actions.consent}
-								</button>
+								{#if !isExpired(deal, $clockStore)}
+									<button
+										type="button"
+										onclick={onConsent(deal)}
+										class="bg-success text-default-inverse flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
+									>
+										{$i18n.deals.actions.consent}
+									</button>
+								{/if}
 								<button
 									type="button"
 									onclick={onReject(deal)}
@@ -265,20 +274,22 @@
 					<DealCard {deal} href={`/deals/${deal.id}`}>
 						{#snippet actions()}
 							{#if mySignatureOf(deal) === SignatureStates.Empty}
-								<button
-									type="button"
-									onclick={onSignYes(deal)}
-									class="bg-success text-default-inverse flex h-[24px] flex-1 items-center justify-center rounded-[5px] px-[12px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
-								>
-									{$i18n.deals.actions.confirm_completion}
-								</button>
-								<button
-									type="button"
-									onclick={onSignNo(deal)}
-									class="bg-danger text-default-inverse flex h-[24px] flex-1 items-center justify-center rounded-[5px] px-[12px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
-								>
-									{$i18n.deals.actions.reject_completion}
-								</button>
+								{#if !isExpired(deal, $clockStore)}
+									<button
+										type="button"
+										onclick={onSignYes(deal)}
+										class="bg-success text-default-inverse flex h-[24px] flex-1 items-center justify-center rounded-[5px] px-[12px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
+									>
+										{$i18n.deals.actions.confirm_completion}
+									</button>
+									<button
+										type="button"
+										onclick={onSignNo(deal)}
+										class="bg-danger text-default-inverse flex h-[24px] flex-1 items-center justify-center rounded-[5px] px-[12px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
+									>
+										{$i18n.deals.actions.reject_completion}
+									</button>
+								{/if}
 							{:else}
 								<UploadCTA
 									label="Choose files to upload"

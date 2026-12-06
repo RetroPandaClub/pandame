@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/lib/components/DealActions.svelte": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/lib/utils/escrow-error.utils.ts": {
     "no-restricted-imports": {
       "count": 1
@@ -26,9 +21,6 @@
   },
   "src/routes/deals/new/+page.svelte": {
     "complexity": {
-      "count": 1
-    },
-    "no-restricted-imports": {
       "count": 1
     }
   },
