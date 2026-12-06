@@ -128,7 +128,8 @@ reads on its own. An entry is a count per file and rule, not a specific line:
 | `e2e.yml`              | `e2e-pass`         | Aggregator; a skipped `e2e` counts as a pass                                                            |
 | `pr-checks.yml`        | `check-pr-title`   | The title regex above                                                                                   |
 | `auto-update-i18n.yml` | `auto_update`      | `npm run i18n` on PRs touching `src/lib/i18n/**`                                                        |
-| `deploy.yml`           | `deploy`           | On `v*` tags or manual dispatch: profiles canister, then assets                                         |
+| `release-please.yml`   | `release-please`   | On every push to `main`: keeps the `chore(release)` PR up to date                                       |
+| `deploy.yml`           | `deploy`           | When a GitHub Release is published, or manual dispatch: profiles canister, then assets                  |
 | `snapshots.yml`        | `update_snapshots` | Manual Playwright snapshot refresh                                                                      |
 
 The two committing jobs push with the org `BOT_CREATE_PR_PAT`, which must
