@@ -148,8 +148,10 @@ route / component
   [`tokens.constants.ts`](../../../src/lib/constants/tokens.constants.ts).
   It is ICP under `vite dev` / `vitest` and TESTICP in built artifacts.
   Tests may pin `ICP_TOKEN`. New tokens are added there, nowhere else.
-- **Funding:** tips fund atomically inside `create_deal`; two-party deals
-  fund in `create_deal` and `consent_deal`. The ICRC-2 allowance per role is
+- **Funding:** tips fund inside `create_deal` (the amount only, no reserve
+  and no creation fee); two-party deals fund in `create_deal` and
+  `consent_deal`. Every create and every consent that deposits needs an
+  allowance first. The ICRC-2 allowance per role is
   computed by [`preApprovalAmount`](../../../src/lib/services/deal.services.ts)
   (`tip-create`, `payer-create`, `recipient-create`, `recipient-consent`,
   `payer-consent`); its doc comment holds the formulas. The spender is always
