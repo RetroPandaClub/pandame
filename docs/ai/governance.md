@@ -20,7 +20,7 @@ Most non-trivial PRs go through three roles in order. Keep them separate.
   [`frontend/stack-and-patterns.md`](./frontend/stack-and-patterns.md), then
   run the [local gates](./pr-and-ci.md#4-local-quality-gates).
 - **Reviewer.** Before opening the PR, check the diff against the
-  [officina standard](https://github.com/AntonioVentilii/officina/blob/main/standards/code.md),
+  [code standard](./code-standard.md),
   the [repo additions](../../AGENTS.md#4-the-standard-and-what-this-repo-adds),
   the [reusability catalog](./frontend/reusability.md) (did you duplicate
   something?), [a11y](./frontend/a11y.md) and [PR conventions](./pr-and-ci.md).
