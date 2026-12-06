@@ -14,6 +14,7 @@ interface I18nCore {
 		try_again: string;
 		back_to_dashboard: string;
 		open_dashboard: string;
+		ended: string;
 	};
 }
 
@@ -302,10 +303,11 @@ interface I18nDeals {
 		confirm_completion: string;
 		reject_completion: string;
 		reclaim: string;
+		close_expired: string;
+		close_expired_hint: string;
 		view_dispute: string;
 	};
 	status: {
-		refunded: string;
 		aborted: string;
 		aborted_description: string;
 		disputed: string;
