@@ -1,7 +1,7 @@
 name: Deploy
 
 # release-please tags the version and publishes the GitHub Release with the
-# bot's App token, which is what fires this workflow. A tag trigger as well
+# org bot PAT, which is what fires this workflow. A tag trigger as well
 # would deploy every release twice.
 on:
   workflow_dispatch:

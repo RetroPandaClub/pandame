@@ -157,9 +157,8 @@ Releases come from release-please:
    `deploy.yml`.
 
 Pre-1.0, `feat` bumps the patch and a breaking change bumps the minor.
-release-please runs with a GitHub App token (`vars.RELEASE_BOT_APP_ID`,
-`secrets.RELEASE_BOT_PRIVATE_KEY`): a release made with `GITHUB_TOKEN` would
-not trigger `deploy.yml`. To redeploy without a new version, run `deploy.yml`
+release-please runs with the org `BOT_CREATE_PR_PAT`: a release made with
+`GITHUB_TOKEN` would not trigger `deploy.yml`. To redeploy without a new version, run `deploy.yml`
 from the **Actions** tab.
 
 ## Production deploy by hand
