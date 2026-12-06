@@ -95,7 +95,7 @@ Cross units with `nsToDate` / `msToNs` from
 ## Imports
 
 `import/no-relative-parent-imports` is an error under `src/**`. Aliases
-(from [`svelte.config.js`](../../../svelte.config.js)):
+(from the `kit` options in [`vite.config.ts`](../../../vite.config.ts)):
 
 | Alias           | Path               |
 | --------------- | ------------------ |

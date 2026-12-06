@@ -140,7 +140,7 @@ route / component
 - Auth routes put `<AuthGuard />` at the top.
 - [`DevAuth.svelte`](../../../src/lib/components/DevAuth.svelte): `?dev=1` in
   `npm run dev` fakes a signed-in user for screenshots; it is gated on
-  `$app/environment`'s `dev`, so production builds drop it.
+  `$app/env`'s `dev`, so production builds drop it.
 
 ## Escrow domain
 
