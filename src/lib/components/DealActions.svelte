@@ -144,7 +144,9 @@
 		<Button onclick={onAccept} disabled={progress}>{$i18n.deals.actions.accept}</Button>
 	{/if}
 	{#if canReclaim}
-		<Button onclick={onReclaim} disabled={progress}>{$i18n.deals.actions.reclaim}</Button>
+		<Button onclick={onReclaim} disabled={progress}>
+			{isBound ? $i18n.deals.actions.close_expired : $i18n.deals.actions.reclaim}
+		</Button>
 	{/if}
 	{#if canViewDispute}
 		<Button variant="secondary" onclick={onViewDispute} disabled={progress}>
@@ -152,6 +154,10 @@
 		</Button>
 	{/if}
 </div>
+
+{#if canReclaim && isBound}
+	<p class="text-body2 text-muted mt-2">{$i18n.deals.actions.close_expired_hint}</p>
+{/if}
 
 {#if error !== undefined}
 	<p
