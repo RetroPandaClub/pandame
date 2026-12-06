@@ -413,6 +413,12 @@ export class EscrowCanister extends Canister<EscrowService> {
 		);
 	};
 
+	getFees = async (queryParams?: QueryParams): Promise<EscrowDid.FeesView> => {
+		const { get_fees } = this.caller(queryParams ?? {});
+
+		return await get_fees();
+	};
+
 	getConfig = async (queryParams?: QueryParams): Promise<EscrowDid.Config> => {
 		const { config } = this.caller(queryParams ?? {});
 

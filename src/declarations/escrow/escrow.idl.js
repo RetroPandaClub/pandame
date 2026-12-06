@@ -267,6 +267,13 @@ export const idlFactory = ({ IDL }) => {
 		Ok: Account,
 		Err: EscrowError
 	});
+	const FeesView = IDL.Record({
+		escrow_fee: IDL.Nat,
+		creation_fee: IDL.Nat,
+		arbitration_min_fee: IDL.Nat,
+		arbitration_fee_bps: IDL.Nat32,
+		withdraw_fee_pct: IDL.Nat32
+	});
 	const PublicDisputeView = IDL.Record({
 		id: IDL.Nat64,
 		tally: IDL.Opt(DisputeTally),
@@ -405,6 +412,7 @@ export const idlFactory = ({ IDL }) => {
 		get_deal: IDL.Func([IDL.Nat64], [GetDealResult], ['query']),
 		get_dispute: IDL.Func([IDL.Nat64], [CastVoteResult], ['query']),
 		get_escrow_account: IDL.Func([IDL.Nat64], [GetEscrowAccountResult], ['query']),
+		get_fees: IDL.Func([], [FeesView], ['query']),
 		get_public_dispute: IDL.Func([IDL.Nat64], [GetPublicDisputeResult], ['query']),
 		get_reliability: IDL.Func([IDL.Principal], [ReliabilityView], ['query']),
 		icrc10_supported_standards: IDL.Func([], [IDL.Vec(SupportedStandard)], ['query']),

@@ -77,16 +77,16 @@ an icon library.
 
 ## Services (`$lib/services/`)
 
-| Module                | Exports                                                                                                                                                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `identity.services`   | `getIdentity`, `getIdentityOrAnonymous` (public reads), `safeGetIdentityOnce` (actions; throws when signed out)                                                                                                                                  |
-| `auth.services`       | `signIn`, `signOut`, `initAuth`, `watchAuth`, `syncAuth`, `OpenIdProvider`                                                                                                                                                                       |
-| `deal.services`       | `createAndFundDeal`, `acceptDeal`, `consentDeal`, `signYes`, `signNo`, `rejectDeal`, `cancelDeal`, `reclaimDeal`, `listMyDeals`, `getDeal`, `getClaimableDeal`, `getReliability`, `preApprovalAmount`, `PreApprovalCall`, `DEFAULT_CREATION_FEE` |
-| `dispute.services`    | `openDispute`, `submitEvidence`, `castVote`, `withdrawDispute`, `finalizeDispute`, `getDispute`, `getPublicDispute`, `listMyDisputes`                                                                                                            |
-| `arbitrator.services` | `getArbitrator`, `ensureArbitrator`, `listArbitrators`, `deregisterArbitrator`, `adminRegisterArbitrator`, `adminSetArbitratorStatus`                                                                                                            |
-| `treasury.services`   | `treasuryBalance`, `treasuryWithdraw` (controller-only)                                                                                                                                                                                          |
-| `balance.services`    | `myBalance({ token? })`: the caller's balance on a ledger                                                                                                                                                                                        |
-| `profile.services`    | `getProfile`, `upsertProfile`, `ensureProfile` (loads or seeds with a DiceBear avatar), `profileIsEmpty` **(unused)**                                                                                                                            |
+| Module                | Exports                                                                                                                                                                                                                             |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `identity.services`   | `getIdentity`, `getIdentityOrAnonymous` (public reads), `safeGetIdentityOnce` (actions; throws when signed out)                                                                                                                     |
+| `auth.services`       | `signIn`, `signOut`, `initAuth`, `watchAuth`, `syncAuth`, `OpenIdProvider`                                                                                                                                                          |
+| `deal.services`       | `createAndFundDeal`, `acceptDeal`, `consentDeal`, `signYes`, `signNo`, `rejectDeal`, `cancelDeal`, `reclaimDeal`, `listMyDeals`, `getDeal`, `getClaimableDeal`, `getReliability`, `getFees`, `preApprovalAmount`, `PreApprovalCall` |
+| `dispute.services`    | `openDispute`, `submitEvidence`, `castVote`, `withdrawDispute`, `finalizeDispute`, `getDispute`, `getPublicDispute`, `listMyDisputes`                                                                                               |
+| `arbitrator.services` | `getArbitrator`, `ensureArbitrator`, `listArbitrators`, `deregisterArbitrator`, `adminRegisterArbitrator`, `adminSetArbitratorStatus`                                                                                               |
+| `treasury.services`   | `treasuryBalance`, `treasuryWithdraw` (controller-only)                                                                                                                                                                             |
+| `balance.services`    | `myBalance({ token? })`: the caller's balance on a ledger                                                                                                                                                                           |
+| `profile.services`    | `getProfile`, `upsertProfile`, `ensureProfile` (loads or seeds with a DiceBear avatar), `profileIsEmpty` **(unused)**                                                                                                               |
 
 ## API facades, canisters, actors, providers
 
