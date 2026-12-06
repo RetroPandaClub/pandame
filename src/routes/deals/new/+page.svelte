@@ -60,17 +60,21 @@
 			(counterpartyText.trim().length === 0 || counterparty !== undefined)
 	);
 
+	// Anti-spam creation fee, pulled at create time by the canister for
+	// every bound deal (recipient or payer pre-bound). Tips skip it.
+	let isBound = $derived(counterparty !== undefined);
 	let fees = $state<FeeSchedule | undefined>(undefined);
 
+	// Loaded only once a counterparty is set: a tip has no fee to show.
 	$effect(() => {
+		if (!isBound || fees !== undefined) {
+			return;
+		}
+
 		getFees()
 			.then((schedule) => (fees = schedule))
 			.catch((err: unknown) => console.error('getFees failed:', err));
 	});
-
-	// Anti-spam creation fee, pulled at create time by the canister for
-	// every bound deal (recipient or payer pre-bound). Tips skip it.
-	let isBound = $derived(counterparty !== undefined);
 	let creationFee = $derived(isBound ? fees?.creation_fee : 0n);
 	let totalAmount = $derived(
 		amount !== undefined && creationFee !== undefined ? amount + token.fee + creationFee : undefined
