@@ -44,3 +44,17 @@ export const friendlyEscrowError = (
 
 	return error.message;
 };
+
+// What a failed escrow action shows: the mapped copy for an escrow
+// error, the raw message for anything else.
+export const friendlyActionError = (
+	err: unknown,
+	t: I18n,
+	token: Token = SETTLEMENT_TOKEN
+): string => {
+	if (err instanceof EscrowCanisterError) {
+		return friendlyEscrowError(err, t, token);
+	}
+
+	return err instanceof Error ? err.message : String(err);
+};

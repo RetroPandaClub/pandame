@@ -1,5 +1,5 @@
 import en from '$lib/i18n/en.json';
-import { friendlyEscrowError } from '$lib/utils/escrow-error.utils';
+import { friendlyActionError, friendlyEscrowError } from '$lib/utils/escrow-error.utils';
 import { describe, expect, it } from 'vitest';
 
 type EscrowError = Parameters<typeof friendlyEscrowError>[0];
@@ -23,6 +23,16 @@ describe('escrow-error.utils', () => {
 			expect(friendlyEscrowError(escrowError({ NotAuthorised: null }), t)).toBe(
 				'Failed to consent_deal'
 			);
+		});
+	});
+
+	describe('friendlyActionError', () => {
+		it('should give the message of a plain error', () => {
+			expect(friendlyActionError(new Error('ledger unavailable'), t)).toBe('ledger unavailable');
+		});
+
+		it('should stringify anything else', () => {
+			expect(friendlyActionError('boom', t)).toBe('boom');
 		});
 	});
 });
