@@ -18,7 +18,13 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import { userStore } from '$lib/stores/user.store';
 	import type { Deal, DealSide } from '$lib/types/deal';
-	import { consentState, dealStatus, sideOf, signatureState } from '$lib/utils/deal.utils';
+	import {
+		consentState,
+		dealStatus,
+		isExpired,
+		sideOf,
+		signatureState
+	} from '$lib/utils/deal.utils';
 	import { friendlyEscrowError } from '$lib/utils/escrow-error.utils';
 
 	interface Props {
@@ -58,11 +64,16 @@
 		return () => window.clearInterval(id);
 	});
 
-	let expired = $derived(deal.expires_at_ns <= nowNs);
+	let expired = $derived(isExpired(deal, nowNs));
 	let disputeId = $derived(fromNullable(deal.dispute));
 
+	// The canister refuses a first consent, a signature and a tip claim
+	// once the deal has expired: the expiry rules settle it instead.
 	const canConsent = $derived(
-		mySide !== 'unknown' && status === DealStatuses.Created && myConsent !== ConsentStates.Accepted
+		mySide !== 'unknown' &&
+			status === DealStatuses.Created &&
+			myConsent !== ConsentStates.Accepted &&
+			!expired
 	);
 	const canReject = $derived(
 		mySide !== 'unknown' && status === DealStatuses.Created && myConsent !== ConsentStates.Rejected
@@ -73,10 +84,13 @@
 		isBound &&
 			mySide !== 'unknown' &&
 			status === DealStatuses.Funded &&
-			mySignature === SignatureStates.Empty
+			mySignature === SignatureStates.Empty &&
+			!expired
 	);
 	// Tip-only entrypoint; bound recipients use `signYes` / `signNo`.
-	const canAccept = $derived(!isBound && mySide === 'recipient' && status === DealStatuses.Funded);
+	const canAccept = $derived(
+		!isBound && mySide === 'recipient' && status === DealStatuses.Funded && !expired
+	);
 	const canReclaim = $derived(mySide === 'payer' && status === DealStatuses.Funded && expired);
 	const canViewDispute = $derived(disputeId !== undefined);
 

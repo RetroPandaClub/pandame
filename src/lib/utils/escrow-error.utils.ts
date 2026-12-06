@@ -34,6 +34,10 @@ export const friendlyEscrowError = (
 		return t.errors.creation_fee_required;
 	}
 
+	if ('Expired' in v) {
+		return t.errors.deal_expired;
+	}
+
 	if ('UnsupportedAsset' in v) {
 		return t.errors.unsupported_asset;
 	}
