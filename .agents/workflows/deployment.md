@@ -39,7 +39,7 @@ Two flavours:
    devDependencies, so `npm ci` installs them.
 
 3. **First run only: deploy the upstream escrow canister.** Needs
-   [`../escrow/`](../../../escrow/) cloned as a sibling and Rust with
+   [`../escrow/`](https://github.com/AntonioVentilii/escrow) cloned as a sibling and Rust with
    `rustup target add wasm32-unknown-unknown`:
 
    ```bash
