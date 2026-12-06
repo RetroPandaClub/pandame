@@ -27,10 +27,11 @@ updates:
     groups:
       lint-kit:
         patterns:
+          - '@eslint/js'
           - '@types/eslint'
           - 'eslint'
           - 'eslint-config-prettier'
-          - 'eslint-plugin-import'
+          - 'eslint-plugin-import-x'
           - 'eslint-plugin-svelte'
           - 'typescript-eslint'
           - 'globals'

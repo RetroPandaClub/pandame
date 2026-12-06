@@ -94,7 +94,7 @@ Cross units with `nsToDate` / `msToNs` from
 
 ## Imports
 
-`import/no-relative-parent-imports` is an error under `src/**`. Aliases
+`import-x/no-relative-parent-imports` is an error under `src/**`. Aliases
 (from [`svelte.config.js`](../../../svelte.config.js)):
 
 | Alias           | Path               |
@@ -107,7 +107,7 @@ Cross units with `nsToDate` / `msToNs` from
 `$satellite` is still declared but points at a folder that no longer exists;
 do not use it. The only tolerated relative import is `import '../app.css'` in
 `+layout.svelte`, with its inline disable. Imports in `.svelte` files are
-alphabetised (`import/order`); `prettier-plugin-organize-imports` sorts TS.
+alphabetised (`import-x/order`); `prettier-plugin-organize-imports` sorts TS.
 
 ## Where new code goes
 
