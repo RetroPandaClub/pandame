@@ -17,7 +17,7 @@ end-to-end (`e2e.yml`). The profiles canister has none yet; see
   reserved for Playwright.
 - **Today:** `src/lib/utils/{avatar,clipboard,dispute,format,storage}.utils.spec.ts`.
   [`storage.utils.spec.ts`](../../../src/lib/utils/storage.utils.spec.ts) is
-  the model: a hoisted `vi.mock('$app/environment', …)`, one `describe` per
+  the model: a hoisted `vi.mock('$app/env', …)`, one `describe` per
   module, nested per function, one `it` per behaviour.
 
 | Test                                                     | Skip                          |

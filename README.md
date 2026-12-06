@@ -115,8 +115,8 @@ src/
     └── utils/              Pure helpers (`*.utils.ts` + colocated `.spec.ts`)
 ```
 
-Path aliases (declared in [`svelte.config.js`](./svelte.config.js) and
-mirrored in [`vite.config.ts`](./vite.config.ts)):
+Path aliases (declared in the `kit` options of [`vite.config.ts`](./vite.config.ts),
+which SvelteKit passes to Vite and TypeScript):
 
 - `$lib` → `src/lib` (default SvelteKit)
 - `$declarations` → `src/declarations`
