@@ -9,6 +9,7 @@ these pages only say what is specific to PandaMe.
 ```
 docs/ai/
 ├── README.md                 this index
+├── code-standard.md          the code standard: the numbered rules and the truth hierarchy
 ├── governance.md             protected and generated paths, ask-first list, meta-update map
 ├── pr-and-ci.md              PR title and body, local gates, CI jobs, updating a PR
 ├── frontend/

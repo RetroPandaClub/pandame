@@ -62,7 +62,7 @@ Full taxonomy: [`docs/ai/frontend/structure.md`](./docs/ai/frontend/structure.md
 
 The rules are in
 **[`docs/ai/code-standard.md`](./docs/ai/code-standard.md)**.
-Read it; this repo does not repeat it. What PandaMe adds on top:
+Read it. What PandaMe adds on top:
 
 1. **Layering.** Component → `$lib/services/*.services.ts` → `$lib/api/*.api.ts`
    → `$lib/canisters/*.canister.ts` → `$lib/actors/agents.ic.ts`. Components
