@@ -2,85 +2,78 @@
 
 ## [0.0.3](https://github.com/RetroPandaClub/pandame/compare/v0.0.2...v0.0.3) (2026-12-07)
 
-
 ### Features
 
-* **deals:** read the fee schedule from the escrow instead of copying it ([#272](https://github.com/RetroPandaClub/pandame/issues/272)) ([629f59f](https://github.com/RetroPandaClub/pandame/commit/629f59ff172e5663d870b83deead0a9fa7d8dbee))
-* Detach from Juno ([#220](https://github.com/RetroPandaClub/pandame/issues/220)) ([29f5022](https://github.com/RetroPandaClub/pandame/commit/29f5022cd45771f8f272a15b285cd75a3864321d))
-
+- **deals:** read the fee schedule from the escrow instead of copying it ([#272](https://github.com/RetroPandaClub/pandame/issues/272)) ([629f59f](https://github.com/RetroPandaClub/pandame/commit/629f59ff172e5663d870b83deead0a9fa7d8dbee))
+- Detach from Juno ([#220](https://github.com/RetroPandaClub/pandame/issues/220)) ([29f5022](https://github.com/RetroPandaClub/pandame/commit/29f5022cd45771f8f272a15b285cd75a3864321d))
 
 ### Bug Fixes
 
-* **deals:** approve the tip deposit before creating a tip ([#269](https://github.com/RetroPandaClub/pandame/issues/269)) ([cec698c](https://github.com/RetroPandaClub/pandame/commit/cec698cf758463a1cf4a71fa31313fba002b0a71))
-* **deals:** hide actions the escrow refuses on an expired deal ([#270](https://github.com/RetroPandaClub/pandame/issues/270)) ([01c318c](https://github.com/RetroPandaClub/pandame/commit/01c318c6da53acb4f0f27b7309c3ed27547fedb0))
-* **deals:** say what expiry does instead of promising a refund ([#271](https://github.com/RetroPandaClub/pandame/issues/271)) ([2de633a](https://github.com/RetroPandaClub/pandame/commit/2de633a8ead00e7b4591f4d473a2efe96e499fae))
-* Record the live profiles canister, fix deep links, split CI deploys ([#238](https://github.com/RetroPandaClub/pandame/issues/238)) ([d452b41](https://github.com/RetroPandaClub/pandame/commit/d452b41e8b75c9b9789f0a433beb43159021467d))
-* Transactions ([fd6876b](https://github.com/RetroPandaClub/pandame/commit/fd6876b85bfca2c448f88b94323ca3af1e32f9ce))
-
+- **deals:** approve the tip deposit before creating a tip ([#269](https://github.com/RetroPandaClub/pandame/issues/269)) ([cec698c](https://github.com/RetroPandaClub/pandame/commit/cec698cf758463a1cf4a71fa31313fba002b0a71))
+- **deals:** hide actions the escrow refuses on an expired deal ([#270](https://github.com/RetroPandaClub/pandame/issues/270)) ([01c318c](https://github.com/RetroPandaClub/pandame/commit/01c318c6da53acb4f0f27b7309c3ed27547fedb0))
+- **deals:** say what expiry does instead of promising a refund ([#271](https://github.com/RetroPandaClub/pandame/issues/271)) ([2de633a](https://github.com/RetroPandaClub/pandame/commit/2de633a8ead00e7b4591f4d473a2efe96e499fae))
+- Record the live profiles canister, fix deep links, split CI deploys ([#238](https://github.com/RetroPandaClub/pandame/issues/238)) ([d452b41](https://github.com/RetroPandaClub/pandame/commit/d452b41e8b75c9b9789f0a433beb43159021467d))
+- Transactions ([fd6876b](https://github.com/RetroPandaClub/pandame/commit/fd6876b85bfca2c448f88b94323ca3af1e32f9ce))
 
 ### Documentation
 
-* **ai:** Keep the code standard in this repository ([#266](https://github.com/RetroPandaClub/pandame/issues/266)) ([e69a208](https://github.com/RetroPandaClub/pandame/commit/e69a2086234c760c31743d3a1b4597b853296061))
-* **ai:** Point PR atomicity at the standard's scoped and parallel rules ([#253](https://github.com/RetroPandaClub/pandame/issues/253)) ([6184b7e](https://github.com/RetroPandaClub/pandame/commit/6184b7e220576fe7be189c03b7e96851576ca59a))
-* **ai:** Reshape agent docs around the officina code standard ([#251](https://github.com/RetroPandaClub/pandame/issues/251)) ([34321be](https://github.com/RetroPandaClub/pandame/commit/34321be5490fa3c9a7f9ad52c26e30a473059089))
-* **readme:** link escrow by its GitHub URL instead of a sibling path ([#265](https://github.com/RetroPandaClub/pandame/issues/265)) ([d208451](https://github.com/RetroPandaClub/pandame/commit/d2084510759e3fdd61ef188e0b1b104361ae3a72))
-
+- **ai:** Keep the code standard in this repository ([#266](https://github.com/RetroPandaClub/pandame/issues/266)) ([e69a208](https://github.com/RetroPandaClub/pandame/commit/e69a2086234c760c31743d3a1b4597b853296061))
+- **ai:** Point PR atomicity at the standard's scoped and parallel rules ([#253](https://github.com/RetroPandaClub/pandame/issues/253)) ([6184b7e](https://github.com/RetroPandaClub/pandame/commit/6184b7e220576fe7be189c03b7e96851576ca59a))
+- **ai:** Reshape agent docs around the officina code standard ([#251](https://github.com/RetroPandaClub/pandame/issues/251)) ([34321be](https://github.com/RetroPandaClub/pandame/commit/34321be5490fa3c9a7f9ad52c26e30a473059089))
+- **readme:** link escrow by its GitHub URL instead of a sibling path ([#265](https://github.com/RetroPandaClub/pandame/issues/265)) ([d208451](https://github.com/RetroPandaClub/pandame/commit/d2084510759e3fdd61ef188e0b1b104361ae3a72))
 
 ### Build System
 
-* **kit:** bump the svelte-kit group and migrate to SvelteKit 3 ([#276](https://github.com/RetroPandaClub/pandame/issues/276)) ([5295e2f](https://github.com/RetroPandaClub/pandame/commit/5295e2ff6d37210288a64552776bd434afd8609d))
-* **lint:** Add a quality gate with complexity, size and import-boundary rules ([#252](https://github.com/RetroPandaClub/pandame/issues/252)) ([4d8b9b1](https://github.com/RetroPandaClub/pandame/commit/4d8b9b1bf932794af54504a3c64153ecd7af32f1))
-
+- **kit:** bump the svelte-kit group and migrate to SvelteKit 3 ([#276](https://github.com/RetroPandaClub/pandame/issues/276)) ([5295e2f](https://github.com/RetroPandaClub/pandame/commit/5295e2ff6d37210288a64552776bd434afd8609d))
+- **lint:** Add a quality gate with complexity, size and import-boundary rules ([#252](https://github.com/RetroPandaClub/pandame/issues/252)) ([4d8b9b1](https://github.com/RetroPandaClub/pandame/commit/4d8b9b1bf932794af54504a3c64153ecd7af32f1))
 
 ### Continuous Integration
 
-* Regenerate bindings in the canister job and auto-commit with the org PAT ([#250](https://github.com/RetroPandaClub/pandame/issues/250)) ([d7beca4](https://github.com/RetroPandaClub/pandame/commit/d7beca41261e266caf984a525f678aebb6e76c29))
-* Regenerate bindings in the format job and auto-commit them ([#249](https://github.com/RetroPandaClub/pandame/issues/249)) ([bbbaa1d](https://github.com/RetroPandaClub/pandame/commit/bbbaa1d777b6e9b69e9441223c24b6585fd892b3))
-* **release:** manage versions and deploys with release-please ([#285](https://github.com/RetroPandaClub/pandame/issues/285)) ([bfef419](https://github.com/RetroPandaClub/pandame/commit/bfef419ebd44497b17fc508344e0c9db76d835a4))
-
+- Regenerate bindings in the canister job and auto-commit with the org PAT ([#250](https://github.com/RetroPandaClub/pandame/issues/250)) ([d7beca4](https://github.com/RetroPandaClub/pandame/commit/d7beca41261e266caf984a525f678aebb6e76c29))
+- Regenerate bindings in the format job and auto-commit them ([#249](https://github.com/RetroPandaClub/pandame/issues/249)) ([bbbaa1d](https://github.com/RetroPandaClub/pandame/commit/bbbaa1d777b6e9b69e9441223c24b6585fd892b3))
+- **release:** manage versions and deploys with release-please ([#285](https://github.com/RetroPandaClub/pandame/issues/285)) ([bfef419](https://github.com/RetroPandaClub/pandame/commit/bfef419ebd44497b17fc508344e0c9db76d835a4))
 
 ### Tests
 
-* **e2e:** refresh mobile device matrix ([#183](https://github.com/RetroPandaClub/pandame/issues/183)) ([63ca89d](https://github.com/RetroPandaClub/pandame/commit/63ca89d1515370ff69a9f4fa6a5f0c3d6e57045d))
-
+- **e2e:** refresh mobile device matrix ([#183](https://github.com/RetroPandaClub/pandame/issues/183)) ([63ca89d](https://github.com/RetroPandaClub/pandame/commit/63ca89d1515370ff69a9f4fa6a5f0c3d6e57045d))
 
 ### Miscellaneous Chores
 
-* **dependabot:** Check for updates monthly ([#239](https://github.com/RetroPandaClub/pandame/issues/239)) ([ffa15a2](https://github.com/RetroPandaClub/pandame/commit/ffa15a2c2a672270c5ebae5a15051f8901bd194d))
-* **github-actions:** bump actions/cache from 4 to 6 ([#222](https://github.com/RetroPandaClub/pandame/issues/222)) ([8d89ca4](https://github.com/RetroPandaClub/pandame/commit/8d89ca4d4669adbe098c2b54e43fee96b915c394))
-* **github-actions:** bump actions/checkout from 6.0.2 to 7.0.1 ([#206](https://github.com/RetroPandaClub/pandame/issues/206)) ([3d1ff8a](https://github.com/RetroPandaClub/pandame/commit/3d1ff8ad8e28a04c253c5cbc337f563a595fcf5a))
-* **github-actions:** bump actions/create-github-app-token from 3.1.1 to 3.2.0 ([#184](https://github.com/RetroPandaClub/pandame/issues/184)) ([04009fd](https://github.com/RetroPandaClub/pandame/commit/04009fd33b0e2cbdf5c56e6a483e74b1ee7528c8))
-* **github-actions:** bump actions/create-github-app-token from 3.2.0 to 3.3.0 ([#223](https://github.com/RetroPandaClub/pandame/issues/223)) ([219d576](https://github.com/RetroPandaClub/pandame/commit/219d576ceac7e94ed0b7ca2d07aef2c17c22b3e3))
-* **github-actions:** bump actions/setup-node from 4.3.0 to 7.1.0 ([#221](https://github.com/RetroPandaClub/pandame/issues/221)) ([624f695](https://github.com/RetroPandaClub/pandame/commit/624f695028d95c5be633de0f189c8915c74b63d5))
-* **github-actions:** bump actions/upload-artifact from 7.0.1 to 7.0.2 ([#242](https://github.com/RetroPandaClub/pandame/issues/242)) ([4156a5e](https://github.com/RetroPandaClub/pandame/commit/4156a5e44e969e06a648b69f68cf465d9c5d43d1))
-* **github-actions:** bump dorny/paths-filter from 4.0.1 to 4.0.3 ([#219](https://github.com/RetroPandaClub/pandame/issues/219)) ([cdca6b5](https://github.com/RetroPandaClub/pandame/commit/cdca6b58cbe39996109fdb92c08f0d87d9985d0b))
-* **npm-deps-dev:** bump @adobe/css-tools from 4.4.4 to 4.5.0 ([#189](https://github.com/RetroPandaClub/pandame/issues/189)) ([d9582dc](https://github.com/RetroPandaClub/pandame/commit/d9582dc47548f56d73442ac7f8ff624692e63c05))
-* **npm-deps-dev:** bump @csstools/color-helpers from 6.0.2 to 6.1.3 ([#262](https://github.com/RetroPandaClub/pandame/issues/262)) ([6cd0961](https://github.com/RetroPandaClub/pandame/commit/6cd0961685303b9b4afde7961db3a09a5c087d85))
-* **npm-deps-dev:** bump @eslint/compat from 2.1.0 to 2.1.1 ([#281](https://github.com/RetroPandaClub/pandame/issues/281)) ([60c84d2](https://github.com/RetroPandaClub/pandame/commit/60c84d29b7f3f77f62a11906aee0ee98c9eb5fc5))
-* **npm-deps-dev:** bump @icp-sdk/bindgen from 0.4.0 to 0.4.1 ([#248](https://github.com/RetroPandaClub/pandame/issues/248)) ([05f6474](https://github.com/RetroPandaClub/pandame/commit/05f647468a16ad80c448b94d45571878e1cdab50))
-* **npm-deps-dev:** bump @icp-sdk/ic-wasm from 0.11.1 to 1.0.0 ([#282](https://github.com/RetroPandaClub/pandame/issues/282)) ([bf2b999](https://github.com/RetroPandaClub/pandame/commit/bf2b999c59519bb987f02708ffcc142673021157))
-* **npm-deps-dev:** bump @jridgewell/sourcemap-codec from 1.5.5 to 1.6.0 ([#264](https://github.com/RetroPandaClub/pandame/issues/264)) ([42d6f9d](https://github.com/RetroPandaClub/pandame/commit/42d6f9d59ad76def3c745d31327a0845ed2f7997))
-* **npm-deps-dev:** bump @sveltejs/acorn-typescript from 1.0.9 to 1.0.13 ([#229](https://github.com/RetroPandaClub/pandame/issues/229)) ([993a558](https://github.com/RetroPandaClub/pandame/commit/993a55849ac51b9591ed62eef8a9df8b3d7dbac4))
-* **npm-deps-dev:** bump @types/node from 25.8.0 to 26.6.5 ([#231](https://github.com/RetroPandaClub/pandame/issues/231)) ([a1809d7](https://github.com/RetroPandaClub/pandame/commit/a1809d70fca93cc8b1e13b86a818122bc52d130f))
-* **npm-deps-dev:** bump bidi-js from 1.0.3 to 1.1.0 ([#280](https://github.com/RetroPandaClub/pandame/issues/280)) ([b7855e7](https://github.com/RetroPandaClub/pandame/commit/b7855e7c91c786cb43b3205bd054a78778fc20f6))
-* **npm-deps-dev:** bump brace-expansion from 1.1.14 to 1.1.21 ([#227](https://github.com/RetroPandaClub/pandame/issues/227)) ([7fe20d5](https://github.com/RetroPandaClub/pandame/commit/7fe20d5c8912dbf6cd3662069632c015c8f69be1))
-* **npm-deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#268](https://github.com/RetroPandaClub/pandame/issues/268)) ([a381d7c](https://github.com/RetroPandaClub/pandame/commit/a381d7ce5cc98b8d1d5d4a89149be1ea38e3e849))
-* **npm-deps-dev:** bump entities from 8.0.0 to 8.1.0 ([#278](https://github.com/RetroPandaClub/pandame/issues/278)) ([0060d6d](https://github.com/RetroPandaClub/pandame/commit/0060d6d61df1f2612f8006ed24532dd6acdd8a53))
-* **npm-deps-dev:** bump es-to-primitive from 1.3.0 to 1.3.4 ([#245](https://github.com/RetroPandaClub/pandame/issues/245)) ([837ff65](https://github.com/RetroPandaClub/pandame/commit/837ff65e411748af7d7a4cfaf9b255a2a2ac3781))
-* **npm-deps-dev:** bump js-yaml from 4.1.1 to 4.3.2 ([#228](https://github.com/RetroPandaClub/pandame/issues/228)) ([9753702](https://github.com/RetroPandaClub/pandame/commit/975370287eaccf159868d795f92a6f6326ecd32d))
-* **npm-deps-dev:** bump node-exports-info from 1.6.0 to 1.6.2 ([#247](https://github.com/RetroPandaClub/pandame/issues/247)) ([c0f0192](https://github.com/RetroPandaClub/pandame/commit/c0f0192f9b2f6c80121d0fe7469f0d825772d2be))
-* **npm-deps-dev:** bump postcss from 8.5.14 to 8.5.31 ([#226](https://github.com/RetroPandaClub/pandame/issues/226)) ([8e81647](https://github.com/RetroPandaClub/pandame/commit/8e81647eed85a01b825c0fc8924582449dfd2e5f))
-* **npm-deps-dev:** bump postcss-selector-parser from 7.1.1 to 7.1.7 ([#232](https://github.com/RetroPandaClub/pandame/issues/232)) ([282dc14](https://github.com/RetroPandaClub/pandame/commit/282dc14fc3ffab0d3e055e6d5ffe6a7f56674695))
-* **npm-deps-dev:** bump side-channel from 1.1.0 to 1.1.1 ([#263](https://github.com/RetroPandaClub/pandame/issues/263)) ([5134a7d](https://github.com/RetroPandaClub/pandame/commit/5134a7d6942776e9fc1229dbff849f9a69360020))
-* **npm-deps-dev:** bump the lint-kit group and move to eslint-plugin-import-x ([#277](https://github.com/RetroPandaClub/pandame/issues/277)) ([805d846](https://github.com/RetroPandaClub/pandame/commit/805d84696ca0d9f621ecdf578335d9970f8a52d0))
-* **npm-deps-dev:** bump the prettier-kit group across 1 directory with 3 updates ([#207](https://github.com/RetroPandaClub/pandame/issues/207)) ([7ee3e81](https://github.com/RetroPandaClub/pandame/commit/7ee3e8130e434bf2272a6628af552e2974a8fa99))
-* **npm-deps-dev:** bump the prettier-kit group with 2 updates ([#257](https://github.com/RetroPandaClub/pandame/issues/257)) ([10d0e66](https://github.com/RetroPandaClub/pandame/commit/10d0e66527c1548ec147eeeae3ff857fd5dd9d51))
-* **npm-deps-dev:** bump the tailwind-kit group with 3 updates ([#243](https://github.com/RetroPandaClub/pandame/issues/243)) ([7c6126e](https://github.com/RetroPandaClub/pandame/commit/7c6126e5c82e7d9607d58a241ff4ac8b3796307d))
-* **npm-deps-dev:** bump the vitest-kit group and Node to 24.23.0 ([#275](https://github.com/RetroPandaClub/pandame/issues/275)) ([adf4bcd](https://github.com/RetroPandaClub/pandame/commit/adf4bcda449bf7309b0e9f43b5fb6821198e1dcf))
-* **npm-deps-dev:** bump tinyexec from 1.1.2 to 1.5.0 ([#279](https://github.com/RetroPandaClub/pandame/issues/279)) ([f691891](https://github.com/RetroPandaClub/pandame/commit/f69189143765c38b43820c043d9fcbba59d1ff2f))
-* **npm-deps-dev:** bump undici from 7.25.0 to 7.30.1 ([#230](https://github.com/RetroPandaClub/pandame/issues/230)) ([86727fe](https://github.com/RetroPandaClub/pandame/commit/86727fe7de2a0c7b634c6e164bd98f92424a0510))
-* **npm-deps-dev:** bump vite from 8.0.13 to 8.3.5 ([#225](https://github.com/RetroPandaClub/pandame/issues/225)) ([4ea3fb1](https://github.com/RetroPandaClub/pandame/commit/4ea3fb1c6f2a145580e55ec6e34ed7d4c7687f37))
-* **npm-deps-dev:** bump vitest from 4.1.6 to 4.1.11 ([#241](https://github.com/RetroPandaClub/pandame/issues/241)) ([4bea4a8](https://github.com/RetroPandaClub/pandame/commit/4bea4a80f7d30a68a9b561e2cdb30e070bc15e01))
-* **npm-deps:** bump devalue from 5.8.1 to 5.9.4 ([#237](https://github.com/RetroPandaClub/pandame/issues/237)) ([fd639ef](https://github.com/RetroPandaClub/pandame/commit/fd639ef8e473a1aef70244355aae4c6ba6fdac36))
-* **npm-deps:** bump pvutils from 1.1.5 to 1.2.0 ([#246](https://github.com/RetroPandaClub/pandame/issues/246)) ([8f08d70](https://github.com/RetroPandaClub/pandame/commit/8f08d7009e1b973c7cfe5027bcb9bdf509ff2aff))
-* **npm-deps:** bump source-map-js from 1.2.1 to 1.2.2 ([#235](https://github.com/RetroPandaClub/pandame/issues/235)) ([df64cfd](https://github.com/RetroPandaClub/pandame/commit/df64cfdacddb258ea105d7f22c06b8341f92201f))
+- **dependabot:** Check for updates monthly ([#239](https://github.com/RetroPandaClub/pandame/issues/239)) ([ffa15a2](https://github.com/RetroPandaClub/pandame/commit/ffa15a2c2a672270c5ebae5a15051f8901bd194d))
+- **github-actions:** bump actions/cache from 4 to 6 ([#222](https://github.com/RetroPandaClub/pandame/issues/222)) ([8d89ca4](https://github.com/RetroPandaClub/pandame/commit/8d89ca4d4669adbe098c2b54e43fee96b915c394))
+- **github-actions:** bump actions/checkout from 6.0.2 to 7.0.1 ([#206](https://github.com/RetroPandaClub/pandame/issues/206)) ([3d1ff8a](https://github.com/RetroPandaClub/pandame/commit/3d1ff8ad8e28a04c253c5cbc337f563a595fcf5a))
+- **github-actions:** bump actions/create-github-app-token from 3.1.1 to 3.2.0 ([#184](https://github.com/RetroPandaClub/pandame/issues/184)) ([04009fd](https://github.com/RetroPandaClub/pandame/commit/04009fd33b0e2cbdf5c56e6a483e74b1ee7528c8))
+- **github-actions:** bump actions/create-github-app-token from 3.2.0 to 3.3.0 ([#223](https://github.com/RetroPandaClub/pandame/issues/223)) ([219d576](https://github.com/RetroPandaClub/pandame/commit/219d576ceac7e94ed0b7ca2d07aef2c17c22b3e3))
+- **github-actions:** bump actions/setup-node from 4.3.0 to 7.1.0 ([#221](https://github.com/RetroPandaClub/pandame/issues/221)) ([624f695](https://github.com/RetroPandaClub/pandame/commit/624f695028d95c5be633de0f189c8915c74b63d5))
+- **github-actions:** bump actions/upload-artifact from 7.0.1 to 7.0.2 ([#242](https://github.com/RetroPandaClub/pandame/issues/242)) ([4156a5e](https://github.com/RetroPandaClub/pandame/commit/4156a5e44e969e06a648b69f68cf465d9c5d43d1))
+- **github-actions:** bump dorny/paths-filter from 4.0.1 to 4.0.3 ([#219](https://github.com/RetroPandaClub/pandame/issues/219)) ([cdca6b5](https://github.com/RetroPandaClub/pandame/commit/cdca6b58cbe39996109fdb92c08f0d87d9985d0b))
+- **npm-deps-dev:** bump @adobe/css-tools from 4.4.4 to 4.5.0 ([#189](https://github.com/RetroPandaClub/pandame/issues/189)) ([d9582dc](https://github.com/RetroPandaClub/pandame/commit/d9582dc47548f56d73442ac7f8ff624692e63c05))
+- **npm-deps-dev:** bump @csstools/color-helpers from 6.0.2 to 6.1.3 ([#262](https://github.com/RetroPandaClub/pandame/issues/262)) ([6cd0961](https://github.com/RetroPandaClub/pandame/commit/6cd0961685303b9b4afde7961db3a09a5c087d85))
+- **npm-deps-dev:** bump @eslint/compat from 2.1.0 to 2.1.1 ([#281](https://github.com/RetroPandaClub/pandame/issues/281)) ([60c84d2](https://github.com/RetroPandaClub/pandame/commit/60c84d29b7f3f77f62a11906aee0ee98c9eb5fc5))
+- **npm-deps-dev:** bump @icp-sdk/bindgen from 0.4.0 to 0.4.1 ([#248](https://github.com/RetroPandaClub/pandame/issues/248)) ([05f6474](https://github.com/RetroPandaClub/pandame/commit/05f647468a16ad80c448b94d45571878e1cdab50))
+- **npm-deps-dev:** bump @icp-sdk/ic-wasm from 0.11.1 to 1.0.0 ([#282](https://github.com/RetroPandaClub/pandame/issues/282)) ([bf2b999](https://github.com/RetroPandaClub/pandame/commit/bf2b999c59519bb987f02708ffcc142673021157))
+- **npm-deps-dev:** bump @jridgewell/sourcemap-codec from 1.5.5 to 1.6.0 ([#264](https://github.com/RetroPandaClub/pandame/issues/264)) ([42d6f9d](https://github.com/RetroPandaClub/pandame/commit/42d6f9d59ad76def3c745d31327a0845ed2f7997))
+- **npm-deps-dev:** bump @sveltejs/acorn-typescript from 1.0.9 to 1.0.13 ([#229](https://github.com/RetroPandaClub/pandame/issues/229)) ([993a558](https://github.com/RetroPandaClub/pandame/commit/993a55849ac51b9591ed62eef8a9df8b3d7dbac4))
+- **npm-deps-dev:** bump @types/node from 25.8.0 to 26.6.5 ([#231](https://github.com/RetroPandaClub/pandame/issues/231)) ([a1809d7](https://github.com/RetroPandaClub/pandame/commit/a1809d70fca93cc8b1e13b86a818122bc52d130f))
+- **npm-deps-dev:** bump bidi-js from 1.0.3 to 1.1.0 ([#280](https://github.com/RetroPandaClub/pandame/issues/280)) ([b7855e7](https://github.com/RetroPandaClub/pandame/commit/b7855e7c91c786cb43b3205bd054a78778fc20f6))
+- **npm-deps-dev:** bump brace-expansion from 1.1.14 to 1.1.21 ([#227](https://github.com/RetroPandaClub/pandame/issues/227)) ([7fe20d5](https://github.com/RetroPandaClub/pandame/commit/7fe20d5c8912dbf6cd3662069632c015c8f69be1))
+- **npm-deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#268](https://github.com/RetroPandaClub/pandame/issues/268)) ([a381d7c](https://github.com/RetroPandaClub/pandame/commit/a381d7ce5cc98b8d1d5d4a89149be1ea38e3e849))
+- **npm-deps-dev:** bump entities from 8.0.0 to 8.1.0 ([#278](https://github.com/RetroPandaClub/pandame/issues/278)) ([0060d6d](https://github.com/RetroPandaClub/pandame/commit/0060d6d61df1f2612f8006ed24532dd6acdd8a53))
+- **npm-deps-dev:** bump es-to-primitive from 1.3.0 to 1.3.4 ([#245](https://github.com/RetroPandaClub/pandame/issues/245)) ([837ff65](https://github.com/RetroPandaClub/pandame/commit/837ff65e411748af7d7a4cfaf9b255a2a2ac3781))
+- **npm-deps-dev:** bump js-yaml from 4.1.1 to 4.3.2 ([#228](https://github.com/RetroPandaClub/pandame/issues/228)) ([9753702](https://github.com/RetroPandaClub/pandame/commit/975370287eaccf159868d795f92a6f6326ecd32d))
+- **npm-deps-dev:** bump node-exports-info from 1.6.0 to 1.6.2 ([#247](https://github.com/RetroPandaClub/pandame/issues/247)) ([c0f0192](https://github.com/RetroPandaClub/pandame/commit/c0f0192f9b2f6c80121d0fe7469f0d825772d2be))
+- **npm-deps-dev:** bump postcss from 8.5.14 to 8.5.31 ([#226](https://github.com/RetroPandaClub/pandame/issues/226)) ([8e81647](https://github.com/RetroPandaClub/pandame/commit/8e81647eed85a01b825c0fc8924582449dfd2e5f))
+- **npm-deps-dev:** bump postcss-selector-parser from 7.1.1 to 7.1.7 ([#232](https://github.com/RetroPandaClub/pandame/issues/232)) ([282dc14](https://github.com/RetroPandaClub/pandame/commit/282dc14fc3ffab0d3e055e6d5ffe6a7f56674695))
+- **npm-deps-dev:** bump side-channel from 1.1.0 to 1.1.1 ([#263](https://github.com/RetroPandaClub/pandame/issues/263)) ([5134a7d](https://github.com/RetroPandaClub/pandame/commit/5134a7d6942776e9fc1229dbff849f9a69360020))
+- **npm-deps-dev:** bump the lint-kit group and move to eslint-plugin-import-x ([#277](https://github.com/RetroPandaClub/pandame/issues/277)) ([805d846](https://github.com/RetroPandaClub/pandame/commit/805d84696ca0d9f621ecdf578335d9970f8a52d0))
+- **npm-deps-dev:** bump the prettier-kit group across 1 directory with 3 updates ([#207](https://github.com/RetroPandaClub/pandame/issues/207)) ([7ee3e81](https://github.com/RetroPandaClub/pandame/commit/7ee3e8130e434bf2272a6628af552e2974a8fa99))
+- **npm-deps-dev:** bump the prettier-kit group with 2 updates ([#257](https://github.com/RetroPandaClub/pandame/issues/257)) ([10d0e66](https://github.com/RetroPandaClub/pandame/commit/10d0e66527c1548ec147eeeae3ff857fd5dd9d51))
+- **npm-deps-dev:** bump the tailwind-kit group with 3 updates ([#243](https://github.com/RetroPandaClub/pandame/issues/243)) ([7c6126e](https://github.com/RetroPandaClub/pandame/commit/7c6126e5c82e7d9607d58a241ff4ac8b3796307d))
+- **npm-deps-dev:** bump the vitest-kit group and Node to 24.23.0 ([#275](https://github.com/RetroPandaClub/pandame/issues/275)) ([adf4bcd](https://github.com/RetroPandaClub/pandame/commit/adf4bcda449bf7309b0e9f43b5fb6821198e1dcf))
+- **npm-deps-dev:** bump tinyexec from 1.1.2 to 1.5.0 ([#279](https://github.com/RetroPandaClub/pandame/issues/279)) ([f691891](https://github.com/RetroPandaClub/pandame/commit/f69189143765c38b43820c043d9fcbba59d1ff2f))
+- **npm-deps-dev:** bump undici from 7.25.0 to 7.30.1 ([#230](https://github.com/RetroPandaClub/pandame/issues/230)) ([86727fe](https://github.com/RetroPandaClub/pandame/commit/86727fe7de2a0c7b634c6e164bd98f92424a0510))
+- **npm-deps-dev:** bump vite from 8.0.13 to 8.3.5 ([#225](https://github.com/RetroPandaClub/pandame/issues/225)) ([4ea3fb1](https://github.com/RetroPandaClub/pandame/commit/4ea3fb1c6f2a145580e55ec6e34ed7d4c7687f37))
+- **npm-deps-dev:** bump vitest from 4.1.6 to 4.1.11 ([#241](https://github.com/RetroPandaClub/pandame/issues/241)) ([4bea4a8](https://github.com/RetroPandaClub/pandame/commit/4bea4a80f7d30a68a9b561e2cdb30e070bc15e01))
+- **npm-deps:** bump devalue from 5.8.1 to 5.9.4 ([#237](https://github.com/RetroPandaClub/pandame/issues/237)) ([fd639ef](https://github.com/RetroPandaClub/pandame/commit/fd639ef8e473a1aef70244355aae4c6ba6fdac36))
+- **npm-deps:** bump pvutils from 1.1.5 to 1.2.0 ([#246](https://github.com/RetroPandaClub/pandame/issues/246)) ([8f08d70](https://github.com/RetroPandaClub/pandame/commit/8f08d7009e1b973c7cfe5027bcb9bdf509ff2aff))
+- **npm-deps:** bump source-map-js from 1.2.1 to 1.2.2 ([#235](https://github.com/RetroPandaClub/pandame/issues/235)) ([df64cfd](https://github.com/RetroPandaClub/pandame/commit/df64cfdacddb258ea105d7f22c06b8341f92201f))
