@@ -1,10 +1,12 @@
 name: Deploy
 
+# release-please tags the version and publishes the GitHub Release with the
+# org bot PAT, which is what fires this workflow. A tag trigger as well
+# would deploy every release twice.
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - v*
+  release:
+    types: [released]
 
 jobs:
   deploy:

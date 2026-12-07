@@ -1,0 +1,60 @@
+name: Release Please
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: release-please-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release-please:
+    name: Release Please
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          # The org bot PAT, not GITHUB_TOKEN: a release created with
+          # GITHUB_TOKEN would not trigger deploy.yml.
+          token: ${{ secrets.BOT_CREATE_PR_PAT }}
+          # Pinned so a manual run from another branch still releases main.
+          target-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # The `simple` strategy bumps package.json through an extra-file updater
+      # but leaves package-lock.json on the old version. Re-lock it on the
+      # release PR so `npm ci` sees both in step.
+      - name: Checkout release PR branch
+        if: ${{ steps.release.outputs.pr }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          token: ${{ secrets.BOT_CREATE_PR_PAT }}
+          persist-credentials: false
+
+      - name: Setup node
+        if: ${{ steps.release.outputs.pr }}
+        uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
+        with:
+          node-version-file: '.node-version'
+
+      - name: Re-lock
+        if: ${{ steps.release.outputs.pr }}
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Commit lockfile
+        if: ${{ steps.release.outputs.pr }}
+        uses: ./.github/actions/add-and-commit
+        with:
+          add: package-lock.json
+          message: 'chore: sync lockfile with release version'
+          token: ${{ secrets.BOT_CREATE_PR_PAT }}

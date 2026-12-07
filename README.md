@@ -260,6 +260,10 @@ committed on purpose. See
 [`.agents/workflows/deployment.md`](./.agents/workflows/deployment.md)
 for the full local + CI deploy runbook.
 
+Production releases go through release-please: merging the
+`chore(release): vX.Y.Z` PR tags the version, publishes the GitHub Release
+and deploys it with `deploy.yml`.
+
 ## ✨ Links & Resources
 
 - [Escrow canister docs](https://github.com/AntonioVentilii/escrow/blob/main/src/escrow/README.md)

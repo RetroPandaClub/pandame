@@ -35,6 +35,7 @@ and the PR body calls the change out.
 | `.github/workflows/**`, `.github/actions/**`                                                                 | CI integrity. Only `ci(...)` PRs touch them.                                                    |
 | `.github/CODEOWNERS`, `.github/dependabot.yml`                                                               | Review routing, dependency policy.                                                              |
 | `package.json` (dependencies), `package-lock.json`                                                           | A new or upgraded dependency needs explicit approval.                                           |
+| `release-please-config.json`, `.release-please-manifest.json`                                                | Release versioning. Only the release PR changes the version.                                    |
 | `icp.yaml`, `.icp/data/mappings/**`, `dfx.json`                                                              | Canister IDs and recipes. Losing the mapping loses the canisters.                               |
 | `src/profiles/**`                                                                                            | The profiles canister; schema drift breaks stored profiles. See [backend](./backend/README.md). |
 | `eslint.config.js`, `.prettierrc`, `.prettierignore`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts` | Lint, format, TS and build policy.                                                              |

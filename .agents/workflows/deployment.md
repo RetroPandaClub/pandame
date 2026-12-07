@@ -127,8 +127,8 @@ Juno's satellite, is kept on the canister (`…000c…`, 2026-11-02 12:57 UTC);
 
 ## Production deploy via GitHub Actions
 
-[`deploy.yml`](../../.github/workflows/deploy.yml) runs on `v*` tags and on
-manual dispatch:
+[`deploy.yml`](../../.github/workflows/deploy.yml) runs when a GitHub Release
+is published and on manual dispatch:
 
 1. Checks out the ref.
 2. The `prepare` composite action installs Node from `.node-version`, runs
@@ -144,8 +144,22 @@ frontend. It is deliberately not a frontend controller: `icp sync` needs
 nothing more, and `icp deploy` against the frontend would also change
 canister settings.
 
-Trigger it by tagging a release (`git tag v0.1.0 && git push origin v0.1.0`)
-or by re-running the workflow from the **Actions** tab.
+Releases come from release-please:
+
+1. Every merge to `main` runs
+   [`release-please.yml`](../../.github/workflows/release-please.yml), which
+   opens or updates a `chore(release): vX.Y.Z` PR. It bumps `package.json`
+   and `.release-please-manifest.json`, writes `CHANGELOG.md` from the PR
+   titles and commits the refreshed `package-lock.json`.
+2. A maintainer merges that PR when the site should ship. Agents never merge
+   it.
+3. release-please tags `vX.Y.Z` and publishes the GitHub Release, which fires
+   `deploy.yml`.
+
+Pre-1.0, `feat` bumps the patch and a breaking change bumps the minor.
+release-please runs with the org `BOT_CREATE_PR_PAT`: a release made with
+`GITHUB_TOKEN` would not trigger `deploy.yml`. To redeploy without a new version, run `deploy.yml`
+from the **Actions** tab.
 
 ## Production deploy by hand
 
