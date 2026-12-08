@@ -2,12 +2,12 @@ import type { EscrowDid } from '$declarations';
 import * as escrowApi from '$lib/api/escrow.api';
 import * as ledgerApi from '$lib/api/icrc-ledger.api';
 import { ESCROW_CANISTER_ID } from '$lib/constants/canisters.constants';
-import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
+import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 import { ConsentStates } from '$lib/enums/deal-status';
 import { getIdentityOrAnonymous, safeGetIdentityOnce } from '$lib/services/identity.services';
 import { dealsStore } from '$lib/stores/deals.store';
 import type { Deal, FeeSchedule } from '$lib/types/deal';
-import type { Token } from '$lib/types/token';
+import type { TokenLedger } from '$lib/types/token';
 import { consentState, sideOf } from '$lib/utils/deal.utils';
 import { emit } from '$lib/utils/events.utils';
 import { toNullable } from '@dfinity/utils';
@@ -26,7 +26,7 @@ interface CreateDealRequest {
 	note?: string;
 	recipient?: Principal;
 	payer?: Principal;
-	token?: Token;
+	token?: TokenLedger;
 	/** Pinned at create time; canister rejects values outside its configured range. */
 	panelSize?: number;
 }
@@ -48,7 +48,7 @@ export const createAndFundDeal = async (
 	request: CreateDealRequest
 ): Promise<{ created: EscrowDid.DealView; funded: EscrowDid.DealView }> => {
 	const identity = await safeGetIdentityOnce();
-	const token = request.token ?? SETTLEMENT_TOKEN;
+	const token = request.token ?? SETTLEMENT_LEDGER;
 	const ledger = createdLedger(token);
 	const role = inferCreateRole(request);
 
@@ -220,8 +220,8 @@ export const getReliability = async ({
 	return await escrowApi.getReliability({ identity, principal });
 };
 
-const createdLedger = (token?: Token): Principal =>
-	Principal.fromText((token ?? SETTLEMENT_TOKEN).ledgerCanisterId);
+const createdLedger = (token?: TokenLedger): Principal =>
+	Principal.fromText((token ?? SETTLEMENT_LEDGER).ledgerCanisterId);
 
 // Canister calls `icrc2_transfer_from` with no spender subaccount, so
 // allowances must target the default subaccount.

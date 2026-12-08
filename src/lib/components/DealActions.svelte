@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import Backdrop from '$lib/components/Backdrop.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
 	import {
 		acceptDeal,
@@ -91,7 +92,7 @@
 		try {
 			await action();
 		} catch (err) {
-			error = friendlyActionError(err, $i18n);
+			error = friendlyActionError(err, $i18n, $settlementToken);
 			console.error(`${op} failed:`, err);
 		} finally {
 			progress = false;

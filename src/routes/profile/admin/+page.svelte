@@ -12,7 +12,8 @@
 	import Sheet from '$lib/components/Sheet.svelte';
 	import TextInput from '$lib/components/TextInput.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
-	import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
+	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
+	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { ArbitratorStatuses, type ArbitratorStatusName } from '$lib/enums/arbitrator';
 	import {
 		adminRegisterArbitrator,
@@ -40,22 +41,24 @@
 	// deal accumulates in the canister-owned treasury subaccount per
 	// settlement ledger. Today only one settlement token is supported;
 	// multi-asset is a matter of iterating `treasuryBalance({ token })`
-	// per `Token`.
-	const treasuryToken = SETTLEMENT_TOKEN;
+	// per ledger. Symbol and decimals come from the ledger.
+	let treasuryToken = $derived($settlementToken);
 	let treasuryAmount: bigint | undefined = $state(undefined);
 	let treasuryLoading = $state(false);
 	let treasuryNotice: string | undefined = $state(undefined);
 	let treasuryDestText = $state('');
 	let treasuryAmountText = $state('');
 	let treasuryDest = $derived(parsePrincipal(treasuryDestText));
-	let treasuryParsedAmount = $derived(parseTokenAmount(treasuryAmountText, treasuryToken));
+	let treasuryParsedAmount = $derived(
+		treasuryToken === undefined ? undefined : parseTokenAmount(treasuryAmountText, treasuryToken)
+	);
 
 	const reloadTreasury = async () => {
 		treasuryLoading = true;
 		treasuryNotice = undefined;
 		error = undefined;
 		try {
-			treasuryAmount = await treasuryBalance({ token: treasuryToken });
+			treasuryAmount = await treasuryBalance({ token: SETTLEMENT_LEDGER });
 		} catch (err) {
 			error = err instanceof Error ? err.message : String(err);
 			console.error('Failed to read treasury balance:', err);
@@ -71,7 +74,7 @@
 		}
 
 		if (treasuryParsedAmount === undefined || treasuryParsedAmount <= 0n) {
-			error = $i18n.admin.treasury_invalid_amount.replace('{symbol}', treasuryToken.symbol);
+			error = $i18n.admin.treasury_invalid_amount.replace('{symbol}', treasuryToken?.symbol ?? '');
 			return;
 		}
 
@@ -83,10 +86,15 @@
 			const block = await treasuryWithdraw({
 				to: { owner: treasuryDest, subaccount: undefined },
 				amount: treasuryParsedAmount,
-				token: treasuryToken
+				token: SETTLEMENT_LEDGER
 			});
 			treasuryNotice = $i18n.admin.treasury_withdraw_success
-				.replace('{amount}', formatTokenAmount(treasuryParsedAmount, treasuryToken))
+				.replace(
+					'{amount}',
+					treasuryToken === undefined
+						? String(treasuryParsedAmount)
+						: formatTokenAmount(treasuryParsedAmount, treasuryToken)
+				)
 				.replace('{block}', block.toString());
 			treasuryDestText = '';
 			treasuryAmountText = '';
@@ -240,12 +248,12 @@
 		<p class="text-body2 text-muted">{$i18n.admin.treasury_description}</p>
 		<div class="flex items-baseline justify-between">
 			<dt class="text-body2 text-muted">
-				{$i18n.admin.treasury_balance_label} ({treasuryToken.symbol})
+				{$i18n.admin.treasury_balance_label} ({treasuryToken?.symbol ?? ''})
 			</dt>
 			<dd class="text-body1 text-default font-semibold">
 				{#if treasuryLoading && treasuryAmount === undefined}
 					{$i18n.admin.treasury_balance_loading}
-				{:else if treasuryAmount !== undefined}
+				{:else if treasuryAmount !== undefined && treasuryToken !== undefined}
 					{formatTokenAmount(treasuryAmount, treasuryToken)}
 				{:else}
 					—

@@ -54,6 +54,7 @@ do not write a second one.
 | `DealCard`           | One deal preview: title bar, `DealStatusIcon`, signed amount, countdown, optional `actions` snippet, `href`                     |
 | `DealStatusIcon`     | Status badge for a deal                                                                                                         |
 | `DealsLoader`        | Behaviour-only, mounted once: polls and listens to `pandameReloadDeals`, refreshes deals and disputes                           |
+| `TokensLoader`       | Behaviour-only, mounted once: reads each supported ledger's symbol, name and decimals into `tokensStore`                        |
 | `DealsTable`         | Loading / empty / list of `DealCard` with a `filter` prop                                                                       |
 | `DevAuth`            | Behaviour-only: `?dev=1` mock user in `npm run dev`                                                                             |
 | `DisputeCard`        | One dispute preview: phase badge, fee, countdown                                                                                |
@@ -64,7 +65,7 @@ do not write a second one.
 | `LogoutConfirmModal` | Sign-out confirmation                                                                                                           |
 | `ShareLinkModal`     | QR plus copyable share link after creating a tip                                                                                |
 | `UserPrincipalBadge` | Short principal plus avatar for `BrandHeader.trailing`; click copies the principal                                              |
-| `WalletTokenList`    | One balance row per token (default `SUPPORTED_TOKENS`), per-row loading and error                                               |
+| `WalletTokenList`    | One balance row per ledger (default `SUPPORTED_LEDGERS`), per-row loading and error                                             |
 | `WelcomeScreen`      | Signed-out hero with the Connect button                                                                                         |
 
 ## Icons (`$lib/components/icons/`)
@@ -85,7 +86,7 @@ an icon library.
 | `dispute.services`    | `openDispute`, `submitEvidence`, `castVote`, `withdrawDispute`, `finalizeDispute`, `getDispute`, `getPublicDispute`, `listMyDisputes`                                                                                               |
 | `arbitrator.services` | `getArbitrator`, `ensureArbitrator`, `listArbitrators`, `deregisterArbitrator`, `adminRegisterArbitrator`, `adminSetArbitratorStatus`                                                                                               |
 | `treasury.services`   | `treasuryBalance`, `treasuryWithdraw` (controller-only)                                                                                                                                                                             |
-| `balance.services`    | `myBalance({ token? })`: the caller's balance on a ledger; `ledgerFee({ token? })`: its transfer fee                                                                                                                                |
+| `balance.services`    | `myBalance({ token? })`: the caller's balance on a ledger; `ledgerFee({ token? })`: its transfer fee; `loadToken({ token })`: its symbol, name and decimals into `tokensStore`                                                      |
 | `profile.services`    | `getProfile`, `upsertProfile`, `ensureProfile` (loads or seeds with a DiceBear avatar), `profileIsEmpty` **(unused)**                                                                                                               |
 
 ## API facades, canisters, actors, providers
@@ -112,11 +113,13 @@ an icon library.
 | `profile.store`      | `profileStore`: `set`, `reset`                                                                                                   |
 | `arbitrator.store`   | `arbitratorStore`: `set`, `reset` (`null` means not an arbitrator)                                                               |
 | `balance.store`      | `balanceStore` **(unused)**                                                                                                      |
+| `tokens.store`       | `tokensStore`: tokens as their ledgers describe them, keyed by ledger id; `upsert`                                               |
 | `user.derived`       | `userSignedIn`, `userNotSignedIn`, `userPrincipalText`, `userPrincipalShort`                                                     |
 | `deals.derived`      | `dealsLoaded`, `dealsCount`, `activeDeals`, `settledDeals`, `refundedDeals`, `cancelledDeals`, `dealsAttentionCount` (nav badge) |
 | `disputes.derived`   | `disputesLoaded`, `disputesCount`, `openDisputes`, `resolvedDisputes`                                                            |
 | `profile.derived`    | `profileLoaded`, `profileDisplayName`                                                                                            |
 | `arbitrator.derived` | `arbitratorLoaded`, `isArbitrator`, `isActiveArbitrator`                                                                         |
+| `tokens.derived`     | `settlementToken`: the settlement token, `undefined` until its ledger answers                                                    |
 
 ## Constants (`$lib/constants/`)
 
@@ -124,7 +127,7 @@ an icon library.
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `app.constants`       | `REPLICA_HOST`, `ZERO`, `*_IN_MS` and `*_IN_NANOSECONDS` scales, `II_MAX_TIME_TO_LIVE_NS`, `II_WINDOW_FEATURES`                                                                                 |
 | `canisters.constants` | `ESCROW_CANISTER_ID` (env override `VITE_ESCROW_CANISTER_ID`), `profilesCanisterId()` (from the mapping or `VITE_PROFILES_CANISTER_ID`), `ICP_LEDGER_CANISTER_ID`, `TESTICP_LEDGER_CANISTER_ID` |
-| `tokens.constants`    | `ICP_TOKEN`, `TESTICP_TOKEN`, `SETTLEMENT_TOKEN`, `SUPPORTED_TOKENS`                                                                                                                            |
+| `tokens.constants`    | `ICP_LEDGER`, `TESTICP_LEDGER`, `SETTLEMENT_LEDGER`, `SUPPORTED_LEDGERS`: ledger canister ids only                                                                                              |
 | `routes.constants`    | `CLAIM_ROUTE`, `SHARE_URL`                                                                                                                                                                      |
 | `dispute.constants`   | `PANEL_SIZE_FAST`, `PANEL_SIZE_FAIR`, `PANEL_SIZE_SLOW`, `PANEL_SIZE_DEFAULT`                                                                                                                   |
 

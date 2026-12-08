@@ -3,6 +3,7 @@
 	import Auth from '$lib/components/Auth.svelte';
 	import DealsLoader from '$lib/components/DealsLoader.svelte';
 	import DevAuth from '$lib/components/DevAuth.svelte';
+	import TokensLoader from '$lib/components/TokensLoader.svelte';
 	import { i18n } from '$lib/stores/i18n.store';
 	// eslint-disable-next-line import-x/no-relative-parent-imports
 	import '../app.css';
@@ -37,3 +38,4 @@
 <Auth />
 <DevAuth />
 <DealsLoader />
+<TokensLoader />
