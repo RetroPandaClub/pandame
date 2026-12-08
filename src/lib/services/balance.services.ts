@@ -1,6 +1,6 @@
 import * as ledgerApi from '$lib/api/icrc-ledger.api';
 import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
-import { safeGetIdentityOnce } from '$lib/services/identity.services';
+import { getIdentityOrAnonymous, safeGetIdentityOnce } from '$lib/services/identity.services';
 import type { Token } from '$lib/types/token';
 
 /**
@@ -20,3 +20,16 @@ export const myBalance = async ({
 		account: { owner: identity.getPrincipal() }
 	});
 };
+
+/**
+ * The token's transfer fee, read from its ledger. The fee belongs to the
+ * ledger and can change, so it is never copied into this repository.
+ * Public: anyone may read it, signed in or not.
+ */
+export const ledgerFee = async ({
+	token = SETTLEMENT_TOKEN
+}: { token?: Token } = {}): Promise<bigint> =>
+	await ledgerApi.transactionFee({
+		identity: await getIdentityOrAnonymous(),
+		ledgerCanisterId: token.ledgerCanisterId
+	});

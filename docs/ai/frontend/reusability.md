@@ -85,7 +85,7 @@ an icon library.
 | `dispute.services`    | `openDispute`, `submitEvidence`, `castVote`, `withdrawDispute`, `finalizeDispute`, `getDispute`, `getPublicDispute`, `listMyDisputes`                                                                                               |
 | `arbitrator.services` | `getArbitrator`, `ensureArbitrator`, `listArbitrators`, `deregisterArbitrator`, `adminRegisterArbitrator`, `adminSetArbitratorStatus`                                                                                               |
 | `treasury.services`   | `treasuryBalance`, `treasuryWithdraw` (controller-only)                                                                                                                                                                             |
-| `balance.services`    | `myBalance({ token? })`: the caller's balance on a ledger                                                                                                                                                                           |
+| `balance.services`    | `myBalance({ token? })`: the caller's balance on a ledger; `ledgerFee({ token? })`: its transfer fee                                                                                                                                |
 | `profile.services`    | `getProfile`, `upsertProfile`, `ensureProfile` (loads or seeds with a DiceBear avatar), `profileIsEmpty` **(unused)**                                                                                                               |
 
 ## API facades, canisters, actors, providers
