@@ -500,6 +500,13 @@ export interface DealView {
 	 */
 	asset: Asset;
 	/**
+	 * A payout stopped after its first transfer; see
+	 * [`Deal::pending_payout`]. A client shows it as "payout in
+	 * progress": any retry of `accept_deal`, `reclaim_deal` or the
+	 * expiry sweep finishes it.
+	 */
+	pending_payout: [] | [PendingPayout];
+	/**
 	 * Per-deal arbitrator panel size override chosen by the creator
 	 * at `create_deal` time. `Some(n)` locks `n` arbitrators for
 	 * any dispute on this deal; `None` means "use whatever
@@ -1271,6 +1278,22 @@ export interface PanelMember {
 	 * successfully transferred via the ICRC-1 ledger at finalize.
 	 */
 	paid_at_ns: [] | [bigint];
+}
+/**
+ * The first half of a two-transfer payout, recorded before the
+ * second transfer so a retry can finish it without paying twice.
+ */
+export interface PendingPayout {
+	/**
+	 * The status the payout ends in: `Settled`, `Refunded` or
+	 * `Aborted`.
+	 */
+	target_status: DealStatus;
+	/**
+	 * Ledger block index of the first transfer: the recipient's
+	 * payout for a settlement, the payer's refund otherwise.
+	 */
+	first_tx: bigint;
 }
 export type ProcessExpiredDealsResult = { Ok: BigUint64Array } | { Err: EscrowError };
 /**

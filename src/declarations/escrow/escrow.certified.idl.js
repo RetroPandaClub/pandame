@@ -26,6 +26,10 @@ export const idlFactory = ({ IDL }) => {
 		Settled: IDL.Null
 	});
 	const Asset = IDL.Variant({ Icrc: IDL.Principal });
+	const PendingPayout = IDL.Record({
+		target_status: DealStatus,
+		first_tx: IDL.Nat
+	});
 	const Consent = IDL.Variant({
 		Rejected: IDL.Null,
 		Accepted: IDL.Null,
@@ -50,6 +54,7 @@ export const idlFactory = ({ IDL }) => {
 		funded_at_ns: IDL.Opt(IDL.Nat64),
 		updated_by: IDL.Opt(IDL.Principal),
 		asset: Asset,
+		pending_payout: IDL.Opt(PendingPayout),
 		panel_size: IDL.Opt(IDL.Nat32),
 		recipient_consent: Consent,
 		fees: DealFees,
