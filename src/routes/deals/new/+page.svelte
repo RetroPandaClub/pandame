@@ -19,6 +19,7 @@
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
 	import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
+	import { ledgerFee } from '$lib/services/balance.services';
 	import { createAndFundDeal, getFees } from '$lib/services/deal.services';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, FeeSchedule } from '$lib/types/deal';
@@ -75,8 +76,18 @@
 			.catch((err: unknown) => console.error('getFees failed:', err));
 	});
 	let creationFee = $derived(isBound ? fees?.creation_fee : 0n);
+
+	// The transfer fee belongs to the ledger, so it is read from it.
+	let transferFee = $state<bigint | undefined>(undefined);
+	$effect(() => {
+		ledgerFee({ token })
+			.then((fee) => (transferFee = fee))
+			.catch((err: unknown) => console.error('ledgerFee failed:', err));
+	});
 	let totalAmount = $derived(
-		amount !== undefined && creationFee !== undefined ? amount + token.fee + creationFee : undefined
+		amount !== undefined && transferFee !== undefined && creationFee !== undefined
+			? amount + transferFee + creationFee
+			: undefined
 	);
 
 	const submit = async () => {
@@ -226,7 +237,9 @@
 					{amount !== undefined ? formatTokenAmount(amount, token) : `0 ${token.symbol}`}
 				</dd>
 				<dt>{$i18n.create.summary_fee}</dt>
-				<dd class="text-right">{formatTokenAmount(token.fee, token)}</dd>
+				<dd class="text-right">
+					{transferFee !== undefined ? formatTokenAmount(transferFee, token) : $i18n.deals.row.none}
+				</dd>
 				{#if isBound}
 					<dt>{$i18n.create.summary_creation_fee}</dt>
 					<dd class="text-right">

@@ -14,19 +14,17 @@ export const ICP_TOKEN: Token = {
 	symbol: 'ICP',
 	name: 'Internet Computer',
 	decimals: 8,
-	fee: 10_000n,
 	ledgerCanisterId: ICP_LEDGER_CANISTER_ID
 };
 
 /**
- * TESTICP — faucet-minted clone of ICP with the same decimals / fee.
+ * TESTICP — faucet-minted clone of ICP with the same decimals.
  * See `TESTICP_LEDGER_CANISTER_ID` for the upstream faucet repo.
  */
 export const TESTICP_TOKEN: Token = {
 	symbol: 'TESTICP',
 	name: 'Test ICP',
 	decimals: 8,
-	fee: 10_000n,
 	ledgerCanisterId: TESTICP_LEDGER_CANISTER_ID
 };
 
