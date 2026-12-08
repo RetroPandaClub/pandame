@@ -26,6 +26,10 @@ export const idlFactory = ({ IDL }) => {
 		Settled: IDL.Null
 	});
 	const Asset = IDL.Variant({ Icrc: IDL.Principal });
+	const PendingPayout = IDL.Record({
+		target_status: DealStatus,
+		first_tx: IDL.Nat
+	});
 	const Consent = IDL.Variant({
 		Rejected: IDL.Null,
 		Accepted: IDL.Null,
@@ -50,6 +54,7 @@ export const idlFactory = ({ IDL }) => {
 		funded_at_ns: IDL.Opt(IDL.Nat64),
 		updated_by: IDL.Opt(IDL.Principal),
 		asset: Asset,
+		pending_payout: IDL.Opt(PendingPayout),
 		panel_size: IDL.Opt(IDL.Nat32),
 		recipient_consent: Consent,
 		fees: DealFees,
@@ -91,6 +96,7 @@ export const idlFactory = ({ IDL }) => {
 		EvidenceTooLarge: IDL.Record({ max: IDL.Nat32 }),
 		LedgerError: IDL.Text,
 		DisputeReserveRequired: IDL.Null,
+		TooMuchEvidence: IDL.Record({ max: IDL.Nat32 }),
 		ExpiryTooFar: IDL.Null,
 		ReliabilityTooLow: IDL.Record({
 			threshold: IDL.Nat32,
@@ -124,6 +130,11 @@ export const idlFactory = ({ IDL }) => {
 	});
 	const AcceptDealResult = IDL.Variant({
 		Ok: DealView,
+		Err: EscrowError
+	});
+	const AdminAllowedLedgerArgs = IDL.Record({ ledger: IDL.Principal });
+	const UpdateConfigResult = IDL.Variant({
+		Ok: IDL.Null,
 		Err: EscrowError
 	});
 	const AdminRegisterArbitratorArgs = IDL.Record({
@@ -233,8 +244,9 @@ export const idlFactory = ({ IDL }) => {
 		withdraw_fee_pct: IDL.Nat32
 	});
 	const Config = IDL.Record({
-		escrow_fee: IDL.Nat,
-		creation_fee: IDL.Nat,
+		escrow_fee_multiplier: IDL.Nat32,
+		allowed_ledgers: IDL.Vec(IDL.Principal),
+		creation_fee_multiplier: IDL.Nat32,
 		dispute_config: DisputeConfig
 	});
 	const CreateDealArgs = IDL.Record({
@@ -268,9 +280,9 @@ export const idlFactory = ({ IDL }) => {
 		Err: EscrowError
 	});
 	const FeesView = IDL.Record({
-		escrow_fee: IDL.Nat,
-		creation_fee: IDL.Nat,
+		escrow_fee_multiplier: IDL.Nat32,
 		arbitration_min_fee: IDL.Nat,
+		creation_fee_multiplier: IDL.Nat32,
 		arbitration_fee_bps: IDL.Nat32,
 		withdraw_fee_pct: IDL.Nat32
 	});
@@ -373,10 +385,6 @@ export const idlFactory = ({ IDL }) => {
 		artefact_url: IDL.Opt(IDL.Text),
 		artefact_sha256: IDL.Opt(IDL.Vec(IDL.Nat8))
 	});
-	const UpdateConfigResult = IDL.Variant({
-		Ok: IDL.Null,
-		Err: EscrowError
-	});
 	const WithdrawDisputeArgs = IDL.Record({
 		dispute_id: IDL.Nat64,
 		proposal: IDL.Opt(Vote)
@@ -384,11 +392,13 @@ export const idlFactory = ({ IDL }) => {
 
 	return IDL.Service({
 		accept_deal: IDL.Func([AcceptDealArgs], [AcceptDealResult], []),
+		admin_add_allowed_ledger: IDL.Func([AdminAllowedLedgerArgs], [UpdateConfigResult], []),
 		admin_register_arbitrator: IDL.Func(
 			[AdminRegisterArbitratorArgs],
 			[AdminRegisterArbitratorResult],
 			[]
 		),
+		admin_remove_allowed_ledger: IDL.Func([AdminAllowedLedgerArgs], [UpdateConfigResult], []),
 		admin_set_arbitrator_status: IDL.Func(
 			[AdminSetArbitratorStatusArgs],
 			[AdminRegisterArbitratorResult],
@@ -449,6 +459,7 @@ export const idlFactory = ({ IDL }) => {
 			[]
 		),
 		icrc7_tx_window: IDL.Func([], [IDL.Opt(IDL.Nat)], []),
+		list_allowed_ledgers: IDL.Func([], [IDL.Vec(IDL.Principal)], []),
 		list_arbitrators: IDL.Func([ListArbitratorsArgs], [IDL.Vec(ArbitratorProfile)], []),
 		list_my_deals: IDL.Func([ListMyDealsArgs], [IDL.Vec(DealView)], []),
 		list_my_disputes: IDL.Func([ListMyDisputesArgs], [IDL.Vec(DisputeView)], []),

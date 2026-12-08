@@ -20,7 +20,11 @@
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
 	import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
 	import { ledgerFee } from '$lib/services/balance.services';
-	import { createAndFundDeal, getFees } from '$lib/services/deal.services';
+	import {
+		createAndFundDeal,
+		creationFee as creationFeeOf,
+		getFees
+	} from '$lib/services/deal.services';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, FeeSchedule } from '$lib/types/deal';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
@@ -75,8 +79,6 @@
 			.then((schedule) => (fees = schedule))
 			.catch((err: unknown) => console.error('getFees failed:', err));
 	});
-	let creationFee = $derived(isBound ? fees?.creation_fee : 0n);
-
 	// The transfer fee belongs to the ledger, so it is read from it.
 	let transferFee = $state<bigint | undefined>(undefined);
 	$effect(() => {
@@ -84,6 +86,14 @@
 			.then((fee) => (transferFee = fee))
 			.catch((err: unknown) => console.error('ledgerFee failed:', err));
 	});
+	// The creation fee is a multiple of that live ledger fee.
+	let creationFee = $derived(
+		isBound
+			? fees === undefined || transferFee === undefined
+				? undefined
+				: creationFeeOf({ fees, ledgerFee: transferFee })
+			: 0n
+	);
 	let totalAmount = $derived(
 		amount !== undefined && transferFee !== undefined && creationFee !== undefined
 			? amount + transferFee + creationFee

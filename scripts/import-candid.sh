@@ -37,7 +37,7 @@ cd "$SCRIPT_DIR/.."
 # Pin the upstream escrow canister contract here. Bump ESCROW_REF (tag,
 # branch, or commit on AntonioVentilii/escrow) when consuming a newer
 # canister, then run "npm run did".
-ESCROW_REF="1c96a8a9a420ce342840da50cf290cf59d5a82e2"
+ESCROW_REF="7427324390fec75d6d57ed338bb6959f961fa50f"
 
 mkdir -p src/declarations/escrow
 download_did \

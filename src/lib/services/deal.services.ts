@@ -240,6 +240,20 @@ const disputeReservePerParty = (amount: bigint, fees: FeeSchedule): bigint => {
 	return (arbitrationFee + 1n) / 2n;
 };
 
+/**
+ * Anti-spam creation fee of a bound deal, in the deal token's units.
+ * Mirrors the canister's `Config::fees_for`: the schedule gives a
+ * multiple of the ledger's own transfer fee, so the same schedule
+ * quotes every token right.
+ */
+export const creationFee = ({
+	fees,
+	ledgerFee
+}: {
+	fees: FeeSchedule;
+	ledgerFee: bigint;
+}): bigint => BigInt(fees.creation_fee_multiplier) * ledgerFee;
+
 /** Each variant carries only the inputs its allowance math needs. */
 export type PreApprovalCall =
 	| { role: 'tip-create'; amount: bigint; ledgerFee: bigint }
@@ -271,14 +285,14 @@ export const preApprovalAmount = (call: PreApprovalCall): bigint => {
 			return (
 				call.amount +
 				disputeReservePerParty(call.amount, call.fees) +
-				call.fees.creation_fee +
+				creationFee(call) +
 				2n * call.ledgerFee +
 				1n
 			);
 		case 'recipient-create':
 			return (
 				disputeReservePerParty(call.amount, call.fees) +
-				call.fees.creation_fee +
+				creationFee(call) +
 				2n * call.ledgerFee +
 				1n
 			);
