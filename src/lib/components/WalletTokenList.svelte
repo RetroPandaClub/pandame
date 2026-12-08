@@ -1,17 +1,18 @@
 <script lang="ts">
 	import Money from '$lib/components/Money.svelte';
-	import { SUPPORTED_TOKENS } from '$lib/constants/tokens.constants';
+	import { SUPPORTED_LEDGERS } from '$lib/constants/tokens.constants';
 	import { userSignedIn } from '$lib/derived/user.derived';
 	import { myBalance } from '$lib/services/balance.services';
 	import { i18n } from '$lib/stores/i18n.store';
-	import type { Token } from '$lib/types/token';
+	import { tokensStore } from '$lib/stores/tokens.store';
+	import type { TokenLedger } from '$lib/types/token';
 
 	interface Props {
-		/** Tokens to surface. Defaults to {@link SUPPORTED_TOKENS} (ICP only today). */
-		tokens?: readonly Token[];
+		/** Ledgers to surface. Defaults to {@link SUPPORTED_LEDGERS} (one today). */
+		tokens?: readonly TokenLedger[];
 	}
 
-	let { tokens = SUPPORTED_TOKENS }: Props = $props();
+	let { tokens = SUPPORTED_LEDGERS }: Props = $props();
 
 	type RowState =
 		{ status: 'loading' } | { status: 'ready'; balance: bigint } | { status: 'error' };
@@ -52,7 +53,7 @@
 					if (cancelled) {
 						return;
 					}
-					console.error(`Failed to load ${token.symbol} balance:`, err);
+					console.error(`Failed to load the balance on ${token.ledgerCanisterId}:`, err);
 					states = {
 						...states,
 						[token.ledgerCanisterId]: { status: 'error' }
@@ -70,16 +71,21 @@
 <ul class="flex flex-col">
 	{#each tokens as token (token.ledgerCanisterId)}
 		{@const state = states[token.ledgerCanisterId]}
+		{@const described = $tokensStore[token.ledgerCanisterId]}
 		<li
 			class="flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px]"
 		>
-			<span class="text-default font-sans text-[18px] font-normal">{token.name}</span>
+			<span class="text-default font-sans text-[18px] font-normal">{described?.name ?? ''}</span>
 			{#if state === undefined || state.status === 'loading'}
 				<span class="text-muted text-body2" aria-live="polite">{$i18n.wallet.loading}</span>
 			{:else if state.status === 'error'}
 				<span class="text-danger text-body2">{$i18n.wallet.error}</span>
+			{:else if described === undefined}
+				<!-- Until its ledger has described it, a balance has no decimals or
+				     symbol to show it with. -->
+				<span class="text-muted text-body2" aria-live="polite">{$i18n.wallet.loading}</span>
 			{:else}
-				<Money amount={state.balance} {token} size="md" />
+				<Money amount={state.balance} token={described} size="md" />
 			{/if}
 		</li>
 	{/each}

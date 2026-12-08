@@ -1,15 +1,10 @@
 import { EscrowCanisterError } from '$lib/canisters/escrow.canister';
-import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
 import type { Token } from '$lib/types/token';
 import { formatTokenAmount } from '$lib/utils/format.utils';
 
 // Falls back to `err.message` so a new variant still surfaces — adding
 // one will compile but render the raw payload until a mapping is added.
-export const friendlyEscrowError = (
-	error: EscrowCanisterError,
-	t: I18n,
-	token: Token = SETTLEMENT_TOKEN
-): string => {
+export const friendlyEscrowError = (error: EscrowCanisterError, t: I18n, token?: Token): string => {
 	const v = error.variant;
 
 	if ('PanelSizeOutOfRange' in v) {
@@ -22,7 +17,9 @@ export const friendlyEscrowError = (
 	if ('AmountBelowMinimum' in v) {
 		return t.errors.amount_below_minimum.replace(
 			'{min}',
-			formatTokenAmount(v.AmountBelowMinimum.min, token)
+			token === undefined
+				? String(v.AmountBelowMinimum.min)
+				: formatTokenAmount(v.AmountBelowMinimum.min, token)
 		);
 	}
 
@@ -47,11 +44,7 @@ export const friendlyEscrowError = (
 
 // What a failed escrow action shows: the mapped copy for an escrow
 // error, the raw message for anything else.
-export const friendlyActionError = (
-	err: unknown,
-	t: I18n,
-	token: Token = SETTLEMENT_TOKEN
-): string => {
+export const friendlyActionError = (err: unknown, t: I18n, token?: Token): string => {
 	if (err instanceof EscrowCanisterError) {
 		return friendlyEscrowError(err, t, token);
 	}

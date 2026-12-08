@@ -18,7 +18,8 @@
 	import UploadCTA from '$lib/components/UploadCTA.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
-	import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
+	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
+	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { ledgerFee } from '$lib/services/balance.services';
 	import {
 		createAndFundDeal,
@@ -49,9 +50,12 @@
 	let error: string | undefined = $state(undefined);
 	let createdDeal: Deal | undefined = $state(undefined);
 
-	const token = SETTLEMENT_TOKEN;
+	// Symbol and decimals come from the ledger; undefined until it answers.
+	let token = $derived($settlementToken);
 
-	let amount = $derived(parseTokenAmount(amountText, token));
+	let amount = $derived(token === undefined ? undefined : parseTokenAmount(amountText, token));
+	const shown = (value: bigint | undefined): string | undefined =>
+		value === undefined || token === undefined ? undefined : formatTokenAmount(value, token);
 	let counterparty = $derived(parsePrincipal(counterpartyText));
 	let expiryMs = $derived(Date.parse(expiryLocal));
 	let expiryNs = $derived(Number.isFinite(expiryMs) ? msToNs(expiryMs) : undefined);
@@ -82,7 +86,7 @@
 	// The transfer fee belongs to the ledger, so it is read from it.
 	let transferFee = $state<bigint | undefined>(undefined);
 	$effect(() => {
-		ledgerFee({ token })
+		ledgerFee({ token: SETTLEMENT_LEDGER })
 			.then((fee) => (transferFee = fee))
 			.catch((err: unknown) => console.error('ledgerFee failed:', err));
 	});
@@ -122,7 +126,7 @@
 				title: titleDeal.trim() || undefined,
 				note: agreement.trim() || undefined,
 				panelSize,
-				token
+				token: SETTLEMENT_LEDGER
 			});
 
 			createdDeal = funded;
@@ -218,7 +222,7 @@
 				<span
 					class="border-primary-stroke text-primary-stroke rounded-input flex h-[41px] shrink-0 items-center px-[14px] font-sans text-[14px]"
 				>
-					{token.symbol}
+					{token?.symbol ?? ''}
 				</span>
 			</div>
 		</div>
@@ -244,23 +248,21 @@
 			>
 				<dt>{$i18n.create.summary_amount}</dt>
 				<dd class="text-right">
-					{amount !== undefined ? formatTokenAmount(amount, token) : `0 ${token.symbol}`}
+					{shown(amount) ?? `0 ${token?.symbol ?? ''}`}
 				</dd>
 				<dt>{$i18n.create.summary_fee}</dt>
 				<dd class="text-right">
-					{transferFee !== undefined ? formatTokenAmount(transferFee, token) : $i18n.deals.row.none}
+					{shown(transferFee) ?? $i18n.deals.row.none}
 				</dd>
 				{#if isBound}
 					<dt>{$i18n.create.summary_creation_fee}</dt>
 					<dd class="text-right">
-						{creationFee !== undefined
-							? formatTokenAmount(creationFee, token)
-							: $i18n.deals.row.none}
+						{shown(creationFee) ?? $i18n.deals.row.none}
 					</dd>
 				{/if}
 				<dt class="font-sans font-medium">{$i18n.create.summary_total}</dt>
 				<dd class="text-right font-sans font-semibold">
-					{totalAmount !== undefined ? formatTokenAmount(totalAmount, token) : '—'}
+					{shown(totalAmount) ?? '—'}
 				</dd>
 			</dl>
 		</section>

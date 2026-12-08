@@ -1,7 +1,7 @@
 import type { EscrowDid } from '$declarations';
 import * as escrowApi from '$lib/api/escrow.api';
 import * as ledgerApi from '$lib/api/icrc-ledger.api';
-import { ICP_TOKEN } from '$lib/constants/tokens.constants';
+import { ICP_LEDGER } from '$lib/constants/tokens.constants';
 import { createAndFundDeal, creationFee, preApprovalAmount } from '$lib/services/deal.services';
 import type { FeeSchedule } from '$lib/types/deal';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
@@ -72,7 +72,7 @@ describe('deal.services', () => {
 		});
 
 		it('should approve the tip deposit before creating the tip', async () => {
-			await createAndFundDeal({ amount, expires_at_ns: expiresAtNs, token: ICP_TOKEN });
+			await createAndFundDeal({ amount, expires_at_ns: expiresAtNs, token: ICP_LEDGER });
 
 			expect(ledgerApi.approve).toHaveBeenCalledWith(
 				expect.objectContaining({ amount: amount + ledgerFee + 1n, expiresAt: expiresAtNs })
@@ -87,7 +87,7 @@ describe('deal.services', () => {
 			await createAndFundDeal({
 				amount,
 				expires_at_ns: expiresAtNs,
-				token: ICP_TOKEN,
+				token: ICP_LEDGER,
 				recipient: Principal.anonymous()
 			});
 

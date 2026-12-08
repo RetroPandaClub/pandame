@@ -2,7 +2,7 @@
 	import Countdown from '$lib/components/Countdown.svelte';
 	import DisputePhaseBadge from '$lib/components/DisputePhaseBadge.svelte';
 	import Money from '$lib/components/Money.svelte';
-	import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
+	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { DisputePhases } from '$lib/enums/dispute';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Dispute } from '$lib/types/dispute';
@@ -43,7 +43,9 @@
 	</header>
 
 	<div class="flex items-baseline justify-between px-[18px] pt-[14px]">
-		<span class="text-default font-sans text-[16px] font-medium">{SETTLEMENT_TOKEN.name}</span>
+		<span class="text-default font-sans text-[16px] font-medium">
+			{$settlementToken?.name ?? ''}
+		</span>
 		<Money amount={dispute.arbitration_fee} size="md" />
 	</div>
 

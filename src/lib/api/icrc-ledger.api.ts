@@ -5,7 +5,8 @@ import {
 	IcrcLedgerCanister,
 	toCandidAccount,
 	type IcrcAccount,
-	type IcrcLedgerDid
+	type IcrcLedgerDid,
+	type IcrcTokenMetadataResponse
 } from '@icp-sdk/canisters/ledger/icrc';
 import type { Identity } from '@icp-sdk/core/agent';
 import { Principal } from '@icp-sdk/core/principal';
@@ -73,6 +74,18 @@ export const transactionFee = async ({
 	const { transactionFee: feeQuery } = await ledgerCanister({ identity, ledgerCanisterId });
 
 	return feeQuery({});
+};
+
+export const metadata = async ({
+	identity,
+	ledgerCanisterId
+}: {
+	identity: Identity;
+	ledgerCanisterId: CanisterIdText;
+}): Promise<IcrcTokenMetadataResponse> => {
+	const { metadata: metadataQuery } = await ledgerCanister({ identity, ledgerCanisterId });
+
+	return metadataQuery({});
 };
 
 export const balance = async ({

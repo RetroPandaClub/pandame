@@ -146,10 +146,13 @@ route / component
 
 ## Escrow domain
 
-- **Settlement token:** import `SETTLEMENT_TOKEN` from
-  [`tokens.constants.ts`](../../../src/lib/constants/tokens.constants.ts).
-  It is ICP under `vite dev` / `vitest` and TESTICP in built artifacts.
-  Tests may pin `ICP_TOKEN`. New tokens are added there, nowhere else.
+- **Settlement token:** the repository stores only ledger canister ids
+  ([`tokens.constants.ts`](../../../src/lib/constants/tokens.constants.ts):
+  `SETTLEMENT_LEDGER` is ICP under `vite dev` / `vitest` and TESTICP in built
+  artifacts). Symbol, name, decimals and fee belong to the ledger and can
+  change, so they are read from it: `TokensLoader` fills `tokensStore` at
+  start and components read `$settlementToken`, which is `undefined` until the
+  ledger answers. New ledgers are added in `tokens.constants.ts`, nowhere else.
 - **Funding:** tips fund inside `create_deal` (the amount only, no reserve
   and no creation fee); two-party deals fund in `create_deal` and
   `consent_deal`. Every create and every consent that deposits needs an

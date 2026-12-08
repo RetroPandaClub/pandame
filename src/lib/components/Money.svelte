@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
+	import { settlementToken } from '$lib/derived/tokens.derived';
 	import type { Token } from '$lib/types/token';
 	import { formatTokenAmount } from '$lib/utils/format.utils';
 
@@ -12,14 +12,7 @@
 		ariaLabel?: string;
 	}
 
-	let {
-		amount,
-		token = SETTLEMENT_TOKEN,
-		signed = false,
-		colorize = false,
-		size = 'md',
-		ariaLabel
-	}: Props = $props();
+	let { amount, token, signed = false, colorize = false, size = 'md', ariaLabel }: Props = $props();
 
 	const SIZE = {
 		sm: 'text-body2',
@@ -27,9 +20,12 @@
 		lg: 'text-h6'
 	};
 
-	let formatted = $derived(formatTokenAmount(amount, token));
+	// The settlement token by default; a placeholder until its ledger answers.
+	let shownToken = $derived(token ?? $settlementToken);
+	let formatted = $derived(shownToken === undefined ? '—' : formatTokenAmount(amount, shownToken));
 	let withSign = $derived.by(() => {
-		if (!signed) {
+		// No sign on the placeholder: "+—" would read as an amount.
+		if (!signed || shownToken === undefined) {
 			return formatted;
 		}
 
