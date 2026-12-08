@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.0.4](https://github.com/RetroPandaClub/pandame/compare/v0.0.3...v0.0.4) (2026-12-08)
+
+### Features
+
+- **deals:** quote the creation fee as a multiple of the ledger fee ([#287](https://github.com/RetroPandaClub/pandame/issues/287)) ([ca3a9aa](https://github.com/RetroPandaClub/pandame/commit/ca3a9aaffe87fc3e7354ca07096d86a43b76f8c6))
+- **tokens:** read symbol, name and decimals from the ledger ([#290](https://github.com/RetroPandaClub/pandame/issues/290)) ([b2764ff](https://github.com/RetroPandaClub/pandame/commit/b2764ffbc341621220859343bc8880fa0cd2d5ed))
+
+### Bug Fixes
+
+- **deals:** read the transfer fee from the ledger instead of the token constant ([#288](https://github.com/RetroPandaClub/pandame/issues/288)) ([059b732](https://github.com/RetroPandaClub/pandame/commit/059b732364710a37260dd0985676b33f088aa781))
+
 ## [0.0.3](https://github.com/RetroPandaClub/pandame/compare/v0.0.2...v0.0.3) (2026-12-07)
 
 ### Features
