@@ -19,7 +19,11 @@
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
 	import { SETTLEMENT_TOKEN } from '$lib/constants/tokens.constants';
-	import { createAndFundDeal, getFees } from '$lib/services/deal.services';
+	import {
+		createAndFundDeal,
+		creationFee as creationFeeOf,
+		getFees
+	} from '$lib/services/deal.services';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, FeeSchedule } from '$lib/types/deal';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
@@ -74,7 +78,9 @@
 			.then((schedule) => (fees = schedule))
 			.catch((err: unknown) => console.error('getFees failed:', err));
 	});
-	let creationFee = $derived(isBound ? fees?.creation_fee : 0n);
+	let creationFee = $derived(
+		isBound ? (fees === undefined ? undefined : creationFeeOf({ fees, ledgerFee: token.fee })) : 0n
+	);
 	let totalAmount = $derived(
 		amount !== undefined && creationFee !== undefined ? amount + token.fee + creationFee : undefined
 	);

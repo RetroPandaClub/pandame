@@ -158,9 +158,11 @@ route / component
   (`tip-create`, `payer-create`, `recipient-create`, `recipient-consent`,
   `payer-consent`); its doc comment holds the formulas. The spender is always
   the escrow canister's default subaccount. Fees are never copied into this
-  repository: `getFees` reads the public `get_fees` query (creation fee,
-  arbitration bps and minimum), which the two-party create roles and the
-  create-deal summary use. `config()` stays controller-only.
+  repository: `getFees` reads the public `get_fees` query (creation fee as a
+  multiple of the ledger's transfer fee, arbitration bps and minimum), which the
+  two-party create roles and the create-deal summary use. `creationFee` turns
+  the multiple into an amount in the deal token's units, the same way the
+  canister does. `config()` stays controller-only.
 - **Disputes:** `DealActions` offers Open dispute on `Funded` deals with a
   bound recipient and View dispute once `deal.dispute` is set.
   `/deals/[deal_id]/dispute` covers `open_dispute`, `submit_evidence`,
