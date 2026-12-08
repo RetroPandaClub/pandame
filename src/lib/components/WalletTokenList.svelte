@@ -80,6 +80,10 @@
 				<span class="text-muted text-body2" aria-live="polite">{$i18n.wallet.loading}</span>
 			{:else if state.status === 'error'}
 				<span class="text-danger text-body2">{$i18n.wallet.error}</span>
+			{:else if described === undefined}
+				<!-- Until its ledger has described it, a balance has no decimals or
+				     symbol to show it with. -->
+				<span class="text-muted text-body2" aria-live="polite">{$i18n.wallet.loading}</span>
 			{:else}
 				<Money amount={state.balance} token={described} size="md" />
 			{/if}

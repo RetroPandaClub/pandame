@@ -31,6 +31,13 @@ export interface Account {
 	subaccount: [] | [Uint8Array];
 }
 /**
+ * Arguments for `admin_add_allowed_ledger` and
+ * `admin_remove_allowed_ledger`: the ICRC ledger's canister id.
+ */
+export interface AdminAllowedLedgerArgs {
+	ledger: Principal;
+}
+/**
  * Arguments for `admin_register_arbitrator`.
  *
  * Idempotent — calling for an already-registered principal returns
@@ -259,25 +266,33 @@ export interface ClaimableDealView {
  */
 export interface Config {
 	/**
-	 * Per-deal escrow service fee, in the deal's token. Charged on
-	 * every terminal state. Defaults to [`DEFAULT_ESCROW_FEE`].
-	 * Snapshotted into each `Deal.fees.escrow_fee` at `create_deal`
-	 * time; subsequent `update_config` changes do not retroactively
-	 * alter in-flight deals.
+	 * Per-deal escrow service fee, as a multiple of the deal ledger's
+	 * transfer fee. Charged on every terminal state. Defaults to
+	 * [`DEFAULT_ESCROW_FEE_MULTIPLIER`]. The fee in tokens is
+	 * snapshotted into each `Deal.fees.escrow_fee` at `create_deal`
+	 * time; subsequent changes do not retroactively alter in-flight
+	 * deals.
 	 */
-	escrow_fee: bigint;
+	escrow_fee_multiplier: number;
 	/**
-	 * Per-deal anti-spam creation fee. Pulled from the creator at
-	 * `create_deal` time on bound deals (recipient is `Some`) and
-	 * routed to the canister's treasury subaccount. Tips
-	 * (`recipient = None`) skip it entirely — there's no
-	 * counterparty to spam-harass. Defaults to
-	 * [`DEFAULT_CREATION_FEE`]. Snapshotted into each
-	 * `Deal.fees.creation_fee` at create time; subsequent
-	 * `update_config` changes do not retroactively alter
-	 * in-flight deals.
+	 * ICRC ledgers a deal may settle in. `create_deal` refuses any
+	 * other ledger with `UnsupportedAsset` before calling it, so
+	 * nobody can make the canister wait on a ledger that never answers
+	 * or pass off a look-alike token. The controller changes it with
+	 * `admin_add_allowed_ledger` / `admin_remove_allowed_ledger`.
+	 * Defaults to [`DEFAULT_LEDGERS`].
 	 */
-	creation_fee: bigint;
+	allowed_ledgers: Array<Principal>;
+	/**
+	 * Per-deal anti-spam creation fee, as a multiple of the deal
+	 * ledger's transfer fee. Pulled from the creator at `create_deal`
+	 * time on bound deals (recipient is `Some`) and routed to the
+	 * canister's treasury subaccount. Tips (`recipient = None`) skip
+	 * it entirely — there's no counterparty to spam-harass. Defaults
+	 * to [`DEFAULT_CREATION_FEE_MULTIPLIER`]. The fee in tokens is
+	 * snapshotted into each `Deal.fees.creation_fee` at create time.
+	 */
+	creation_fee_multiplier: number;
 	/**
 	 * Admin-tunable dispute parameters. Fallback is whole-struct
 	 * (`update_config` replaces the entire `DisputeConfig` — there
@@ -362,8 +377,9 @@ export interface DealFees {
 	 * Escrow service fee in the deal's token. Charged on every
 	 * terminal state (`Settled`, `Refunded`, `Cancelled` with a
 	 * committed reserve, `Rejected` with a committed reserve,
-	 * `ArbitratedSettled`, `ArbitratedRefunded`). Snapshot of
-	 * `Config.escrow_fee` at `create_deal` time.
+	 * `ArbitratedSettled`, `ArbitratedRefunded`). Snapshot, in tokens,
+	 * of `Config.escrow_fee_multiplier` times the ledger's transfer fee
+	 * at `create_deal` time.
 	 */
 	escrow_fee: bigint;
 	/**
@@ -373,8 +389,9 @@ export interface DealFees {
 	 * (`subaccounts::TREASURY_SUBACCOUNT`). Always forfeited —
 	 * never refunded on any terminal — so a creator who spams
 	 * deals at counterparties they know will reject still pays
-	 * the per-deal stamp. Snapshot of `Config.creation_fee` at
-	 * create time. Set to `0` for tip flows (no bound counterparty
+	 * the per-deal stamp. Snapshot, in tokens, of
+	 * `Config.creation_fee_multiplier` times the ledger's transfer fee
+	 * at create time. Set to `0` for tip flows (no bound counterparty
 	 * to spam, so no deterrent needed).
 	 */
 	creation_fee: bigint;
@@ -483,6 +500,13 @@ export interface DealView {
 	 */
 	asset: Asset;
 	/**
+	 * A payout stopped after its first transfer; see
+	 * [`Deal::pending_payout`]. A client shows it as "payout in
+	 * progress": any retry of `accept_deal`, `reclaim_deal` or the
+	 * expiry sweep finishes it.
+	 */
+	pending_payout: [] | [PendingPayout];
+	/**
 	 * Per-deal arbitrator panel size override chosen by the creator
 	 * at `create_deal` time. `Some(n)` locks `n` arbitrators for
 	 * any dispute on this deal; `None` means "use whatever
@@ -586,7 +610,7 @@ export interface DealView {
 export interface DisputeConfig {
 	/**
 	 * Upper bound on the panel sizes a deal creator may request.
-	 * Must be odd and `>= min_panel_size`. Bounds the cost (each
+	 * Must be odd, `>= min_panel_size` and `<= PANEL_SIZE_CEILING`. Bounds the cost (each
 	 * extra arbitrator adds an ICRC-1 ledger fee at finalize) and
 	 * the latency to fill the panel from the eligible pool.
 	 */
@@ -808,8 +832,9 @@ export type EscrowError =
 			 * the per-deal `creation_fee`, OR the ledger
 			 * `icrc2_transfer_from` failed at create time. Returned by
 			 * `create_deal` for any bound deal (recipient is `Some`). The
-			 * half-formed deal is rolled forward to `Cancelled` so it
-			 * doesn't sit as a stuck `Created` record. Tip flows
+			 * deposit already pulled is refunded and the half-formed deal is
+			 * rolled forward to `Cancelled` so it doesn't sit as a stuck
+			 * `Created` record (or removed, if nothing was pulled). Tip flows
 			 * (`recipient = None`) skip the `creation_fee` entirely and
 			 * never emit this variant.
 			 */
@@ -882,11 +907,23 @@ export type EscrowError =
 			 * their `DC/2` dispute reserve, OR the ledger
 			 * `icrc2_transfer_from` failed (insufficient funds /
 			 * insufficient allowance). Returned by `consent_deal` for a
-			 * bound-receiver deal and by `create_deal` when the receiver
-			 * is the creator (3b). The deal stays `Created` so the caller
-			 * can retry after approving.
+			 * bound-receiver deal and by `create_deal` for a bound deal.
+			 * After `consent_deal` the deal stays `Created` so the caller
+			 * can retry after approving; after `create_deal` no deal is
+			 * stored, since no money moved.
 			 */
 			DisputeReserveRequired: null;
+	  }
+	| {
+			/**
+			 * `submit_evidence` was called by a principal that has already
+			 * submitted `max` pieces of evidence on this dispute
+			 * (`MAX_EVIDENCE_PER_SUBMITTER`). The cap is per submitter, so one
+			 * party cannot use up the room of the other, and it keeps the
+			 * dispute record well under the 2 MB reply limit even with the
+			 * largest panel.
+			 */
+			TooMuchEvidence: { max: number };
 	  }
 	| {
 			/**
@@ -1013,10 +1050,10 @@ export type EscrowError =
 	  }
 	| {
 			/**
-			 * The supplied `Asset` is not handled by the canister. Today
-			 * this is unreachable: `Asset` only carries the `Icrc` variant
-			 * and every code path that consumes an asset expects ICRC. The
-			 * variant exists so future settlement domains (EVM ERC-20,
+			 * The supplied `Asset` is not handled by the canister.
+			 * `create_deal` returns it for an ICRC ledger that is not in
+			 * `Config.allowed_ledgers`. The variant also exists so future
+			 * settlement domains (EVM ERC-20,
 			 * native EVM, Solana SPL, …) added to `Asset` can surface a
 			 * typed rejection at the boundary without bypassing the state
 			 * machine — `Asset::as_icrc()` returns this variant for any
@@ -1077,17 +1114,11 @@ export interface Evidence {
  */
 export interface FeesView {
 	/**
-	 * Per-deal escrow service fee in the deal's token. Charged on
-	 * every terminal state. Mirrors [`Config::escrow_fee`].
+	 * Per-deal escrow service fee, as a multiple of the deal ledger's
+	 * `icrc1_fee`. Charged on every terminal state. Mirrors
+	 * [`Config::escrow_fee_multiplier`].
 	 */
-	escrow_fee: bigint;
-	/**
-	 * Per-deal anti-spam creation fee. Pulled from the creator at
-	 * `create_deal` time on bound deals and routed to the treasury
-	 * subaccount; tips (`recipient = None`) skip it. Mirrors
-	 * [`Config::creation_fee`].
-	 */
-	creation_fee: bigint;
+	escrow_fee_multiplier: number;
 	/**
 	 * Minimum arbitration fee in the deal's token. The effective
 	 * arbitration fee is
@@ -1096,6 +1127,14 @@ export interface FeesView {
 	 * [`crate::types::dispute::DisputeConfig::arbitration_min_fee`].
 	 */
 	arbitration_min_fee: bigint;
+	/**
+	 * Per-deal anti-spam creation fee, as a multiple of the deal
+	 * ledger's `icrc1_fee`. Pulled from the creator at `create_deal`
+	 * time on bound deals and routed to the treasury subaccount; tips
+	 * (`recipient = None`) skip it. Mirrors
+	 * [`Config::creation_fee_multiplier`].
+	 */
+	creation_fee_multiplier: number;
 	/**
 	 * Arbitration fee in basis points of the disputed amount
 	 * (`10_000` = 100%). Mirrors
@@ -1239,6 +1278,22 @@ export interface PanelMember {
 	 * successfully transferred via the ICRC-1 ledger at finalize.
 	 */
 	paid_at_ns: [] | [bigint];
+}
+/**
+ * The first half of a two-transfer payout, recorded before the
+ * second transfer so a retry can finish it without paying twice.
+ */
+export interface PendingPayout {
+	/**
+	 * The status the payout ends in: `Settled`, `Refunded` or
+	 * `Aborted`.
+	 */
+	target_status: DealStatus;
+	/**
+	 * Ledger block index of the first transfer: the recipient's
+	 * payout for a settlement, the payer's refund otherwise.
+	 */
+	first_tx: bigint;
 }
 export type ProcessExpiredDealsResult = { Ok: BigUint64Array } | { Err: EscrowError };
 /**
@@ -1425,6 +1480,12 @@ export interface _SERVICE {
 	 */
 	accept_deal: ActorMethod<[AcceptDealArgs], AcceptDealResult>;
 	/**
+	 * Adds an ICRC ledger to the ones `create_deal` accepts. Idempotent.
+	 *
+	 * This method is gated to canister controllers.
+	 */
+	admin_add_allowed_ledger: ActorMethod<[AdminAllowedLedgerArgs], UpdateConfigResult>;
+	/**
 	 * Registers `args.principal` as an arbitrator. Curated registration —
 	 * only canister controllers can add arbitrators to the pool.
 	 *
@@ -1438,6 +1499,13 @@ export interface _SERVICE {
 		[AdminRegisterArbitratorArgs],
 		AdminRegisterArbitratorResult
 	>;
+	/**
+	 * Removes an ICRC ledger from the ones `create_deal` accepts.
+	 * Idempotent; deals already on that ledger are unaffected.
+	 *
+	 * This method is gated to canister controllers.
+	 */
+	admin_remove_allowed_ledger: ActorMethod<[AdminAllowedLedgerArgs], UpdateConfigResult>;
 	/**
 	 * Sets an arbitrator's status. All transitions are allowed (Active ↔
 	 * Suspended ↔ Deregistered). Self-transitions are no-op success.
@@ -1524,7 +1592,7 @@ export interface _SERVICE {
 	 * unbound recipient can later claim the deal.
 	 *
 	 * The creator's deposit is pulled via ICRC-2 inside this call. If it
-	 * fails the deal is stored as `Cancelled` and the call returns an error:
+	 * fails no deal is stored and the call returns an error:
 	 * `DisputeReserveRequired` for a bound deal, the ledger's own
 	 * `TransferFailed` / `LedgerError` for a tip (which has no reserve).
 	 */
@@ -1592,6 +1660,10 @@ export interface _SERVICE {
 	 * have a different fee snapshot in its `Deal.fees` field — see
 	 * `services::deals::compute_deal_fees` — because `update_config`
 	 * never retroactively alters in-flight deals.
+	 *
+	 * The escrow and creation fees are multiples of the deal ledger's own
+	 * transfer fee: a client reads `icrc1_fee` from the ledger and
+	 * multiplies, so the quote is right in every token's units.
 	 */
 	get_fees: ActorMethod<[], FeesView>;
 	/**
@@ -1729,6 +1801,12 @@ export interface _SERVICE {
 	 */
 	icrc7_tx_window: ActorMethod<[], [] | [bigint]>;
 	/**
+	 * Returns the ICRC ledgers `create_deal` accepts, as canister ids.
+	 * Public, like [`get_fees`]: a client reads each token's symbol,
+	 * decimals and fee from the ledger itself.
+	 */
+	list_allowed_ledgers: ActorMethod<[], Array<Principal>>;
+	/**
 	 * Lists registered arbitrators with optional `status` and `min_score`
 	 * filters and pagination.
 	 */
@@ -1754,9 +1832,12 @@ export interface _SERVICE {
 	/**
 	 * Batch-processes expired `Funded` deals, as the expiry sweep does.
 	 *
-	 * Scans up to `limit` of them: tips are refunded to the payer, bound deals go
-	 * through the default-YES tally described on [`reclaim_deal`]. Returns the IDs
-	 * of the deals that were processed.
+	 * Scans up to `limit` of them, capped by `MAX_EXPIRED_BATCH` in the expiry
+	 * service: tips are refunded to the
+	 * payer, bound deals go through the default-YES tally described on
+	 * [`reclaim_deal`]. Each call starts after the last deal of the previous one,
+	 * so deals that keep failing do not hold back the rest. Returns the IDs of
+	 * the deals that were processed.
 	 */
 	process_expired_deals: ActorMethod<[number], ProcessExpiredDealsResult>;
 	/**

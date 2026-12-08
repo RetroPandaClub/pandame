@@ -2,7 +2,7 @@ import type { EscrowDid } from '$declarations';
 import * as escrowApi from '$lib/api/escrow.api';
 import * as ledgerApi from '$lib/api/icrc-ledger.api';
 import { ICP_LEDGER } from '$lib/constants/tokens.constants';
-import { createAndFundDeal, preApprovalAmount } from '$lib/services/deal.services';
+import { createAndFundDeal, creationFee, preApprovalAmount } from '$lib/services/deal.services';
 import type { FeeSchedule } from '$lib/types/deal';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
 import { Principal } from '@icp-sdk/core/principal';
@@ -21,8 +21,8 @@ const amount = 100_000_000n;
 const expiresAtNs = 1_000_000n;
 
 const fees: FeeSchedule = {
-	escrow_fee: 20_000n,
-	creation_fee: 30_000n,
+	escrow_fee_multiplier: 2,
+	creation_fee_multiplier: 3,
 	arbitration_min_fee: 0n,
 	arbitration_fee_bps: 500,
 	withdraw_fee_pct: 25
@@ -52,6 +52,14 @@ describe('deal.services', () => {
 					fees: { ...fees, arbitration_min_fee: 30_001n }
 				})
 			).toBe(15_001n + 30_000n + 2n * ledgerFee + 1n);
+		});
+	});
+
+	describe('creationFee', () => {
+		it('should scale the ledger fee, so each token is quoted in its own units', () => {
+			expect(creationFee({ fees, ledgerFee })).toBe(30_000n);
+			// A ckETH-like ledger: the same schedule, a much larger base fee.
+			expect(creationFee({ fees, ledgerFee: 2_000_000_000_000n })).toBe(6_000_000_000_000n);
 		});
 	});
 

@@ -24,7 +24,8 @@
 	let shownToken = $derived(token ?? $settlementToken);
 	let formatted = $derived(shownToken === undefined ? '—' : formatTokenAmount(amount, shownToken));
 	let withSign = $derived.by(() => {
-		if (!signed) {
+		// No sign on the placeholder: "+—" would read as an amount.
+		if (!signed || shownToken === undefined) {
 			return formatted;
 		}
 
