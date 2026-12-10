@@ -38,7 +38,7 @@
 		>
 			<SwapIcon />
 			{#if $dealsAttentionCount > 0}
-				<!-- Re-keyed so a new count pops in. -->
+				<!-- Re-keyed on the shown label, so a new visible number pops in (9+ stays still). -->
 				{#key badgeLabel}
 					<span
 						aria-hidden="true"
