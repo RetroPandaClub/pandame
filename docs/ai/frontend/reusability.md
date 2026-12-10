@@ -24,6 +24,7 @@ do not write a second one.
 | `ChatBubble`              | `side="bot" \| "user"` speech bubble for the home wizard                                          |
 | `ChatChoiceRow`           | Row of reply pills from `choices: { id, label, variant?, onclick }[]`                             |
 | `Chip` **(unused)**       | Small badge or filter pill; `<button>` when `onclick` is set                                      |
+| `CopyablePrincipal`       | Short principal as a button that copies the full one; check plus "Copied!", optional `trailing`   |
 | `Countdown`               | Live `<time>` to a deadline, `expiredLabel` when it passes                                        |
 | `CountBadge`              | Red count pill, `9+` past nine, nothing at 0; decorative, the owner names the exact count         |
 | `EmptyState`              | Dashed "nothing here yet" placeholder                                                             |
@@ -65,7 +66,7 @@ do not write a second one.
 | `Login`              | Internet Identity sign-in button (`fullWidth`, `size`, `label`)                                                                 |
 | `LogoutConfirmModal` | Sign-out confirmation                                                                                                           |
 | `ShareLinkModal`     | QR plus copyable share link after creating a tip                                                                                |
-| `UserPrincipalBadge` | Short principal plus avatar for `BrandHeader.trailing`; click copies the principal                                              |
+| `UserPrincipalBadge` | `CopyablePrincipal` of the signed-in user with the avatar, for `BrandHeader.trailing`                                           |
 | `WalletTokenList`    | One balance row per ledger (default `SUPPORTED_LEDGERS`), per-row loading and error                                             |
 | `WelcomeScreen`      | Signed-out hero with the Connect button                                                                                         |
 
@@ -158,7 +159,7 @@ Canister IDs for deployed canisters are in
 | `escrow-error.utils` | `friendlyActionError(err, $i18n, token?)`: any action error to copy; `friendlyEscrowError(err, $i18n, token?)`: canister error to translated copy                                      |
 | `events.utils`       | `emit({ message, detail? })` for typed project events                                                                                                                                  |
 | `storage.utils`      | `get`, `set`, `del` over `localStorage`, browser-safe                                                                                                                                  |
-| `clipboard.utils`    | `copyToClipboard(text)`: Clipboard API, `execCommand` fallback; `true` / `false`, the caller owns the feedback                                                                         |
+| `clipboard.utils`    | `copyToClipboard(text)`: Clipboard API, `execCommand` fallback; `createCopyFeedback(onCopiedChange)`: "Copied!" for 1.5 s after a successful copy                                      |
 | `image.utils`        | `fileToAvatarDataUrl`, `AvatarPipelineError`, `MAX_AVATAR_DATA_URL_BYTES`, `AvatarPipelineOptions`                                                                                     |
 | `avatar.utils`       | `defaultAvatarUrlForPrincipal`, `dicebearAvatarUrl` (hash of the principal, never the principal itself)                                                                                |
 

@@ -9,6 +9,7 @@
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import CopyablePrincipal from '$lib/components/CopyablePrincipal.svelte';
 	import Countdown from '$lib/components/Countdown.svelte';
 	import DealActions from '$lib/components/DealActions.svelte';
 	import DealStatusIcon from '$lib/components/DealStatusIcon.svelte';
@@ -22,7 +23,7 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, DealSide } from '$lib/types/deal';
 	import { consentState, dealStatus, sideOf, signatureState } from '$lib/utils/deal.utils';
-	import { nsToDate, shortPrincipal } from '$lib/utils/format.utils';
+	import { nsToDate } from '$lib/utils/format.utils';
 
 	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
 	let deal: Deal | undefined = $state(undefined);
@@ -209,13 +210,21 @@
 			<div class="flex items-baseline justify-between">
 				<dt class="text-body2 text-muted">{$i18n.detail.counterparty_payer}</dt>
 				<dd class="text-body2 text-default font-mono">
-					{payer ? shortPrincipal(payer) : $i18n.deals.row.none}
+					{#if payer}
+						<CopyablePrincipal principal={payer} />
+					{:else}
+						{$i18n.deals.row.none}
+					{/if}
 				</dd>
 			</div>
 			<div class="flex items-baseline justify-between">
 				<dt class="text-body2 text-muted">{$i18n.detail.counterparty_recipient}</dt>
 				<dd class="text-body2 text-default font-mono">
-					{recipient ? shortPrincipal(recipient) : $i18n.deals.row.recipient_open}
+					{#if recipient}
+						<CopyablePrincipal principal={recipient} />
+					{:else}
+						{$i18n.deals.row.recipient_open}
+					{/if}
 				</dd>
 			</div>
 			<div class="flex items-baseline justify-between">

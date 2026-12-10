@@ -5,7 +5,7 @@
 	import Modal from '$lib/components/Modal.svelte';
 	import { SHARE_URL } from '$lib/constants/routes.constants';
 	import { i18n } from '$lib/stores/i18n.store';
-	import { copyToClipboard } from '$lib/utils/clipboard.utils';
+	import { createCopyFeedback } from '$lib/utils/clipboard.utils';
 
 	interface Props {
 		open: boolean;
@@ -38,17 +38,16 @@
 			});
 	});
 
+	const feedback = createCopyFeedback((value) => (copied = value));
+
+	$effect(() => feedback.destroy);
+
 	const copy = async () => {
 		if (shareUrl === undefined) {
 			return;
 		}
 
-		if (!(await copyToClipboard(shareUrl))) {
-			return;
-		}
-
-		copied = true;
-		setTimeout(() => (copied = false), 2000);
+		await feedback.copy(shareUrl);
 	};
 </script>
 

@@ -55,3 +55,35 @@ export const copyToClipboard = async (text: string): Promise<boolean> => {
 	console.error('Failed to copy to clipboard.');
 	return false;
 };
+
+const COPIED_FEEDBACK_MS = 1500;
+
+export interface CopyFeedback {
+	copy: (text: string) => Promise<void>;
+	destroy: () => void;
+}
+
+// "Copied!" turns on only after the clipboard took the text; a second copy restarts the timer.
+export const createCopyFeedback = (onCopiedChange: (copied: boolean) => void): CopyFeedback => {
+	let resetTimer: ReturnType<typeof setTimeout> | undefined;
+
+	const destroy = () => {
+		clearTimeout(resetTimer);
+		resetTimer = undefined;
+	};
+
+	const copy = async (text: string) => {
+		if (!(await copyToClipboard(text))) {
+			return;
+		}
+
+		destroy();
+		onCopiedChange(true);
+		resetTimer = setTimeout(() => {
+			resetTimer = undefined;
+			onCopiedChange(false);
+		}, COPIED_FEEDBACK_MS);
+	};
+
+	return { copy, destroy };
+};

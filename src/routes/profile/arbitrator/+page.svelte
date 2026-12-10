@@ -7,6 +7,7 @@
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import CopyablePrincipal from '$lib/components/CopyablePrincipal.svelte';
 	import DisputeCard from '$lib/components/DisputeCard.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
@@ -22,7 +23,7 @@
 	import type { Dispute } from '$lib/types/dispute';
 	import { arbitratorScore, arbitratorStatus } from '$lib/utils/arbitrator.utils';
 	import { isOnPanel } from '$lib/utils/dispute.utils';
-	import { nsToDate, shortPrincipal } from '$lib/utils/format.utils';
+	import { nsToDate } from '$lib/utils/format.utils';
 
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
@@ -137,7 +138,7 @@
 			<dl class="text-body2 text-default flex flex-col gap-2">
 				<div class="flex items-baseline justify-between">
 					<dt class="text-muted">{$i18n.arbitrator.field_principal}</dt>
-					<dd class="font-mono">{shortPrincipal(arbitrator.principal)}</dd>
+					<dd class="font-mono"><CopyablePrincipal principal={arbitrator.principal} /></dd>
 				</div>
 				<div class="flex items-baseline justify-between">
 					<dt class="text-muted">{$i18n.arbitrator.field_status}</dt>
@@ -175,7 +176,7 @@
 				</div>
 				<div class="flex items-baseline justify-between">
 					<dt class="text-muted">{$i18n.arbitrator.field_registered_by}</dt>
-					<dd class="font-mono">{shortPrincipal(arbitrator.registered_by)}</dd>
+					<dd class="font-mono"><CopyablePrincipal principal={arbitrator.registered_by} /></dd>
 				</div>
 			</dl>
 		</div>
