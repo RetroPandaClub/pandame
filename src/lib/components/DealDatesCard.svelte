@@ -2,6 +2,7 @@
 	import { fromNullable } from '@dfinity/utils';
 	import Countdown from '$lib/components/Countdown.svelte';
 	import { DealStatuses } from '$lib/enums/deal-status';
+	import { loadDispute } from '$lib/services/dispute.services';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal } from '$lib/types/deal';
@@ -16,12 +17,18 @@
 	let { deal }: Props = $props();
 
 	let disputed = $derived(dealStatus(deal) === DealStatuses.Disputed);
+	let disputeId = $derived(fromNullable(deal.dispute));
+	let dispute = $derived($disputesStore?.find(({ id }) => id === disputeId));
 	// On a disputed deal the dispute's deadlines decide, not the deal's expiry.
-	let disputeRow = $derived.by(() => {
-		const disputeId = fromNullable(deal.dispute);
-		const dispute = $disputesStore?.find(({ id }) => id === disputeId);
+	let disputeRow = $derived(dispute === undefined ? undefined : disputeDeadline(dispute, $i18n));
 
-		return dispute === undefined ? undefined : disputeDeadline(dispute, $i18n);
+	// The list poll may not hold this dispute yet; the deadline row needs it now.
+	$effect(() => {
+		if (!disputed || disputeId === undefined || dispute !== undefined) {
+			return;
+		}
+
+		loadDispute({ disputeId }).catch((err) => console.error('loadDispute failed:', err));
 	});
 	let createdAt = $derived(nsToDate(deal.created_at_ns));
 	let fundedAt = $derived.by(() => {

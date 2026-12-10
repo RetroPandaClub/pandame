@@ -19,7 +19,7 @@
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { DealStatuses, SignatureStates, type SignatureState } from '$lib/enums/deal-status';
-	import { watchDeal } from '$lib/services/deal-refresh.services';
+	import { watchDeal, type DealWatch } from '$lib/services/deal-refresh.services';
 	import { getDeal } from '$lib/services/deal.services';
 	import { clockStore } from '$lib/stores/clock.store';
 	import { dealsStore } from '$lib/stores/deals.store';
@@ -38,6 +38,7 @@
 	let progress = $state(false);
 	let loadError: string | undefined = $state(undefined);
 	let shareOpen = $state(false);
+	let watch: DealWatch | undefined;
 
 	const reload = async () => {
 		if (dealId === undefined) {
@@ -71,13 +72,15 @@
 			return;
 		}
 
-		return watchDeal({
+		watch = watchDeal({
 			dealId,
 			ondeal: (fresh) => {
 				deal = fresh;
 				loadError = undefined;
 			}
 		});
+
+		return watch.stop;
 	});
 
 	let principal = $derived(parsePrincipal($userPrincipalText));
@@ -303,7 +306,7 @@
 			</Button>
 		{/if}
 
-		<DealActions {deal} onrefresh={reload} />
+		<DealActions {deal} onrefresh={() => watch?.refresh()} />
 	{/if}
 </Sheet>
 

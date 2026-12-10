@@ -1,5 +1,5 @@
 import * as escrowApi from '$lib/api/escrow.api';
-import { watchDeal } from '$lib/services/deal-refresh.services';
+import { watchDeal, type DealWatch } from '$lib/services/deal-refresh.services';
 import { dealsStore } from '$lib/stores/deals.store';
 import type { Deal } from '$lib/types/deal';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
@@ -20,11 +20,11 @@ describe('deal-refresh.services', () => {
 		const arbitrated = { id: dealId, status: { ArbitratedRefunded: null } } as Deal;
 
 		let visibility: DocumentVisibilityState;
-		let stop: () => void;
+		let watch: DealWatch;
 		const ondeal = vi.fn();
 
 		const start = () => {
-			stop = watchDeal({ dealId, ondeal });
+			watch = watchDeal({ dealId, ondeal });
 		};
 
 		beforeEach(() => {
@@ -36,7 +36,7 @@ describe('deal-refresh.services', () => {
 		});
 
 		afterEach(() => {
-			stop();
+			watch.stop();
 			vi.useRealTimers();
 			vi.restoreAllMocks();
 		});
@@ -97,6 +97,28 @@ describe('deal-refresh.services', () => {
 			expect(ondeal).toHaveBeenCalledWith(funded);
 		});
 
+		it('should drop a read that started before a forced refresh, so it cannot undo an action', async () => {
+			let resolveOld: (deal: Deal) => void = () => undefined;
+			vi.mocked(escrowApi.getDeal)
+				.mockReturnValueOnce(
+					new Promise((r) => {
+						resolveOld = r;
+					})
+				)
+				.mockResolvedValueOnce(disputed);
+			start();
+
+			window.dispatchEvent(new Event('focus'));
+			await vi.advanceTimersByTimeAsync(0);
+			await watch.refresh();
+			expect(ondeal).toHaveBeenCalledWith(disputed);
+
+			resolveOld(funded);
+			await vi.advanceTimersByTimeAsync(0);
+			expect(ondeal).toHaveBeenCalledTimes(1);
+			expect(dealsStore.upsert).not.toHaveBeenCalledWith(funded);
+		});
+
 		it('should stop by itself once the deal is terminal', async () => {
 			vi.mocked(escrowApi.getDeal).mockResolvedValueOnce(disputed).mockResolvedValue(arbitrated);
 			start();
@@ -120,7 +142,7 @@ describe('deal-refresh.services', () => {
 
 			window.dispatchEvent(new Event('focus'));
 			await vi.advanceTimersByTimeAsync(0);
-			stop();
+			watch.stop();
 			resolve(funded);
 			await vi.advanceTimersByTimeAsync(60_000);
 

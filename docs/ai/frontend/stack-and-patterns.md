@@ -131,9 +131,11 @@ route / component
   [`watchDeal`](../../../src/lib/services/deal-refresh.services.ts), started
   in an `$effect` that returns its `stop`: it re-reads the deal every 10 s
   while the tab is visible and on focus / `visibilitychange`, upserts
-  `dealsStore`, and stops by itself once the deal is terminal.
-  `DealActions` calls `onrefresh` after every action, failed ones too, so an
-  `InvalidState` brings the buttons back in line with the canister.
+  `dealsStore`, and stops by itself once the deal is terminal. `DealActions`
+  calls `onrefresh` after every action, failed ones too, and the page wires
+  it to the watcher's `refresh`, so an `InvalidState` brings the buttons back
+  in line and a read that started before the action is dropped instead of
+  undoing it.
 - **Events:** [`emit`](../../../src/lib/utils/events.utils.ts) plus the type
   in [`custom-events.d.ts`](../../../src/custom-events.d.ts). Project events
   are named `pandame*`.
@@ -185,16 +187,17 @@ route / component
   `Disputed` deal the detail page shows the dispute's live deadline
   (`disputeDeadline`) instead of the deal's expiry, and the Disputed card
   shows the deal amount like the other tabs, with the arbitration fee on its
-  own labelled row.
-- **Claim links:** every deal carries a `claim_code`, but only an open tip
-  can be claimed, so Share claim link, Accept and the share modal after
-  creating a deal on `/deals/new` follow `isClaimableTip` (no bound
-  recipient, `Funded`, not expired); a new two-party deal opens on its page.
+  own labelled row. `DealDatesCard` loads the dispute with `loadDispute`
+  when `disputesStore` does not hold it yet.
   `/deals/[deal_id]/dispute` covers `open_dispute`, `submit_evidence`,
   `withdraw_dispute` (parties, Evidence phase), `cast_vote` (panel, Voting
   phase), `finalize_dispute` (anyone, after `voting_deadline_ns`) and the
   resolved outcome. The `disputed` tab and filter read `list_my_disputes` and
   the `Disputed` / `ArbitratedSettled` / `ArbitratedRefunded` statuses.
+- **Claim links:** every deal carries a `claim_code`, but only an open tip
+  can be claimed (on `/claim`), so Share claim link and the share modal
+  after creating a deal on `/deals/new` follow `isClaimableTip` (no bound
+  recipient, `Funded`, not expired); a new two-party deal opens on its page.
 - **Panel size:** `PanelSizePicker` on `/deals/new` sets
   `CreateDealArgs.panel_size` from
   [`dispute.constants.ts`](../../../src/lib/constants/dispute.constants.ts);
