@@ -29,7 +29,13 @@
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal } from '$lib/types/deal';
-	import { consentState, isExpired, sideOf, signatureState } from '$lib/utils/deal.utils';
+	import {
+		consentState,
+		isExpired,
+		sideOf,
+		signatureState,
+		signedAmount
+	} from '$lib/utils/deal.utils';
 	import { emit } from '$lib/utils/events.utils';
 	import { closeGap, fadeOut, riseIn } from '$lib/utils/motion.utils';
 	import {
@@ -216,8 +222,13 @@
 	{:else if tab === 'disputed'}
 		<ul class="flex flex-col gap-[16px]">
 			{#each visibleDisputes as dispute, i (dispute.id)}
+				{@const deal = $dealsStore?.find(({ id }) => id === dispute.deal_id)}
 				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
-					<DisputeCard {dispute} href={`/deals/${dispute.deal_id}/dispute`} />
+					<DisputeCard
+						{dispute}
+						href={`/deals/${dispute.deal_id}/dispute`}
+						amount={deal === undefined ? undefined : signedAmount(deal, sideOf(deal, principal))}
+					/>
 				</li>
 			{/each}
 		</ul>

@@ -15,9 +15,11 @@ end-to-end (`e2e.yml`). The profiles canister has none yet; see
   `toBeInTheDocument`.
 - **Where:** a `*.spec.ts` next to the file under test. `*.test.ts` is
   reserved for Playwright.
-- **Today:** `src/lib/utils/{avatar,clipboard,dispute,escrow-error,format,storage,transactions}.utils.spec.ts`
-  and `src/lib/services/deal.services.spec.ts` (a service with its api
-  modules mocked).
+- **Today:** `src/lib/utils/{avatar,clipboard,deal,dispute,escrow-error,format,motion,storage,transactions,view-transition}.utils.spec.ts`,
+  `src/lib/services/deal.services.spec.ts` (a service with its api
+  modules mocked) and `src/lib/services/deal-refresh.services.spec.ts`
+  (timers and window events: `vi.useFakeTimers()`, `advanceTimersByTimeAsync`,
+  `document.visibilityState` spied).
   [`storage.utils.spec.ts`](../../../src/lib/utils/storage.utils.spec.ts) is
   the model: a hoisted `vi.mock('$app/env', …)`, one `describe` per
   module, nested per function, one `it` per behaviour.

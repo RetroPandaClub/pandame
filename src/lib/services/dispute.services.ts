@@ -31,6 +31,11 @@ export const getDispute = async ({
 	return await escrowApi.getDispute({ identity, disputeId });
 };
 
+// Puts one dispute in `disputesStore` without waiting for the list poll.
+export const loadDispute = async ({ disputeId }: { disputeId: bigint }): Promise<void> => {
+	disputesStore.upsert(await getDispute({ disputeId }));
+};
+
 export const getPublicDispute = async ({
 	disputeId
 }: {

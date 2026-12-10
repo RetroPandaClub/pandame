@@ -3,33 +3,21 @@
 	import DisputePhaseBadge from '$lib/components/DisputePhaseBadge.svelte';
 	import Money from '$lib/components/Money.svelte';
 	import { settlementToken } from '$lib/derived/tokens.derived';
-	import { DisputePhases } from '$lib/enums/dispute';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Dispute } from '$lib/types/dispute';
-	import { disputePhase } from '$lib/utils/dispute.utils';
+	import { disputeDeadline, disputePhase } from '$lib/utils/dispute.utils';
 
 	interface Props {
 		dispute: Dispute;
 		href?: string;
+		/** The deal amount, signed from the caller's side; absent when the caller is not a party. */
+		amount?: bigint;
 	}
 
-	let { dispute, href }: Props = $props();
+	let { dispute, href, amount }: Props = $props();
 
 	let phase = $derived(disputePhase(dispute));
-
-	// The deadline that's currently "live": evidence first, voting
-	// second, the voting deadline as a finalize-window marker once the
-	// dispute is resolved.
-	let activeDeadlineNs = $derived(
-		phase === DisputePhases.Evidence ? dispute.evidence_deadline_ns : dispute.voting_deadline_ns
-	);
-	let deadlineLabel = $derived(
-		phase === DisputePhases.Evidence
-			? $i18n.dispute.field_evidence_deadline
-			: phase === DisputePhases.Voting
-				? $i18n.dispute.field_voting_deadline
-				: $i18n.dispute.field_resolved_at
-	);
+	let deadline = $derived(disputeDeadline(dispute, $i18n));
 </script>
 
 {#snippet body()}
@@ -42,18 +30,27 @@
 		<DisputePhaseBadge {phase} />
 	</header>
 
-	<div class="flex items-baseline justify-between px-[18px] pt-[14px]">
-		<span class="text-default font-sans text-[16px] font-medium">
-			{$settlementToken?.name ?? ''}
+	{#if amount !== undefined}
+		<div class="flex items-baseline justify-between px-[18px] pt-[14px]">
+			<span class="text-default font-sans text-[16px] font-medium">
+				{$settlementToken?.name ?? ''}
+			</span>
+			<Money {amount} colorize signed size="md" />
+		</div>
+	{/if}
+
+	<div class="flex items-baseline justify-between px-[18px] pt-[4px]">
+		<span class="text-default font-sans text-[14px] font-normal">
+			{$i18n.dispute.field_arbitration_fee}
 		</span>
-		<Money amount={dispute.arbitration_fee} size="md" />
+		<Money amount={dispute.arbitration_fee} size="sm" />
 	</div>
 
 	<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">
 		<span class="text-default font-sans text-[14px] font-normal">
-			{deadlineLabel}
+			{deadline.label}
 		</span>
-		<Countdown expiresAtNs={activeDeadlineNs} />
+		<Countdown expiresAtNs={deadline.deadlineNs} />
 	</div>
 {/snippet}
 

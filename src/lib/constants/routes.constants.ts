@@ -1,3 +1,5 @@
+export const DEAL_ROUTE = (deal_id: bigint): string => `/deals/${deal_id}`;
+
 /**
  * Public claim path for the share-link / QR flow.
  * Resolves to `/claim/{deal_id}?code={claim_code}`.

@@ -1,5 +1,7 @@
+import en from '$lib/i18n/en.json';
 import type { Dispute, DisputeOutcome } from '$lib/types/dispute';
 import {
+	disputeDeadline,
 	disputePhase,
 	isOnPanel,
 	isSettlingOutcome,
@@ -16,6 +18,8 @@ import {
 } from '$lib/utils/dispute.utils';
 import { Principal } from '@icp-sdk/core/principal';
 import { describe, expect, it } from 'vitest';
+
+const t: I18n = { lang: 'en', ...en };
 
 const PRINCIPAL_A = Principal.fromText('aaaaa-aa');
 const PRINCIPAL_B = Principal.fromText('2vxsx-fae');
@@ -40,6 +44,29 @@ const baseDispute = (overrides: Partial<Dispute> = {}): Dispute => ({
 });
 
 describe('dispute.utils', () => {
+	describe('disputeDeadline', () => {
+		it('should give the evidence deadline during the evidence phase', () => {
+			expect(disputeDeadline(baseDispute(), t)).toEqual({
+				label: en.dispute.field_evidence_deadline,
+				deadlineNs: 100n
+			});
+		});
+
+		it('should give the voting deadline during the voting phase', () => {
+			expect(disputeDeadline(baseDispute({ phase: { Voting: null } }), t)).toEqual({
+				label: en.dispute.field_voting_deadline,
+				deadlineNs: 200n
+			});
+		});
+
+		it('should keep the voting deadline as the finalize marker once resolved', () => {
+			expect(disputeDeadline(baseDispute({ phase: { Resolved: null } }), t)).toEqual({
+				label: en.dispute.field_resolved_at,
+				deadlineNs: 200n
+			});
+		});
+	});
+
 	describe('phase / vote name unwrappers', () => {
 		it('extracts the phase discriminator', () => {
 			expect(disputePhase(baseDispute({ phase: { Evidence: null } }))).toBe('Evidence');

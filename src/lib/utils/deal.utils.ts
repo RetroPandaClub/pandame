@@ -1,5 +1,6 @@
 import {
 	ConsentStates,
+	DealStatuses,
 	TERMINAL_DEAL_STATUSES,
 	type ConsentState,
 	type DealStatusName,
@@ -33,6 +34,15 @@ export const isTerminal = (status: DealStatusName): boolean =>
 export const isExpired = (deal: Pick<Deal, 'expires_at_ns'>, nowNs: bigint): boolean =>
 	deal.expires_at_ns <= nowNs;
 
+// A tip (no bound recipient) can be claimed while it is funded and not expired.
+export const isClaimableTip = (
+	deal: Pick<Deal, 'recipient' | 'status' | 'expires_at_ns'>,
+	nowNs: bigint
+): boolean =>
+	fromNullable(deal.recipient) === undefined &&
+	dealStatus(deal) === DealStatuses.Funded &&
+	!isExpired(deal, nowNs);
+
 // `'unknown'` covers the public claim preview, where the viewer isn't a party.
 export const sideOf = (
 	deal: Pick<Deal, 'payer' | 'recipient'>,
@@ -61,3 +71,7 @@ export const isFullyConsented = (
 ): boolean =>
 	consentState(deal.payer_consent) === ConsentStates.Accepted &&
 	consentState(deal.recipient_consent) === ConsentStates.Accepted;
+
+// From the caller's point of view: + when funds flow in, - when out.
+export const signedAmount = (deal: Pick<Deal, 'amount'>, side: DealSide): bigint =>
+	side === 'payer' ? -deal.amount : deal.amount;
