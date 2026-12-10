@@ -15,6 +15,7 @@
 	import DealStatusIcon from '$lib/components/DealStatusIcon.svelte';
 	import Money from '$lib/components/Money.svelte';
 	import ShareLinkModal from '$lib/components/ShareLinkModal.svelte';
+	import Sheet from '$lib/components/Sheet.svelte';
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { DealStatuses, SignatureStates, type SignatureState } from '$lib/enums/deal-status';
@@ -169,7 +170,7 @@
 	{/snippet}
 </BrandHeader>
 
-<section class="flex flex-1 flex-col gap-5 px-6 pt-6 pb-28">
+<Sheet paddingClass="px-6 pt-6 pb-28" class="gap-5">
 	{#if loadError !== undefined}
 		<p class="border-danger bg-danger/10 text-body2 text-danger rounded-md border p-3" role="alert">
 			{loadError}
@@ -313,7 +314,7 @@
 
 		<DealActions {deal} />
 	{/if}
-</section>
+</Sheet>
 
 <AppBottomNav />
 

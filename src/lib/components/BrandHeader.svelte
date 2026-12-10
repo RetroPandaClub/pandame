@@ -46,7 +46,7 @@
 <header
 	class="{TONE_BG[
 		tone
-	]} text-default-inverse relative px-[20px] pt-[max(env(safe-area-inset-top),31px)] {children
+	]} text-default-inverse vt-brand-header relative px-[20px] pt-[max(env(safe-area-inset-top),31px)] {children
 		? 'pb-[57px]'
 		: 'pb-[110px]'}"
 	aria-label={ariaLabel ?? title}
