@@ -31,7 +31,7 @@ const generateTypes = async (): Promise<void> => {
 	}
 
 	const { default: en }: { default: TranslationValues } = await import(PATH_TO_EN_JSON, {
-		assert: { type: 'json' }
+		with: { type: 'json' }
 	});
 
 	const mapValues = (values: TranslationValues): string[] =>
