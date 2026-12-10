@@ -39,6 +39,14 @@ export const friendlyEscrowError = (error: EscrowCanisterError, t: I18n, token?:
 		return t.errors.unsupported_asset;
 	}
 
+	if ('MissingClaimCode' in v) {
+		return t.errors.missing_claim_code;
+	}
+
+	if ('InvalidClaimCode' in v) {
+		return t.errors.invalid_claim_code;
+	}
+
 	return error.message;
 };
 

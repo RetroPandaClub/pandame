@@ -75,7 +75,9 @@ export const createAndFundDeal = async (
 			recipient: opt(request.recipient),
 			payer: opt(request.payer),
 			asset: { Icrc: ledger },
-			panel_size: opt(request.panelSize)
+			panel_size: opt(request.panelSize),
+			// None keeps the canister default, release to the recipient on silence.
+			expiry_policy: []
 		}
 	});
 
@@ -196,14 +198,17 @@ export const getDeal = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid
 	return await escrowApi.getDeal({ identity, dealId });
 };
 
+// The deal's creator and parties read it without `claimCode`; anyone else needs it.
 export const getClaimableDeal = async ({
-	dealId
+	dealId,
+	claimCode
 }: {
 	dealId: bigint;
+	claimCode?: string;
 }): Promise<EscrowDid.ClaimableDealView> => {
 	const identity = await safeGetIdentityOnce();
 
-	return await escrowApi.getClaimableDeal({ identity, dealId });
+	return await escrowApi.getClaimableDeal({ identity, dealId, claimCode });
 };
 
 // Public schedule: anyone may read it, signed in or not.

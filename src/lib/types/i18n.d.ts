@@ -389,6 +389,8 @@ interface I18nErrors {
 	creation_fee_required: string;
 	unsupported_asset: string;
 	deal_expired: string;
+	missing_claim_code: string;
+	invalid_claim_code: string;
 }
 
 interface I18n {

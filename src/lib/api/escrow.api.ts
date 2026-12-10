@@ -158,14 +158,16 @@ export const getDeal = async ({
 export const getClaimableDeal = async ({
 	identity,
 	dealId,
+	claimCode,
 	...queryParams
 }: {
 	identity: Identity;
 	dealId: bigint;
+	claimCode?: string;
 } & QueryParams): Promise<EscrowDid.ClaimableDealView> => {
 	const { getClaimableDeal } = await escrowCanister({ identity });
 
-	return await getClaimableDeal({ dealId, ...queryParams });
+	return await getClaimableDeal({ dealId, claimCode, ...queryParams });
 };
 
 export const getEscrowAccount = async ({

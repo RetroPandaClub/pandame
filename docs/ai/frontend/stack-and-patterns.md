@@ -92,7 +92,9 @@ route / component
   [`profile.services.ts:29`](../../../src/lib/services/profile.services.ts)
   does to resolve any principal's profile. The `/claim` preview is not one
   today: the page loads it only once signed in, and `getClaimableDeal` uses
-  `safeGetIdentityOnce`.
+  `safeGetIdentityOnce`. It passes the link's `code`: the deal's creator and
+  parties read the preview without it, anyone else gets `MissingClaimCode` or
+  `InvalidClaimCode`, which the page shows through `friendlyActionError`.
 - Identity is resolved per call, never cached in a service, so an expired
   session surfaces.
 

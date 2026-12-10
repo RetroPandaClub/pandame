@@ -1,4 +1,4 @@
-// Generated from AntonioVentilii/escrow commit 7427324390fec75d6d57ed338bb6959f961fa50f for file 'src/escrow/escrow.did'
+// Generated from AntonioVentilii/escrow commit 3323366f5c7c5d1339b54457880e79011c6cb947 for file 'src/escrow/escrow.did'
 
 // Arguments for accepting (claiming) a funded deal.
 type AcceptDealArgs = record {
@@ -86,13 +86,14 @@ type AdminTreasuryWithdrawArgs = record {
 // | `Settled` / `Refunded` | non-abstain w/ majority | +1         | +1      | +1              |
 // | `Settled` / `Refunded` | non-abstain vs majority | +1         | +1      | +0              |
 // | `Settled` / `Refunded` | abstain                 | +1         | +0      | +0              |
-// | `NoQuorum`             | any (incl. non-abstain) | +1         | +0      | +0              |
+// | replaced (new round)   | silent or abstain       | +1         | +0      | +0              |
 // | `Withdrawn`            | any                     | +1         | +0      | +0              |
 //
-// `NoQuorum` and `Withdrawn` deliberately don't update `voted` or
-// `with_majority` — there's no on-canister verdict against which to
-// score votes, and counting them would create a perverse incentive
-// to abstain on hard-to-quorum disputes.
+// A round that ends without a majority resolves nothing: the
+// arbitrators who did not vote are replaced and the panel votes
+// again, so `voted` and `with_majority` move only once a majority
+// decides. `Withdrawn` doesn't update them either: there's no
+// on-canister verdict against which to score votes.
 //
 // `score` is computed via [`ArbitratorProfile::compute_score`] and is
 // `None` until `disputes_voted >= MIN_VOTES_FOR_SCORE`.
@@ -110,12 +111,12 @@ type ArbitratorProfile = record {
 	// 0–100 reliability score, or `None` until enough scored votes
 	// accumulate (`disputes_voted >= MIN_VOTES_FOR_SCORE`).
 	score : opt nat32;
-	// Disputes the arbitrator submitted a non-abstain vote on, excluding
-	// `NoQuorum` and `Withdrawn` outcomes.
+	// Disputes the arbitrator submitted a non-abstain vote on and a
+	// majority decided, excluding `Withdrawn` outcomes.
 	disputes_voted : nat32;
 	// Disputes where the arbitrator's non-abstain vote matched the
-	// eventual majority. `NoQuorum` / `Withdrawn` outcomes never
-	// increment this counter.
+	// eventual majority. `Withdrawn` outcomes never increment this
+	// counter.
 	disputes_with_majority : nat32;
 	// The controller principal that registered this arbitrator. Audit
 	// trail for the curated registration model.
@@ -171,6 +172,9 @@ type ClaimableDealView = record {
 	status : DealStatus;
 	// Optional short title.
 	title : opt text;
+	// The token as its ledger described it when the deal was created;
+	// amounts are in its base units.
+	token : TokenSnapshot;
 	// Settlement asset for this deal. Today always
 	// [`Asset::Icrc`].
 	asset : Asset;
@@ -253,7 +257,12 @@ type CreateDealArgs = record {
 	// base units of the deal's `asset` (e.g. e8s for ICP).
 	amount : nat;
 	// Nanosecond UTC timestamp after which the deal expires and becomes reclaimable.
-	expires_at_ns : nat64
+	expires_at_ns : nat64;
+	// What a missing settlement signature counts as when the deal
+	// expires. Two-party deals only: a tip refuses anything but `None`
+	// with `ValidationError`. `None` is `ReleaseToRecipient`, the rule
+	// before this field existed.
+	expiry_policy : opt ExpiryPolicy
 };
 // Per-deal fee snapshot taken at `create_deal` time.
 //
@@ -301,8 +310,10 @@ type DealFees = record {
 	// actual transfer re-queries the live fee via
 	// `ledger::fee`. Snapshotted so the audit trail can answer
 	// "what was the user shown at create time?" even if the
-	// ledger later changes its fee. Operator absorbs any drift
-	// between create-time and runtime fees out of `escrow_fee`.
+	// ledger later changes its fee. If it does, each transfer
+	// takes the live fee out of the amount it sends, so the party
+	// receiving it absorbs the difference; `escrow_fee` is
+	// unaffected.
 	ledger_fee_at_create : nat
 };
 type DealStatus = variant {
@@ -348,6 +359,9 @@ type DealView = record {
 	funded_at_ns : opt nat64;
 	// Principal who last updated the deal.
 	updated_by : opt principal;
+	// The token as its ledger described it when the deal was created;
+	// amounts are in its base units.
+	token : TokenSnapshot;
 	// Settlement asset for this deal. Today always
 	// [`Asset::Icrc`]; the enum exists so future settlement
 	// domains can be added without renaming this field.
@@ -392,6 +406,10 @@ type DealView = record {
 	recipient_signature : Signature;
 	// Nanosecond UTC timestamp when the deal was created.
 	created_at_ns : nat64;
+	// Set while an expired deal waits for enough arbitrators to open
+	// its dispute; see [`Deal::awaiting_arbitrators_since_ns`]. A
+	// client shows it as "looking for arbitrators".
+	awaiting_arbitrators_since_ns : opt nat64;
 	// Claim code for sharing via QR / link. Only visible to authorised
 	// participants; never exposed in the public claimable view.
 	claim_code : opt text;
@@ -412,7 +430,11 @@ type DealView = record {
 	// Escrowed token amount.
 	amount : nat;
 	// Nanosecond UTC timestamp after which the deal expires.
-	expires_at_ns : nat64
+	expires_at_ns : nat64;
+	// What a missing signature counts as at expiry; see
+	// [`ExpiryPolicy`]. A client shows it to the counterparty before it
+	// consents.
+	expiry_policy : ExpiryPolicy
 };
 // Admin-tunable dispute configuration. Lives nested in [`crate::types::state::Config`].
 //
@@ -467,7 +489,6 @@ type DisputeConfig = record {
 // | ------------------------------------------------ | -------------------------- |
 // | `Settled { … }`                                  | `ArbitratedSettled`        |
 // | `Refunded { … }`                                 | `ArbitratedRefunded`       |
-// | `NoQuorum { … }`                                 | `ArbitratedRefunded` (no-quorum fallback) |
 // | `Withdrawn { agreed: ConcludedCorrectly }`       | `ArbitratedSettled`        |
 // | `Withdrawn { agreed: IncorrectlyConcluded }`     | `ArbitratedRefunded`       |
 type DisputeOutcome = variant {
@@ -476,8 +497,9 @@ type DisputeOutcome = variant {
 	// Both parties agreed out-of-band on `agreed` via `withdraw_dispute`.
 	// Arbitrators receive the reduced `withdraw_fee_pct` slice of the fee.
 	Withdrawn : record { agreed : Vote };
-	// Voting deadline reached without enough non-abstain votes.
-	// Falls back to refunding the payer (status quo ante).
+	// A voting round ended without a majority. Never the outcome of a
+	// resolved dispute: the tally returns it to start a new round, in
+	// which the arbitrators who did not vote are replaced.
 	NoQuorum : DisputeTally;
 	// Majority CC — funds released to recipient.
 	Settled : DisputeTally
@@ -508,6 +530,7 @@ type DisputeView = record {
 	voting_deadline_ns : nat64;
 	opened_at_ns : nat64;
 	evidence : vec Evidence;
+	replaced_arbitrators : vec principal;
 	arbitration_fee : nat;
 	panel : vec PanelMember;
 	phase : DisputePhase;
@@ -635,8 +658,10 @@ type EscrowError = variant {
 	// (out-of-range) without re-checking the inputs.
 	PanelSizeOutOfRange : record { got : nat32; max : nat32; min : nat32 };
 	// The eligible arbitrator pool is too small to fill the configured
-	// `panel_size`. Returned by `open_dispute` — the deal stays
+	// `panel_size`. Returned by `open_dispute`: the deal stays
 	// `Funded` so the caller can retry later or settle out-of-band.
+	// At expiry the sweep marks the deal with
+	// `awaiting_arbitrators_since_ns` and retries on every round.
 	InsufficientArbitrators : record { have : nat32; need : nat32 };
 	// A reclaim was attempted before the deal's expiry deadline.
 	NotExpired;
@@ -683,6 +708,23 @@ type Evidence = record {
 	// SHA-256 of the off-canister artefact. Always exactly 32 bytes when
 	// `Some` — the validator rejects other lengths.
 	artefact_sha256 : opt blob
+};
+// What a missing settlement signature counts as when a two-party deal
+// expires. A signature a party did give always stands; the policy only
+// fills in the one that is missing. Chosen by the creator at
+// `create_deal` time and shown to the counterparty before it consents.
+type ExpiryPolicy = variant {
+	// A missing signature counts as `Yes`: silence releases the funds
+	// to the recipient. Suits deals where the recipient delivers and the
+	// payer has to object in time.
+	ReleaseToRecipient;
+	// A missing signature leaves the decision to a panel: one answer
+	// against silence, or silence on both sides, opens a dispute.
+	OpenDispute;
+	// A missing signature counts as `No`: silence never releases the
+	// funds. Both silent refunds the payer; one `Yes` against silence
+	// opens a dispute.
+	RefundToPayer
 };
 // Public, read-only snapshot of the canister's current fee schedule.
 //
@@ -861,7 +903,8 @@ type ReliabilityView = record {
 // Drives the settlement tally (see `services::deals::tally_signatures`).
 //
 // - `Empty`: no decision yet. Default for both parties when the deal becomes `Funded`. At expiry,
-// any `Empty` signature is treated as `Yes` for tally purposes (silence = release).
+// an `Empty` signature is filled in as the deal's [`ExpiryPolicy`] says (by default `Yes`:
+// silence = release).
 // - `Yes`: the party affirms the deal completed correctly off-chain. Both parties on `Yes` →
 // `Settled` (release to recipient).
 // - `No`: the party affirms the deal did NOT complete correctly. Both parties on `No` → `Aborted`
@@ -890,6 +933,13 @@ type SubmitEvidenceArgs = record {
 };
 // ICRC-10 supported standard descriptor.
 type SupportedStandard = record { url : text; name : text };
+// The deal token as its ledger described it when the deal was
+// created. A ledger can change its symbol, name, decimals and fee over
+// its life; the snapshot keeps what the parties saw when they agreed.
+// Amounts on the deal are always in the ledger's base units, which
+// stay what the ledger moves whatever these values become. The
+// create-time fee is in `DealFees::ledger_fee_at_create`.
+type TokenSnapshot = record { decimals : nat8; name : text; symbol : text };
 // Outcome of `update_config`. `Ok` on successful validation +
 // persistence; `Err` carries the validation failure.
 type UpdateConfigResult = variant { Ok; Err : EscrowError };
@@ -1066,11 +1116,14 @@ service : () -> {
 	// principal hasn't been registered. Public read; any non-anonymous
 	// caller may query any principal.
 	get_arbitrator : (principal) -> (opt ArbitratorProfile) query;
-	// Reduced public view for claim/share-link pages.
-	// Returns limited info (no payer, no claim code, no internal fields). Any
-	// authenticated caller may query this — authorization is intentionally open
-	// so a not-yet-bound recipient can preview the deal before accepting.
-	get_claimable_deal : (nat64) -> (GetClaimableDealResult) query;
+	// Reduced view for claim/share-link pages: limited info (no payer, no
+	// claim code, no internal fields). The deal's creator and parties may
+	// read it; anyone else must pass the deal's claim code, which the share
+	// link carries, so a not-yet-bound recipient can preview the deal before
+	// accepting. Without it: `MissingClaimCode`; a wrong one:
+	// `InvalidClaimCode`. `claim_code` is a trailing `opt`, so callers that
+	// omit it still decode.
+	get_claimable_deal : (nat64, opt text) -> (GetClaimableDealResult) query;
 	// Returns the full deal view for an authorised participant.
 	//
 	// Only the payer or the bound recipient may query a deal's full details.
@@ -1159,11 +1212,11 @@ service : () -> {
 	icrc7_symbol : () -> (text) query;
 	// Returns per-token metadata for each requested token ID.
 	//
-	// Each deal's metadata includes `icrc7:name`, `escrow:status`,
-	// `escrow:payer`, `escrow:amount`, `escrow:asset_kind`,
-	// `escrow:asset`, and other deal-specific fields. ICRC deals
-	// additionally surface the bare ledger principal under the
-	// legacy `escrow:token_ledger` key for indexer back-compat.
+	// Open to any caller, so each deal's metadata holds only what a wallet
+	// needs to show the token: `icrc7:name`, `escrow:status`,
+	// `escrow:asset_kind`, `escrow:asset`, `escrow:token_symbol` and, for
+	// ICRC deals, the legacy `escrow:token_ledger` key. Parties, amount,
+	// title and note are served only by `get_deal` / `list_my_deals`.
 	// Unknown IDs produce `None` in the result vector.
 	icrc7_token_metadata : (vec nat) -> (
 		vec opt vec record { text; Value }

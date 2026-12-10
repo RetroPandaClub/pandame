@@ -19,6 +19,18 @@ describe('escrow-error.utils', () => {
 			expect(friendlyEscrowError(escrowError({ Expired: null }), t)).toBe(en.errors.deal_expired);
 		});
 
+		it('should explain a missing claim code', () => {
+			expect(friendlyEscrowError(escrowError({ MissingClaimCode: null }), t)).toBe(
+				en.errors.missing_claim_code
+			);
+		});
+
+		it('should explain a wrong claim code', () => {
+			expect(friendlyEscrowError(escrowError({ InvalidClaimCode: null }), t)).toBe(
+				en.errors.invalid_claim_code
+			);
+		});
+
 		it('should fall back to the raw message for an unmapped variant', () => {
 			expect(friendlyEscrowError(escrowError({ NotAuthorised: null }), t)).toBe(
 				'Failed to consent_deal'

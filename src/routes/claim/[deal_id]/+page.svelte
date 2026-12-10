@@ -45,9 +45,9 @@
 		}
 
 		try {
-			preview = await getClaimableDeal({ dealId });
+			preview = await getClaimableDeal({ dealId, claimCode });
 		} catch (err) {
-			loadError = err instanceof Error ? err.message : String(err);
+			loadError = friendlyActionError(err, $i18n, $settlementToken);
 		}
 	};
 

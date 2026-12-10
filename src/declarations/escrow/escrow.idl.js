@@ -25,6 +25,11 @@ export const idlFactory = ({ IDL }) => {
 		Aborted: IDL.Null,
 		Settled: IDL.Null
 	});
+	const TokenSnapshot = IDL.Record({
+		decimals: IDL.Nat8,
+		name: IDL.Text,
+		symbol: IDL.Text
+	});
 	const Asset = IDL.Variant({ Icrc: IDL.Principal });
 	const PendingPayout = IDL.Record({
 		target_status: DealStatus,
@@ -47,12 +52,18 @@ export const idlFactory = ({ IDL }) => {
 		Yes: IDL.Null,
 		Empty: IDL.Null
 	});
+	const ExpiryPolicy = IDL.Variant({
+		ReleaseToRecipient: IDL.Null,
+		OpenDispute: IDL.Null,
+		RefundToPayer: IDL.Null
+	});
 	const DealView = IDL.Record({
 		id: IDL.Nat64,
 		status: DealStatus,
 		title: IDL.Opt(IDL.Text),
 		funded_at_ns: IDL.Opt(IDL.Nat64),
 		updated_by: IDL.Opt(IDL.Principal),
+		token: TokenSnapshot,
 		asset: Asset,
 		pending_payout: IDL.Opt(PendingPayout),
 		panel_size: IDL.Opt(IDL.Nat32),
@@ -67,13 +78,15 @@ export const idlFactory = ({ IDL }) => {
 		payer_consent: Consent,
 		recipient_signature: Signature,
 		created_at_ns: IDL.Nat64,
+		awaiting_arbitrators_since_ns: IDL.Opt(IDL.Nat64),
 		claim_code: IDL.Opt(IDL.Text),
 		payer_signature: Signature,
 		dispute: IDL.Opt(IDL.Nat64),
 		settled_at_ns: IDL.Opt(IDL.Nat64),
 		payer: IDL.Opt(IDL.Principal),
 		amount: IDL.Nat,
-		expires_at_ns: IDL.Nat64
+		expires_at_ns: IDL.Nat64,
+		expiry_policy: ExpiryPolicy
 	});
 	const EscrowError = IDL.Variant({
 		AlreadyFinalised: IDL.Null,
@@ -220,6 +233,7 @@ export const idlFactory = ({ IDL }) => {
 		voting_deadline_ns: IDL.Nat64,
 		opened_at_ns: IDL.Nat64,
 		evidence: IDL.Vec(Evidence),
+		replaced_arbitrators: IDL.Vec(IDL.Principal),
 		arbitration_fee: IDL.Nat,
 		panel: IDL.Vec(PanelMember),
 		phase: DisputePhase,
@@ -257,13 +271,15 @@ export const idlFactory = ({ IDL }) => {
 		recipient: IDL.Opt(IDL.Principal),
 		payer: IDL.Opt(IDL.Principal),
 		amount: IDL.Nat,
-		expires_at_ns: IDL.Nat64
+		expires_at_ns: IDL.Nat64,
+		expiry_policy: IDL.Opt(ExpiryPolicy)
 	});
 	const FinalizeDisputeArgs = IDL.Record({ dispute_id: IDL.Nat64 });
 	const ClaimableDealView = IDL.Record({
 		id: IDL.Nat64,
 		status: DealStatus,
 		title: IDL.Opt(IDL.Text),
+		token: TokenSnapshot,
 		asset: Asset,
 		note: IDL.Opt(IDL.Text),
 		amount: IDL.Nat,
@@ -418,7 +434,11 @@ export const idlFactory = ({ IDL }) => {
 		deregister_arbitrator: IDL.Func([], [AdminRegisterArbitratorResult], []),
 		finalize_dispute: IDL.Func([FinalizeDisputeArgs], [CastVoteResult], []),
 		get_arbitrator: IDL.Func([IDL.Principal], [IDL.Opt(ArbitratorProfile)], ['query']),
-		get_claimable_deal: IDL.Func([IDL.Nat64], [GetClaimableDealResult], ['query']),
+		get_claimable_deal: IDL.Func(
+			[IDL.Nat64, IDL.Opt(IDL.Text)],
+			[GetClaimableDealResult],
+			['query']
+		),
 		get_deal: IDL.Func([IDL.Nat64], [GetDealResult], ['query']),
 		get_dispute: IDL.Func([IDL.Nat64], [CastVoteResult], ['query']),
 		get_escrow_account: IDL.Func([IDL.Nat64], [GetEscrowAccountResult], ['query']),
