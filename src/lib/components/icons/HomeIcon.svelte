@@ -11,6 +11,7 @@
   with `currentColor` so the parent button drives the colour.
 -->
 <svg
+	class="h-full w-full"
 	viewBox="0 0 22.4 22.4"
 	fill="none"
 	stroke="currentColor"

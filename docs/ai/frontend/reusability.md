@@ -77,8 +77,10 @@ do not write a second one.
 Single `viewBox="0 0 24 24"` stroked paths keyed by `currentColor`:
 `BackIcon`, `CheckIcon`, `ChevronDownIcon` **(unused)**, `CloseIcon`,
 `FilterIcon`, `HomeIcon`, `InfoIcon`, `PencilIcon`, `PlusIcon`, `ProfileIcon`,
-`SwapIcon`. An SVG used in two places becomes a file here; ask before adding
-an icon library.
+`SwapIcon`. Each one fills its parent (`h-full w-full`), so put it in a box
+with a width and a height, as every caller does: without one Safari draws it
+at 0×0. An SVG used in two places becomes a file here; ask before adding an
+icon library.
 
 ## Services (`$lib/services/`)
 

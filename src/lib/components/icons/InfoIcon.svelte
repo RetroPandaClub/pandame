@@ -11,6 +11,7 @@
   `currentColor` for stroke; the dot uses `currentColor` fill.
 -->
 <svg
+	class="h-full w-full"
 	viewBox="0 0 24 24"
 	fill="none"
 	stroke="currentColor"

@@ -11,6 +11,7 @@
   Strokes with `currentColor`.
 -->
 <svg
+	class="h-full w-full"
 	viewBox="0 0 28 28"
 	fill="none"
 	stroke="currentColor"

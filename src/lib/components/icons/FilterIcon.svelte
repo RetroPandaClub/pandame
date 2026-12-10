@@ -12,6 +12,7 @@
   the colour.
 -->
 <svg
+	class="h-full w-full"
 	viewBox="0 0 21 18"
 	fill="currentColor"
 	role="img"
