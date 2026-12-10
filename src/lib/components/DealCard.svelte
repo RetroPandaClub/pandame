@@ -9,7 +9,15 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import { userStore } from '$lib/stores/user.store';
 	import type { Deal } from '$lib/types/deal';
-	import { dealStatus, sideOf, signedAmount } from '$lib/utils/deal.utils';
+	import {
+		closedAtNs,
+		dealStatus,
+		dealTitle,
+		isTerminal,
+		sideOf,
+		signedAmount
+	} from '$lib/utils/deal.utils';
+	import { nsToDate } from '$lib/utils/format.utils';
 
 	interface Props {
 		deal: Deal;
@@ -28,7 +36,13 @@
 	let mySide = $derived(sideOf(deal, principal));
 	let status = $derived(dealStatus(deal));
 
-	let title = $derived(fromNullable(deal.title) ?? `Deal ${deal.id.toString()}`);
+	let title = $derived(dealTitle(deal, $i18n));
+	let closed = $derived(isTerminal(status));
+	let closedAt = $derived.by(() => {
+		const ns = closedAtNs(deal);
+
+		return ns === undefined ? undefined : nsToDate(ns);
+	});
 
 	let amount = $derived(signedAmount(deal, mySide));
 
@@ -61,12 +75,27 @@
 		<Money {amount} colorize signed size="md" />
 	</div>
 
-	<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">
-		<span class="text-default font-sans text-[14px] font-normal">
-			{$i18n.deals.row.expires}
-		</span>
-		<Countdown expiresAtNs={deal.expires_at_ns} />
-	</div>
+	{#if !closed}
+		<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">
+			<span class="text-default font-sans text-[14px] font-normal">
+				{$i18n.deals.row.expires}
+			</span>
+			<Countdown expiresAtNs={deal.expires_at_ns} />
+		</div>
+	{:else}
+		<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">
+			<span class="text-default font-sans text-[14px] font-normal">
+				{$i18n.detail.closed_at}
+			</span>
+			{#if closedAt !== undefined}
+				<time class="text-default font-sans text-[14px]" datetime={closedAt.toISOString()}>
+					{closedAt.toLocaleDateString()}
+				</time>
+			{:else}
+				<span class="text-default font-sans text-[14px]">{$i18n.deals.row.none}</span>
+			{/if}
+		</div>
+	{/if}
 
 	{#if showPanelSize}
 		<div class="flex items-center justify-between px-[18px] pb-[12px]">

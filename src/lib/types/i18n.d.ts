@@ -217,6 +217,8 @@ interface I18nDetail {
 	counterparty_recipient: string;
 	created_at: string;
 	funded_at: string;
+	deadline_at: string;
+	closed_at: string;
 	consent_payer: string;
 	consent_recipient: string;
 	signature_payer: string;
@@ -341,6 +343,7 @@ interface I18nCreate {
 	summary_label: string;
 	summary_amount: string;
 	summary_fee: string;
+	summary_dispute_reserve: string;
 	summary_creation_fee: string;
 	summary_total: string;
 	title_deal_label: string;

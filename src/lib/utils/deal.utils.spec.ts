@@ -1,10 +1,12 @@
+import en from '$lib/i18n/en.json';
 import type { Deal } from '$lib/types/deal';
-import { isClaimableTip, signedAmount } from '$lib/utils/deal.utils';
+import { closedAtNs, dealTitle, isClaimableTip, signedAmount } from '$lib/utils/deal.utils';
 import { Principal } from '@icp-sdk/core/principal';
 import { describe, expect, it } from 'vitest';
 
 const RECIPIENT = Principal.fromText('2vxsx-fae');
 const NOW_NS = 1_000n;
+const t: I18n = { lang: 'en', ...en };
 
 const tip = (overrides: Partial<Pick<Deal, 'recipient' | 'status' | 'expires_at_ns'>> = {}) => ({
 	recipient: [] as Deal['recipient'],
@@ -49,6 +51,52 @@ describe('deal.utils', () => {
 		it('should be positive for the recipient and for a viewer who is not a party', () => {
 			expect(signedAmount(deal, 'recipient')).toBe(100_000_000n);
 			expect(signedAmount(deal, 'unknown')).toBe(100_000_000n);
+		});
+	});
+
+	describe('closedAtNs', () => {
+		const closing = (
+			status: Deal['status'],
+			overrides: Partial<Pick<Deal, 'settled_at_ns' | 'refunded_at_ns' | 'updated_at_ns'>> = {}
+		) => ({
+			status,
+			settled_at_ns: [] as Deal['settled_at_ns'],
+			refunded_at_ns: [] as Deal['refunded_at_ns'],
+			updated_at_ns: [30n] as Deal['updated_at_ns'],
+			...overrides
+		});
+
+		it('should be undefined while the deal is still open, so its countdown shows', () => {
+			expect(closedAtNs(closing({ Funded: null }))).toBeUndefined();
+			expect(closedAtNs(closing({ Disputed: null }))).toBeUndefined();
+		});
+
+		it('should be the settlement time of a settled deal', () => {
+			expect(closedAtNs(closing({ Settled: null }, { settled_at_ns: [10n] }))).toBe(10n);
+		});
+
+		it('should be the refund time of a refunded deal', () => {
+			expect(closedAtNs(closing({ ArbitratedRefunded: null }, { refunded_at_ns: [20n] }))).toBe(
+				20n
+			);
+		});
+
+		it('should fall back to the last update of a deal closed without a payout', () => {
+			expect(closedAtNs(closing({ Cancelled: null }))).toBe(30n);
+		});
+	});
+
+	describe('dealTitle', () => {
+		it('should use the title the creator gave the deal', () => {
+			expect(dealTitle({ id: 3n, title: ['Demo 1'] }, t)).toBe('Demo 1');
+		});
+
+		it('should name an untitled deal by its id', () => {
+			expect(dealTitle({ id: 4n, title: [] }, t)).toBe('Deal 4');
+		});
+
+		it('should name a deal by its id before it loads', () => {
+			expect(dealTitle({ id: 4n }, t)).toBe('Deal 4');
 		});
 	});
 });

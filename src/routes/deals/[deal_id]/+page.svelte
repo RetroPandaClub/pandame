@@ -28,6 +28,7 @@
 	import {
 		consentState,
 		dealStatus,
+		dealTitle,
 		isClaimableTip,
 		sideOf,
 		signatureState
@@ -86,15 +87,12 @@
 	let principal = $derived(parsePrincipal($userPrincipalText));
 	let mySide: DealSide = $derived(deal !== undefined ? sideOf(deal, principal) : 'unknown');
 	let status = $derived(deal !== undefined ? dealStatus(deal) : undefined);
-	let title = $derived.by((): string => {
-		if (deal === undefined || dealId === undefined) {
-			return $i18n.detail.title.replace('{id}', '?');
-		}
-
-		const fromDeal = fromNullable(deal.title);
-
-		return fromDeal ?? $i18n.detail.title.replace('{id}', dealId.toString());
-	});
+	// The id comes from the route, so the title is right before the deal loads.
+	let title = $derived(
+		dealId === undefined
+			? $i18n.detail.title.replace('{id}', '?')
+			: dealTitle(deal ?? { id: dealId }, $i18n)
+	);
 	let note = $derived.by(() => (deal === undefined ? undefined : fromNullable(deal.note)));
 	let payer = $derived.by(() => (deal === undefined ? undefined : fromNullable(deal.payer)));
 	let recipient = $derived.by(() =>

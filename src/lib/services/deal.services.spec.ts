@@ -2,7 +2,13 @@ import type { EscrowDid } from '$declarations';
 import * as escrowApi from '$lib/api/escrow.api';
 import * as ledgerApi from '$lib/api/icrc-ledger.api';
 import { ICP_LEDGER } from '$lib/constants/tokens.constants';
-import { createAndFundDeal, creationFee, preApprovalAmount } from '$lib/services/deal.services';
+import {
+	createAndFundDeal,
+	createDeposit,
+	creationFee,
+	inferCreateRole,
+	preApprovalAmount
+} from '$lib/services/deal.services';
 import type { FeeSchedule } from '$lib/types/deal';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
 import { Principal } from '@icp-sdk/core/principal';
@@ -52,6 +58,60 @@ describe('deal.services', () => {
 					fees: { ...fees, arbitration_min_fee: 30_001n }
 				})
 			).toBe(15_001n + 30_000n + 2n * ledgerFee + 1n);
+		});
+	});
+
+	describe('createDeposit', () => {
+		it('should charge a tip its amount and one transfer fee, with no reserve or creation fee', () => {
+			expect(createDeposit({ role: 'tip-create', amount, ledgerFee })).toEqual({
+				amount,
+				disputeReserve: 0n,
+				creationFee: 0n,
+				ledgerFees: ledgerFee,
+				total: amount + ledgerFee
+			});
+		});
+
+		it('should charge a paying creator the amount, the refundable reserve and the creation fee', () => {
+			expect(createDeposit({ role: 'payer-create', amount, ledgerFee, fees })).toEqual({
+				amount,
+				disputeReserve: 2_500_000n,
+				creationFee: 30_000n,
+				ledgerFees: 2n * ledgerFee,
+				total: amount + 2_500_000n + 30_000n + 2n * ledgerFee
+			});
+		});
+
+		it('should charge a receiving creator the reserve and the creation fee, not the amount', () => {
+			expect(createDeposit({ role: 'recipient-create', amount, ledgerFee, fees })).toEqual({
+				amount: 0n,
+				disputeReserve: 2_500_000n,
+				creationFee: 30_000n,
+				ledgerFees: 2n * ledgerFee,
+				total: 2_500_000n + 30_000n + 2n * ledgerFee
+			});
+		});
+
+		it('should be what the create approval covers, minus the approve rounding unit', () => {
+			const call = { role: 'payer-create', amount, ledgerFee, fees } as const;
+
+			expect(preApprovalAmount(call)).toBe(createDeposit(call).total + 1n);
+		});
+	});
+
+	describe('inferCreateRole', () => {
+		const counterparty = Principal.fromText('2vxsx-fae');
+
+		it('should make the creator the payer when the counterparty is the recipient', () => {
+			expect(inferCreateRole({ recipient: counterparty })).toBe('payer-create');
+		});
+
+		it('should make the creator the recipient when the counterparty is the payer', () => {
+			expect(inferCreateRole({ payer: counterparty })).toBe('recipient-create');
+		});
+
+		it('should be a tip without a counterparty', () => {
+			expect(inferCreateRole({})).toBe('tip-create');
 		});
 	});
 

@@ -175,7 +175,11 @@ route / component
   allowance first. The ICRC-2 allowance per role is
   computed by [`preApprovalAmount`](../../../src/lib/services/deal.services.ts)
   (`tip-create`, `payer-create`, `recipient-create`, `recipient-consent`,
-  `payer-consent`); its doc comment holds the formulas. The spender is always
+  `payer-consent`); its doc comment holds the formulas. For the create roles
+  it is [`createDeposit`](../../../src/lib/services/deal.services.ts) plus
+  one unit, and the create-deal summary shows that same breakdown (amount,
+  refundable dispute reserve, creation fee, transfer fees), with the role
+  from `inferCreateRole`. The spender is always
   the escrow canister's default subaccount. Fees are never copied into this
   repository: `getFees` reads the public `get_fees` query (creation fee as a
   multiple of the ledger's transfer fee, arbitration bps and minimum), which the
@@ -187,7 +191,10 @@ route / component
   `Disputed` deal the detail page shows the dispute's live deadline
   (`disputeDeadline`) instead of the deal's expiry, and the Disputed card
   shows the deal amount like the other tabs, with the arbitration fee on its
-  own labelled row. `DealDatesCard` loads the dispute with `loadDispute`
+  own labelled row. A closed deal (`isTerminal`) shows no countdown:
+  `DealCard` and `DealDatesCard` show when it closed (`closedAtNs`) instead,
+  and `DealDatesCard` keeps its original deadline as a plain "Deadline" date.
+  `DealDatesCard` loads the dispute with `loadDispute`
   when `disputesStore` does not hold it yet.
   `/deals/[deal_id]/dispute` covers `open_dispute`, `submit_evidence`,
   `withdraw_dispute` (parties, Evidence phase), `cast_vote` (panel, Voting
