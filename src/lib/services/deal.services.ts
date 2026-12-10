@@ -254,11 +254,57 @@ export const creationFee = ({
 	ledgerFee: bigint;
 }): bigint => BigInt(fees.creation_fee_multiplier) * ledgerFee;
 
-/** Each variant carries only the inputs its allowance math needs. */
-export type PreApprovalCall =
+/** Each variant carries only the inputs its deposit math needs. */
+export type CreateDepositCall =
 	| { role: 'tip-create'; amount: bigint; ledgerFee: bigint }
 	| { role: 'payer-create'; amount: bigint; ledgerFee: bigint; fees: FeeSchedule }
-	| { role: 'recipient-create'; amount: bigint; ledgerFee: bigint; fees: FeeSchedule }
+	| { role: 'recipient-create'; amount: bigint; ledgerFee: bigint; fees: FeeSchedule };
+
+export type CreateRole = CreateDepositCall['role'];
+
+/** What the creator of a deal pays at `create_deal`, line by line. */
+export interface CreateDeposit {
+	/** The creator's share of the deal amount: all of it for a payer, none for a recipient. */
+	amount: bigint;
+	/** Returned when the deal closes without a dispute. */
+	disputeReserve: bigint;
+	creationFee: bigint;
+	/** One `transfer_from` fee per pull. */
+	ledgerFees: bigint;
+	total: bigint;
+}
+
+const withTotal = (parts: Omit<CreateDeposit, 'total'>): CreateDeposit => ({
+	...parts,
+	total: parts.amount + parts.disputeReserve + parts.creationFee + parts.ledgerFees
+});
+
+/**
+ * Mirrors the canister's create-time pulls: a tip pulls only its
+ * amount; a two-party deal pulls the creator's deposit (amount and
+ * reserve for a payer, the reserve alone for a recipient), then the
+ * creation fee, each `transfer_from` with its own ledger fee.
+ */
+export const createDeposit = (call: CreateDepositCall): CreateDeposit => {
+	if (call.role === 'tip-create') {
+		return withTotal({
+			amount: call.amount,
+			disputeReserve: 0n,
+			creationFee: 0n,
+			ledgerFees: call.ledgerFee
+		});
+	}
+
+	return withTotal({
+		amount: call.role === 'payer-create' ? call.amount : 0n,
+		disputeReserve: disputeReservePerParty(call.amount, call.fees),
+		creationFee: creationFee(call),
+		ledgerFees: 2n * call.ledgerFee
+	});
+};
+
+export type PreApprovalCall =
+	| CreateDepositCall
 	| { role: 'recipient-consent'; disputeReservePerParty: bigint; ledgerFee: bigint }
 	| {
 			role: 'payer-consent';
@@ -272,34 +318,18 @@ export type PreApprovalCall =
  * `consent_deal` call. The `+1` tail covers an ICRC-2 approve
  * rounding edge: `icrc2_approve` charges its ledger fee from the
  * allowance itself, so an off-by-one would later trap as
- * `CreationFeeRequired` / `DisputeReserveRequired`. Two-party create
- * roles compute the reserve from the live fee schedule (no deal
- * snapshot yet); a tip carries no reserve and no creation fee; consent
- * roles read the exact value off the deal.
+ * `CreationFeeRequired` / `DisputeReserveRequired`. Create roles take
+ * the deposit from the live fee schedule (no deal snapshot yet);
+ * consent roles read the exact reserve off the deal.
  */
 export const preApprovalAmount = (call: PreApprovalCall): bigint => {
 	switch (call.role) {
-		case 'tip-create':
-			return call.amount + call.ledgerFee + 1n;
-		case 'payer-create':
-			return (
-				call.amount +
-				disputeReservePerParty(call.amount, call.fees) +
-				creationFee(call) +
-				2n * call.ledgerFee +
-				1n
-			);
-		case 'recipient-create':
-			return (
-				disputeReservePerParty(call.amount, call.fees) +
-				creationFee(call) +
-				2n * call.ledgerFee +
-				1n
-			);
 		case 'recipient-consent':
 			return call.disputeReservePerParty + call.ledgerFee + 1n;
 		case 'payer-consent':
 			return call.amount + call.disputeReservePerParty + 2n * call.ledgerFee + 1n;
+		default:
+			return createDeposit(call).total + 1n;
 	}
 };
 
@@ -320,13 +350,13 @@ const createApprovalAmount = async ({
 	return preApprovalAmount({ role, amount, ledgerFee, fees: await getFees() });
 };
 
-type CreateRole = 'tip-create' | 'payer-create' | 'recipient-create';
-
 // Mirrors the canister's "caller is whichever side wasn't pre-bound"
 // rule so we can pre-approve without round-tripping the deal first.
 // The "both bound" case is ambiguous; we resolve as payer because the
 // create-deal UI never produces it today.
-const inferCreateRole = (req: CreateDealRequest): CreateRole => {
+export const inferCreateRole = (
+	req: Pick<CreateDealRequest, 'recipient' | 'payer'>
+): CreateRole => {
 	const hasRecipient = req.recipient !== undefined;
 	const hasPayer = req.payer !== undefined;
 	if (!hasRecipient && !hasPayer) {

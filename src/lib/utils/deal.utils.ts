@@ -31,6 +31,27 @@ export const signatureState = (signature: Deal['payer_signature']): SignatureSta
 export const isTerminal = (status: DealStatusName): boolean =>
 	TERMINAL_DEAL_STATUSES.includes(status);
 
+// A closed deal has no deadline left: it shows when it closed instead.
+export const closedAtNs = (
+	deal: Pick<Deal, 'status' | 'settled_at_ns' | 'refunded_at_ns' | 'updated_at_ns'>
+): bigint | undefined => {
+	if (!isTerminal(dealStatus(deal))) {
+		return undefined;
+	}
+
+	return (
+		fromNullable(deal.settled_at_ns) ??
+		fromNullable(deal.refunded_at_ns) ??
+		fromNullable(deal.updated_at_ns)
+	);
+};
+
+// Before the deal loads only its id is known, so `title` is optional.
+export const dealTitle = (
+	{ id, title }: Pick<Deal, 'id'> & Partial<Pick<Deal, 'title'>>,
+	t: I18n
+): string => fromNullable(title ?? []) ?? t.detail.title.replace('{id}', id.toString());
+
 export const isExpired = (deal: Pick<Deal, 'expires_at_ns'>, nowNs: bigint): boolean =>
 	deal.expires_at_ns <= nowNs;
 

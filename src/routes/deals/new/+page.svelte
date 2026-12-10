@@ -24,8 +24,9 @@
 	import { ledgerFee } from '$lib/services/balance.services';
 	import {
 		createAndFundDeal,
-		creationFee as creationFeeOf,
-		getFees
+		createDeposit,
+		getFees,
+		inferCreateRole
 	} from '$lib/services/deal.services';
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
@@ -60,6 +61,12 @@
 	const shown = (value: bigint | undefined): string | undefined =>
 		value === undefined || token === undefined ? undefined : formatTokenAmount(value, token);
 	let counterparty = $derived(parsePrincipal(counterpartyText));
+	// Pay binds the counterparty as recipient, Receive as payer.
+	let parties = $derived({
+		recipient: mode === 'pay' ? counterparty : undefined,
+		payer: mode === 'receive' ? counterparty : undefined
+	});
+	let role = $derived(inferCreateRole(parties));
 	let expiryMs = $derived(Date.parse(expiryLocal));
 	let expiryNs = $derived(Number.isFinite(expiryMs) ? msToNs(expiryMs) : undefined);
 
@@ -73,7 +80,7 @@
 
 	// Anti-spam creation fee, pulled at create time by the canister for
 	// every bound deal (recipient or payer pre-bound). Tips skip it.
-	let isBound = $derived(counterparty !== undefined);
+	let isBound = $derived(role !== 'tip-create');
 	let fees = $state<FeeSchedule | undefined>(undefined);
 
 	// Loaded only once a counterparty is set: a tip has no fee to show.
@@ -93,19 +100,23 @@
 			.then((fee) => (transferFee = fee))
 			.catch((err: unknown) => console.error('ledgerFee failed:', err));
 	});
-	// The creation fee is a multiple of that live ledger fee.
-	let creationFee = $derived(
-		isBound
-			? fees === undefined || transferFee === undefined
-				? undefined
-				: creationFeeOf({ fees, ledgerFee: transferFee })
-			: 0n
-	);
-	let totalAmount = $derived(
-		amount !== undefined && transferFee !== undefined && creationFee !== undefined
-			? amount + transferFee + creationFee
-			: undefined
-	);
+	// What the creator pays depends on the side they take; fee lines show before an amount is typed.
+	let deposit = $derived.by(() => {
+		if (transferFee === undefined) {
+			return undefined;
+		}
+
+		const depositAmount = amount ?? 0n;
+
+		if (role === 'tip-create') {
+			return createDeposit({ role, amount: depositAmount, ledgerFee: transferFee });
+		}
+
+		return fees === undefined
+			? undefined
+			: createDeposit({ role, amount: depositAmount, ledgerFee: transferFee, fees });
+	});
+	let totalAmount = $derived(amount === undefined ? undefined : deposit?.total);
 
 	const submit = async () => {
 		if (!valid || amount === undefined || expiryNs === undefined) {
@@ -116,16 +127,10 @@
 		error = undefined;
 
 		try {
-			const recipientPrincipal =
-				mode === 'pay' && counterparty !== undefined ? counterparty : undefined;
-			const payerPrincipal =
-				mode === 'receive' && counterparty !== undefined ? counterparty : undefined;
-
 			const { funded } = await createAndFundDeal({
 				amount,
 				expires_at_ns: expiryNs,
-				recipient: recipientPrincipal,
-				payer: payerPrincipal,
+				...parties,
 				title: titleDeal.trim() || undefined,
 				note: agreement.trim() || undefined,
 				panelSize,
@@ -205,7 +210,7 @@
 		}}
 	>
 		<FormField
-			label={mode === 'pay' ? $i18n.create.payer_wallet_label : $i18n.create.recipient_wallet_label}
+			label={mode === 'pay' ? $i18n.create.recipient_wallet_label : $i18n.create.payer_wallet_label}
 			htmlFor="counterparty"
 		>
 			<TextInput id="counterparty" bind:value={counterpartyText} placeholder="abcde-12345-…" />
@@ -261,12 +266,16 @@
 				</dd>
 				<dt>{$i18n.create.summary_fee}</dt>
 				<dd class="text-right">
-					{shown(transferFee) ?? $i18n.deals.row.none}
+					{shown(deposit?.ledgerFees) ?? $i18n.deals.row.none}
 				</dd>
 				{#if isBound}
+					<dt>{$i18n.create.summary_dispute_reserve}</dt>
+					<dd class="text-right">
+						{shown(deposit?.disputeReserve) ?? $i18n.deals.row.none}
+					</dd>
 					<dt>{$i18n.create.summary_creation_fee}</dt>
 					<dd class="text-right">
-						{shown(creationFee) ?? $i18n.deals.row.none}
+						{shown(deposit?.creationFee) ?? $i18n.deals.row.none}
 					</dd>
 				{/if}
 				<dt class="font-sans font-medium">{$i18n.create.summary_total}</dt>

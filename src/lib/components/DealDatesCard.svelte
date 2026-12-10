@@ -6,7 +6,7 @@
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal } from '$lib/types/deal';
-	import { dealStatus } from '$lib/utils/deal.utils';
+	import { closedAtNs, dealStatus, isTerminal } from '$lib/utils/deal.utils';
 	import { disputeDeadline } from '$lib/utils/dispute.utils';
 	import { nsToDate } from '$lib/utils/format.utils';
 
@@ -16,7 +16,9 @@
 
 	let { deal }: Props = $props();
 
-	let disputed = $derived(dealStatus(deal) === DealStatuses.Disputed);
+	let status = $derived(dealStatus(deal));
+	let disputed = $derived(status === DealStatuses.Disputed);
+	let closed = $derived(isTerminal(status));
 	let disputeId = $derived(fromNullable(deal.dispute));
 	let dispute = $derived($disputesStore?.find(({ id }) => id === disputeId));
 	// On a disputed deal the dispute's deadlines decide, not the deal's expiry.
@@ -36,10 +38,17 @@
 
 		return ns === undefined ? undefined : nsToDate(ns);
 	});
+	let closedAt = $derived.by(() => {
+		const ns = closedAtNs(deal);
+
+		return ns === undefined ? undefined : nsToDate(ns);
+	});
 </script>
 
 <div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-xl border p-4">
-	{#if !disputed}
+	{#if closed}
+		<!-- A closed deal has no deadline left; its closing date is listed below. -->
+	{:else if !disputed}
 		<div class="flex items-baseline justify-between">
 			<dt class="text-body2 text-muted">{$i18n.deals.row.expires}</dt>
 			<dd><Countdown expiresAtNs={deal.expires_at_ns} /></dd>
@@ -61,6 +70,14 @@
 			<dt class="text-body2 text-muted">{$i18n.detail.funded_at}</dt>
 			<dd class="text-body2 text-default">
 				<time datetime={fundedAt.toISOString()}>{fundedAt.toLocaleString()}</time>
+			</dd>
+		</div>
+	{/if}
+	{#if closedAt !== undefined}
+		<div class="flex items-baseline justify-between">
+			<dt class="text-body2 text-muted">{$i18n.detail.closed_at}</dt>
+			<dd class="text-body2 text-default">
+				<time datetime={closedAt.toISOString()}>{closedAt.toLocaleString()}</time>
 			</dd>
 		</div>
 	{/if}
