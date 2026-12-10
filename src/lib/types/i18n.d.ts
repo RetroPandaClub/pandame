@@ -301,7 +301,6 @@ interface I18nDeals {
 		consent: string;
 		reject: string;
 		cancel: string;
-		accept: string;
 		confirm_completion: string;
 		reject_completion: string;
 		reclaim: string;

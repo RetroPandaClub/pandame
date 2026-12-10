@@ -56,7 +56,6 @@ updates:
       vitest-kit:
         patterns:
           - 'vitest'
-          - 'vite-node'
           - 'jsdom'
           - '@testing-library/jest-dom'
       playwright-kit:
