@@ -11,6 +11,7 @@
   opposite directions. Strokes with `currentColor`.
 -->
 <svg
+	class="h-full w-full"
 	viewBox="0 0 26 26"
 	fill="none"
 	stroke="currentColor"
