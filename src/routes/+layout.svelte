@@ -1,10 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { onNavigate } from '$app/navigation';
 	import Auth from '$lib/components/Auth.svelte';
 	import DealsLoader from '$lib/components/DealsLoader.svelte';
 	import DevAuth from '$lib/components/DevAuth.svelte';
 	import TokensLoader from '$lib/components/TokensLoader.svelte';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { isPageTransition } from '$lib/utils/view-transition.utils';
 	// eslint-disable-next-line import-x/no-relative-parent-imports
 	import '../app.css';
 
@@ -16,6 +18,20 @@
 
 	$effect(() => {
 		i18n.init();
+	});
+
+	// The View Transition snapshots the old page, then waits for the new one to render.
+	onNavigate((navigation) => {
+		if (!('startViewTransition' in document) || !isPageTransition(navigation)) {
+			return;
+		}
+
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
 	});
 </script>
 

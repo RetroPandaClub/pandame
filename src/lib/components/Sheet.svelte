@@ -19,7 +19,7 @@
 </script>
 
 <section
-	class="bg-bg rounded-t-sheet relative flex flex-1 flex-col {paddingClass} {extraClass}"
+	class="bg-bg rounded-t-sheet vt-sheet relative flex flex-1 flex-col {paddingClass} {extraClass}"
 	style="margin-top: -{overlap}px;"
 >
 	{@render children()}

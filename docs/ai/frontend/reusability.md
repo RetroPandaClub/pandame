@@ -39,7 +39,7 @@ do not write a second one.
 | `PandaMark`               | Brand mark in a squircle (`static/brand/panda.png`)                                               |
 | `PanelSizePicker`         | Arbitrator count picker (3 / 7 / 11) bound to `CreateDealArgs.panel_size`                         |
 | `ProfileFieldRow`         | Label left, inline-editable value right; Enter / blur commit, Esc cancels                         |
-| `Sheet`                   | Rounded card sliding over `BrandHeader`; `overlap`, `paddingClass`                                |
+| `Sheet`                   | Rounded card sliding over `BrandHeader`; `overlap`, `paddingClass`; rises in on page change       |
 | `Tabs`                    | Generic `<T extends string>` segmented control; per tab `count` (a `CountBadge`) and `ariaLabel`  |
 | `TextInput`               | Themed `<input>`, `variant="default" \| "active"`                                                 |
 | `UploadCTA`               | "Choose files" button plus size caption                                                           |
@@ -149,21 +149,22 @@ Canister IDs for deployed canisters are in
 
 ## Utils (`$lib/utils/`)
 
-| Module               | Exports                                                                                                                                                                                |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format.utils`       | `formatTokenAmount`, `parseTokenAmount`, `nsToDate`, `msToNs`, `shortPrincipal`, `formatBadgeCount` (`9+` past nine)                                                                   |
-| `variant.utils`      | `variantKey`: the discriminator of a Candid variant                                                                                                                                    |
-| `deal.utils`         | `dealStatus`, `consentState`, `signatureState`, `isTerminal`, `isExpired`, `sideOf`, `isFullyConsented` **(unused)**                                                                   |
-| `transactions.utils` | `isTransactionsTab`, `dealsInTransactionsTab`, `disputesInTransactionsTab`, `transactionsTabCounts`: what each Transactions tab lists and its badge count                              |
-| `dispute.utils`      | `disputePhase`, `phaseName`, `voteName`, `outcomeName`, `tallyOf`, `withdrawnVote`, `isOnPanel`, `myVote`, `VOTE_CC` / `VOTE_IC` / `VOTE_ABSTAIN`, `voteFromName`, `isSettlingOutcome` |
-| `arbitrator.utils`   | `arbitratorStatus`, `statusName`, `statusFromName`, `arbitratorScore`                                                                                                                  |
-| `escrow-error.utils` | `friendlyActionError(err, $i18n, token?)`: any action error to copy; `friendlyEscrowError(err, $i18n, token?)`: canister error to translated copy                                      |
-| `events.utils`       | `emit({ message, detail? })` for typed project events                                                                                                                                  |
-| `storage.utils`      | `get`, `set`, `del` over `localStorage`, browser-safe                                                                                                                                  |
-| `clipboard.utils`    | `copyToClipboard(text)`: Clipboard API, `execCommand` fallback; `createCopyFeedback(onCopiedChange)`: "Copied!" for 1.5 s after a successful copy                                      |
-| `image.utils`        | `fileToAvatarDataUrl`, `AvatarPipelineError`, `MAX_AVATAR_DATA_URL_BYTES`, `AvatarPipelineOptions`                                                                                     |
-| `motion.utils`       | `riseIn`, `fadeOut`, `closeGap` for keyed card lists, `staggerDelay`; all zero under reduced motion                                                                                    |
-| `avatar.utils`       | `defaultAvatarUrlForPrincipal`, `dicebearAvatarUrl` (hash of the principal, never the principal itself)                                                                                |
+| Module                  | Exports                                                                                                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format.utils`          | `formatTokenAmount`, `parseTokenAmount`, `nsToDate`, `msToNs`, `shortPrincipal`, `formatBadgeCount` (`9+` past nine)                                                                   |
+| `variant.utils`         | `variantKey`: the discriminator of a Candid variant                                                                                                                                    |
+| `deal.utils`            | `dealStatus`, `consentState`, `signatureState`, `isTerminal`, `isExpired`, `sideOf`, `isFullyConsented` **(unused)**                                                                   |
+| `transactions.utils`    | `isTransactionsTab`, `dealsInTransactionsTab`, `disputesInTransactionsTab`, `transactionsTabCounts`: what each Transactions tab lists and its badge count                              |
+| `dispute.utils`         | `disputePhase`, `phaseName`, `voteName`, `outcomeName`, `tallyOf`, `withdrawnVote`, `isOnPanel`, `myVote`, `VOTE_CC` / `VOTE_IC` / `VOTE_ABSTAIN`, `voteFromName`, `isSettlingOutcome` |
+| `arbitrator.utils`      | `arbitratorStatus`, `statusName`, `statusFromName`, `arbitratorScore`                                                                                                                  |
+| `escrow-error.utils`    | `friendlyActionError(err, $i18n, token?)`: any action error to copy; `friendlyEscrowError(err, $i18n, token?)`: canister error to translated copy                                      |
+| `events.utils`          | `emit({ message, detail? })` for typed project events                                                                                                                                  |
+| `storage.utils`         | `get`, `set`, `del` over `localStorage`, browser-safe                                                                                                                                  |
+| `clipboard.utils`       | `copyToClipboard(text)`: Clipboard API, `execCommand` fallback; `createCopyFeedback(onCopiedChange)`: "Copied!" for 1.5 s after a successful copy                                      |
+| `image.utils`           | `fileToAvatarDataUrl`, `AvatarPipelineError`, `MAX_AVATAR_DATA_URL_BYTES`, `AvatarPipelineOptions`                                                                                     |
+| `motion.utils`          | `riseIn`, `fadeOut`, `closeGap` for keyed card lists, `staggerDelay`; all zero under reduced motion                                                                                    |
+| `view-transition.utils` | `isPageTransition(navigation)`: whether `onNavigate` animates (pathname changed, not `popstate`)                                                                                       |
+| `avatar.utils`          | `defaultAvatarUrlForPrincipal`, `dicebearAvatarUrl` (hash of the principal, never the principal itself)                                                                                |
 
 ## Types (`$lib/types/`)
 

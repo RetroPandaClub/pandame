@@ -28,6 +28,9 @@
 
 	let { choices, ariaLabel = 'Reply choices', extra, wrap = false }: Props = $props();
 
+	// Reply pills pop in one after the other, like a bot finishing its sentence.
+	const POP_STAGGER_MS = 60;
+
 	const VARIANT: Record<Variant, string> = {
 		primary: 'bg-primary-stroke text-default-inverse border-primary-stroke shadow-pill-primary',
 		secondary: 'bg-transparent text-primary-stroke border-primary-stroke shadow-pill-stroke'
@@ -50,12 +53,13 @@
 	role="group"
 	aria-label={ariaLabel}
 >
-	{#each choices as choice (choice.id)}
+	{#each choices as choice, i (choice.id)}
 		<button
 			type="button"
+			style:animation-delay="{i * POP_STAGGER_MS}ms"
 			disabled={choice.disabled}
 			onclick={choice.onclick}
-			class="flex h-[38px] items-center justify-center rounded-tl-[50px] rounded-tr-[22px] rounded-br-[50px] rounded-bl-[22px] border px-[20px] font-sans text-[12px] font-medium transition-colors {wrap
+			class="press-spring motion-safe:animate-pop flex h-[38px] items-center justify-center rounded-tl-[50px] rounded-tr-[22px] rounded-br-[50px] rounded-bl-[22px] border px-[20px] font-sans text-[12px] font-medium {wrap
 				? 'shrink-0 whitespace-nowrap'
 				: 'min-w-0 shrink truncate'} {VARIANT[choice.variant ?? 'secondary']} {choice.disabled
 				? 'cursor-not-allowed opacity-40'
