@@ -77,6 +77,7 @@ interface I18nTransactions {
 	tab_pending: string;
 	tab_active: string;
 	tab_disputed: string;
+	tab_count: string;
 	empty_title: string;
 	empty_pending: string;
 	empty_active: string;

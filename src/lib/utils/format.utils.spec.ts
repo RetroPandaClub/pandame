@@ -1,5 +1,6 @@
 import type { Token } from '$lib/types/token';
 import {
+	formatBadgeCount,
 	formatTokenAmount,
 	msToNs,
 	nsToDate,
@@ -84,6 +85,18 @@ describe('format.utils', () => {
 
 		it('accepts a Principal instance', () => {
 			expect(shortPrincipal(Principal.anonymous())).toBe('2vxsx-fae');
+		});
+	});
+
+	describe('formatBadgeCount', () => {
+		it('shows counts up to nine as they are', () => {
+			expect(formatBadgeCount(1)).toBe('1');
+			expect(formatBadgeCount(9)).toBe('9');
+		});
+
+		it('caps counts above nine at 9+', () => {
+			expect(formatBadgeCount(10)).toBe('9+');
+			expect(formatBadgeCount(42)).toBe('9+');
 		});
 	});
 });
