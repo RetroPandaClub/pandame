@@ -56,7 +56,7 @@ frame and mounts `Auth`, `DevAuth` and `DealsLoader` once.
 | `/deals/[deal_id]`         | auth   | Deal detail with `DealActions`                                                                      |
 | `/deals/[deal_id]/dispute` | auth   | Open, evidence, vote, withdraw, finalize, outcome                                                   |
 | `/history`                 | auth   | All deals with a `FilterChip` (`?filter=`)                                                          |
-| `/transactions`            | auth   | Pending / Created / Disputed tabs (`?tab=`)                                                         |
+| `/transactions`            | auth   | Pending / Active / Disputed tabs (`?tab=`, rewritten as the user switches, so back reopens it)      |
 | `/profile`                 | auth   | Profile, avatar, links to the pages below                                                           |
 | `/profile/edit`            | auth   | Edit username, name, surname, avatar                                                                |
 | `/profile/wallet`          | auth   | Balances per supported token                                                                        |

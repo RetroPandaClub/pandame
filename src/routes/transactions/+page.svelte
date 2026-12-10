@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Principal } from '@icp-sdk/core/principal';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
@@ -52,6 +53,16 @@
 	};
 
 	let tab: TransactionsTabName = $state(initialTab());
+
+	// Keep the tab in the URL, so coming back to this page (browser back or the
+	// iOS edge swipe) reopens the tab the user left. A replacing, non-resetting
+	// navigation: no new history entry, no scroll or focus jump. Not `shallow`:
+	// going back to a shallow entry from another page renders the wrong page.
+	const rememberTab = (next: TransactionsTabName) => {
+		const url = new URL(page.url.href);
+		url.searchParams.set('tab', next);
+		goto(url, { replace: true, reset: false });
+	};
 
 	let principal = $derived.by(() => {
 		const text = $userPrincipalText;
@@ -205,6 +216,7 @@
 
 	<Tabs
 		bind:value={tab}
+		onchange={rememberTab}
 		ariaLabel="Transaction status"
 		tabs={[
 			tabOf(TransactionsTabs.Pending, $i18n.transactions.tab_pending),
