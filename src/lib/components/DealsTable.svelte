@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DealCard from '$lib/components/DealCard.svelte';
+	import DealListSkeleton from '$lib/components/DealListSkeleton.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import { dealsLoaded } from '$lib/derived/deals.derived';
 	import {
@@ -11,6 +12,7 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, DealFilter } from '$lib/types/deal';
 	import { dealStatus, isTerminal } from '$lib/utils/deal.utils';
+	import { closeGap, fadeOut, riseIn } from '$lib/utils/motion.utils';
 
 	interface Props {
 		filter?: DealFilter;
@@ -46,13 +48,13 @@
 
 <section class="flex flex-col gap-3" aria-label="Your deals">
 	{#if !$dealsLoaded}
-		<p class="text-body2 text-muted" aria-live="polite">{$i18n.core.text.loading}</p>
+		<DealListSkeleton />
 	{:else if visibleDeals.length === 0}
 		<EmptyState title={$i18n.deals.empty_title} description={$i18n.deals.empty_description} />
 	{:else}
 		<ul class="flex flex-col gap-3">
-			{#each visibleDeals as deal (deal.id)}
-				<li>
+			{#each visibleDeals as deal, i (deal.id)}
+				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
 					<DealCard {deal} href={`/deals/${deal.id}`} />
 				</li>
 			{/each}
