@@ -1,5 +1,6 @@
 import {
 	DisputeOutcomes,
+	DisputePhases,
 	type DisputeOutcomeName,
 	type DisputePhaseName,
 	type VoteName
@@ -20,6 +21,27 @@ export const disputePhase = (
 	dispute: Pick<Dispute, 'phase'> | Pick<PublicDispute, 'phase'>
 ): DisputePhaseName =>
 	variantKey<DisputePhaseName>(dispute.phase as Record<DisputePhaseName, unknown>);
+
+// The deadline that is live now: evidence first, then voting, which also
+// marks the finalize window once the dispute is resolved.
+export const disputeDeadline = (
+	dispute: Pick<Dispute, 'phase' | 'evidence_deadline_ns' | 'voting_deadline_ns'>,
+	t: I18n
+): { label: string; deadlineNs: bigint } => {
+	const phase = disputePhase(dispute);
+
+	if (phase === DisputePhases.Evidence) {
+		return { label: t.dispute.field_evidence_deadline, deadlineNs: dispute.evidence_deadline_ns };
+	}
+
+	return {
+		label:
+			phase === DisputePhases.Voting
+				? t.dispute.field_voting_deadline
+				: t.dispute.field_resolved_at,
+		deadlineNs: dispute.voting_deadline_ns
+	};
+};
 
 export const phaseName = (phase: DisputePhase): DisputePhaseName =>
 	variantKey<DisputePhaseName>(phase as Record<DisputePhaseName, unknown>);

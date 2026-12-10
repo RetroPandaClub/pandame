@@ -47,29 +47,30 @@ do not write a second one.
 
 ## Components: composed and behaviour-only
 
-| Component            | Use it for                                                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `AppBottomNav`       | `BottomNav` wired to `/transactions`, `/`, `/profile` with the attention badge                                                  |
-| `Auth`               | Behaviour-only, mounted once in the layout: `initAuth`, `watchAuth`, profile bootstrap                                          |
-| `AuthGuard`          | Behaviour-only: redirects to `redirectTo` (default `/`) when signed out                                                         |
-| `AvatarUploadSheet`  | Take photo / choose from library / use generated avatar; hands the `File` to `onpicked`                                         |
-| `DealActions`        | Every deal action for the current user and status: consent, reject, cancel, sign yes / no, accept, reclaim, open / view dispute |
-| `DealCard`           | One deal preview: title bar, `DealStatusIcon`, signed amount, countdown, optional `actions` snippet, `href`                     |
-| `DealStatusIcon`     | Status badge for a deal                                                                                                         |
-| `DealsLoader`        | Behaviour-only, mounted once: polls and listens to `pandameReloadDeals`, refreshes deals and disputes                           |
-| `TokensLoader`       | Behaviour-only, mounted once: reads each supported ledger's symbol, name and decimals into `tokensStore`                        |
-| `DealsTable`         | Loading / empty / list of `DealCard` with a `filter` prop                                                                       |
-| `DevAuth`            | Behaviour-only: `?dev=1` mock user in `npm run dev`                                                                             |
-| `DisputeCard`        | One dispute preview: phase badge, fee, countdown                                                                                |
-| `DisputePhaseBadge`  | Evidence / Voting / Resolved pill                                                                                               |
-| `EvidenceForm`       | Note / URL / hash form for `submit_evidence`                                                                                    |
-| `EvidenceList`       | `Evidence[]` with submitter, time, note, link, SHA-256                                                                          |
-| `Login`              | Internet Identity sign-in button (`fullWidth`, `size`, `label`)                                                                 |
-| `LogoutConfirmModal` | Sign-out confirmation                                                                                                           |
-| `ShareLinkModal`     | QR plus copyable share link after creating a tip                                                                                |
-| `UserPrincipalBadge` | `CopyablePrincipal` of the signed-in user with the avatar, for `BrandHeader.trailing`                                           |
-| `WalletTokenList`    | One balance row per ledger (default `SUPPORTED_LEDGERS`), per-row loading and error                                             |
-| `WelcomeScreen`      | Signed-out hero with the Connect button                                                                                         |
+| Component            | Use it for                                                                                                                                                                       |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppBottomNav`       | `BottomNav` wired to `/transactions`, `/`, `/profile` with the attention badge                                                                                                   |
+| `Auth`               | Behaviour-only, mounted once in the layout: `initAuth`, `watchAuth`, profile bootstrap                                                                                           |
+| `AuthGuard`          | Behaviour-only: redirects to `redirectTo` (default `/`) when signed out                                                                                                          |
+| `AvatarUploadSheet`  | Take photo / choose from library / use generated avatar; hands the `File` to `onpicked`                                                                                          |
+| `DealActions`        | Every deal action for the current user and status: consent, reject, cancel, sign yes / no, accept, reclaim, open / view dispute; `onrefresh` re-reads the deal after each action |
+| `DealDatesCard`      | Deal detail timing card: time to conclude (or the dispute's live deadline once disputed), created, funded                                                                        |
+| `DealCard`           | One deal preview: title bar, `DealStatusIcon`, signed amount, countdown, optional `actions` snippet, `href`                                                                      |
+| `DealStatusIcon`     | Status badge for a deal                                                                                                                                                          |
+| `DealsLoader`        | Behaviour-only, mounted once: polls and listens to `pandameReloadDeals`, refreshes deals and disputes                                                                            |
+| `TokensLoader`       | Behaviour-only, mounted once: reads each supported ledger's symbol, name and decimals into `tokensStore`                                                                         |
+| `DealsTable`         | Loading / empty / list of `DealCard` with a `filter` prop                                                                                                                        |
+| `DevAuth`            | Behaviour-only: `?dev=1` mock user in `npm run dev`                                                                                                                              |
+| `DisputeCard`        | One dispute preview: phase badge, signed deal `amount` when the caller is a party, labelled arbitration fee, countdown                                                           |
+| `DisputePhaseBadge`  | Evidence / Voting / Resolved pill                                                                                                                                                |
+| `EvidenceForm`       | Note / URL / hash form for `submit_evidence`                                                                                                                                     |
+| `EvidenceList`       | `Evidence[]` with submitter, time, note, link, SHA-256                                                                                                                           |
+| `Login`              | Internet Identity sign-in button (`fullWidth`, `size`, `label`)                                                                                                                  |
+| `LogoutConfirmModal` | Sign-out confirmation                                                                                                                                                            |
+| `ShareLinkModal`     | QR plus copyable share link after creating a tip                                                                                                                                 |
+| `UserPrincipalBadge` | `CopyablePrincipal` of the signed-in user with the avatar, for `BrandHeader.trailing`                                                                                            |
+| `WalletTokenList`    | One balance row per ledger (default `SUPPORTED_LEDGERS`), per-row loading and error                                                                                              |
+| `WelcomeScreen`      | Signed-out hero with the Connect button                                                                                                                                          |
 
 ## Icons (`$lib/components/icons/`)
 
@@ -81,16 +82,17 @@ an icon library.
 
 ## Services (`$lib/services/`)
 
-| Module                | Exports                                                                                                                                                                                                                                            |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `identity.services`   | `getIdentity`, `getIdentityOrAnonymous` (public reads), `safeGetIdentityOnce` (actions; throws when signed out)                                                                                                                                    |
-| `auth.services`       | `signIn`, `signOut`, `initAuth`, `watchAuth`, `syncAuth`, `OpenIdProvider`                                                                                                                                                                         |
-| `deal.services`       | `createAndFundDeal`, `acceptDeal`, `consentDeal`, `signYes`, `signNo`, `rejectDeal`, `cancelDeal`, `reclaimDeal`, `listMyDeals`, `getDeal`, `getClaimableDeal`, `getReliability`, `getFees`, `creationFee`, `preApprovalAmount`, `PreApprovalCall` |
-| `dispute.services`    | `openDispute`, `submitEvidence`, `castVote`, `withdrawDispute`, `finalizeDispute`, `getDispute`, `getPublicDispute`, `listMyDisputes`                                                                                                              |
-| `arbitrator.services` | `getArbitrator`, `ensureArbitrator`, `listArbitrators`, `deregisterArbitrator`, `adminRegisterArbitrator`, `adminSetArbitratorStatus`                                                                                                              |
-| `treasury.services`   | `treasuryBalance`, `treasuryWithdraw` (controller-only)                                                                                                                                                                                            |
-| `balance.services`    | `myBalance({ token? })`: the caller's balance on a ledger; `ledgerFee({ token? })`: its transfer fee; `loadToken({ token })`: its symbol, name and decimals into `tokensStore`                                                                     |
-| `profile.services`    | `getProfile`, `upsertProfile`, `ensureProfile` (loads or seeds with a DiceBear avatar), `profileIsEmpty` **(unused)**                                                                                                                              |
+| Module                  | Exports                                                                                                                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `identity.services`     | `getIdentity`, `getIdentityOrAnonymous` (public reads), `safeGetIdentityOnce` (actions; throws when signed out)                                                                                                                                    |
+| `auth.services`         | `signIn`, `signOut`, `initAuth`, `watchAuth`, `syncAuth`, `OpenIdProvider`                                                                                                                                                                         |
+| `deal.services`         | `createAndFundDeal`, `acceptDeal`, `consentDeal`, `signYes`, `signNo`, `rejectDeal`, `cancelDeal`, `reclaimDeal`, `listMyDeals`, `getDeal`, `getClaimableDeal`, `getReliability`, `getFees`, `creationFee`, `preApprovalAmount`, `PreApprovalCall` |
+| `deal-refresh.services` | `watchDeal({ dealId, ondeal })`: keeps an open deal page in step with the canister (cadence, focus, visibility); returns `stop`                                                                                                                    |
+| `dispute.services`      | `openDispute`, `submitEvidence`, `castVote`, `withdrawDispute`, `finalizeDispute`, `getDispute`, `getPublicDispute`, `listMyDisputes`                                                                                                              |
+| `arbitrator.services`   | `getArbitrator`, `ensureArbitrator`, `listArbitrators`, `deregisterArbitrator`, `adminRegisterArbitrator`, `adminSetArbitratorStatus`                                                                                                              |
+| `treasury.services`     | `treasuryBalance`, `treasuryWithdraw` (controller-only)                                                                                                                                                                                            |
+| `balance.services`      | `myBalance({ token? })`: the caller's balance on a ledger; `ledgerFee({ token? })`: its transfer fee; `loadToken({ token })`: its symbol, name and decimals into `tokensStore`                                                                     |
+| `profile.services`      | `getProfile`, `upsertProfile`, `ensureProfile` (loads or seeds with a DiceBear avatar), `profileIsEmpty` **(unused)**                                                                                                                              |
 
 ## API facades, canisters, actors, providers
 
@@ -149,22 +151,22 @@ Canister IDs for deployed canisters are in
 
 ## Utils (`$lib/utils/`)
 
-| Module                  | Exports                                                                                                                                                                                |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format.utils`          | `formatTokenAmount`, `parseTokenAmount`, `nsToDate`, `msToNs`, `shortPrincipal`, `formatBadgeCount` (`9+` past nine)                                                                   |
-| `variant.utils`         | `variantKey`: the discriminator of a Candid variant                                                                                                                                    |
-| `deal.utils`            | `dealStatus`, `consentState`, `signatureState`, `isTerminal`, `isExpired`, `sideOf`, `isFullyConsented` **(unused)**                                                                   |
-| `transactions.utils`    | `isTransactionsTab`, `dealsInTransactionsTab`, `disputesInTransactionsTab`, `transactionsTabCounts`: what each Transactions tab lists and its badge count                              |
-| `dispute.utils`         | `disputePhase`, `phaseName`, `voteName`, `outcomeName`, `tallyOf`, `withdrawnVote`, `isOnPanel`, `myVote`, `VOTE_CC` / `VOTE_IC` / `VOTE_ABSTAIN`, `voteFromName`, `isSettlingOutcome` |
-| `arbitrator.utils`      | `arbitratorStatus`, `statusName`, `statusFromName`, `arbitratorScore`                                                                                                                  |
-| `escrow-error.utils`    | `friendlyActionError(err, $i18n, token?)`: any action error to copy; `friendlyEscrowError(err, $i18n, token?)`: canister error to translated copy                                      |
-| `events.utils`          | `emit({ message, detail? })` for typed project events                                                                                                                                  |
-| `storage.utils`         | `get`, `set`, `del` over `localStorage`, browser-safe                                                                                                                                  |
-| `clipboard.utils`       | `copyToClipboard(text)`: Clipboard API, `execCommand` fallback; `createCopyFeedback(onCopiedChange)`: "Copied!" for 1.5 s after a successful copy                                      |
-| `image.utils`           | `fileToAvatarDataUrl`, `AvatarPipelineError`, `MAX_AVATAR_DATA_URL_BYTES`, `AvatarPipelineOptions`                                                                                     |
-| `motion.utils`          | `riseIn`, `fadeOut`, `closeGap` for keyed card lists, `staggerDelay`; all zero under reduced motion                                                                                    |
-| `view-transition.utils` | `isPageTransition(navigation)`: whether `onNavigate` animates (pathname changed, not `popstate`)                                                                                       |
-| `avatar.utils`          | `defaultAvatarUrlForPrincipal`, `dicebearAvatarUrl` (hash of the principal, never the principal itself)                                                                                |
+| Module                  | Exports                                                                                                                                                                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format.utils`          | `formatTokenAmount`, `parseTokenAmount`, `nsToDate`, `msToNs`, `shortPrincipal`, `formatBadgeCount` (`9+` past nine)                                                                                                                    |
+| `variant.utils`         | `variantKey`: the discriminator of a Candid variant                                                                                                                                                                                     |
+| `deal.utils`            | `dealStatus`, `consentState`, `signatureState`, `isTerminal`, `isExpired`, `isClaimableTip` (open tip still claimable: drives Accept and Share claim link), `sideOf`, `signedAmount`, `isFullyConsented` **(unused)**                   |
+| `transactions.utils`    | `isTransactionsTab`, `dealsInTransactionsTab`, `disputesInTransactionsTab`, `transactionsTabCounts`: what each Transactions tab lists and its badge count                                                                               |
+| `dispute.utils`         | `disputePhase`, `disputeDeadline` (live deadline and its label), `phaseName`, `voteName`, `outcomeName`, `tallyOf`, `withdrawnVote`, `isOnPanel`, `myVote`, `VOTE_CC` / `VOTE_IC` / `VOTE_ABSTAIN`, `voteFromName`, `isSettlingOutcome` |
+| `arbitrator.utils`      | `arbitratorStatus`, `statusName`, `statusFromName`, `arbitratorScore`                                                                                                                                                                   |
+| `escrow-error.utils`    | `friendlyActionError(err, $i18n, token?)`: any action error to copy; `friendlyEscrowError(err, $i18n, token?)`: canister error to translated copy                                                                                       |
+| `events.utils`          | `emit({ message, detail? })` for typed project events                                                                                                                                                                                   |
+| `storage.utils`         | `get`, `set`, `del` over `localStorage`, browser-safe                                                                                                                                                                                   |
+| `clipboard.utils`       | `copyToClipboard(text)`: Clipboard API, `execCommand` fallback; `createCopyFeedback(onCopiedChange)`: "Copied!" for 1.5 s after a successful copy                                                                                       |
+| `image.utils`           | `fileToAvatarDataUrl`, `AvatarPipelineError`, `MAX_AVATAR_DATA_URL_BYTES`, `AvatarPipelineOptions`                                                                                                                                      |
+| `motion.utils`          | `riseIn`, `fadeOut`, `closeGap` for keyed card lists, `staggerDelay`; all zero under reduced motion                                                                                                                                     |
+| `view-transition.utils` | `isPageTransition(navigation)`: whether `onNavigate` animates (pathname changed, not `popstate`)                                                                                                                                        |
+| `avatar.utils`          | `defaultAvatarUrlForPrincipal`, `dicebearAvatarUrl` (hash of the principal, never the principal itself)                                                                                                                                 |
 
 ## Types (`$lib/types/`)
 

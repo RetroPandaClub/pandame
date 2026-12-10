@@ -1,0 +1,60 @@
+<script lang="ts">
+	import { fromNullable } from '@dfinity/utils';
+	import Countdown from '$lib/components/Countdown.svelte';
+	import { DealStatuses } from '$lib/enums/deal-status';
+	import { disputesStore } from '$lib/stores/disputes.store';
+	import { i18n } from '$lib/stores/i18n.store';
+	import type { Deal } from '$lib/types/deal';
+	import { dealStatus } from '$lib/utils/deal.utils';
+	import { disputeDeadline } from '$lib/utils/dispute.utils';
+	import { nsToDate } from '$lib/utils/format.utils';
+
+	interface Props {
+		deal: Deal;
+	}
+
+	let { deal }: Props = $props();
+
+	let disputed = $derived(dealStatus(deal) === DealStatuses.Disputed);
+	// On a disputed deal the dispute's deadlines decide, not the deal's expiry.
+	let disputeRow = $derived.by(() => {
+		const disputeId = fromNullable(deal.dispute);
+		const dispute = $disputesStore?.find(({ id }) => id === disputeId);
+
+		return dispute === undefined ? undefined : disputeDeadline(dispute, $i18n);
+	});
+	let createdAt = $derived(nsToDate(deal.created_at_ns));
+	let fundedAt = $derived.by(() => {
+		const ns = fromNullable(deal.funded_at_ns);
+
+		return ns === undefined ? undefined : nsToDate(ns);
+	});
+</script>
+
+<div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-xl border p-4">
+	{#if !disputed}
+		<div class="flex items-baseline justify-between">
+			<dt class="text-body2 text-muted">{$i18n.deals.row.expires}</dt>
+			<dd><Countdown expiresAtNs={deal.expires_at_ns} /></dd>
+		</div>
+	{:else if disputeRow !== undefined}
+		<div class="flex items-baseline justify-between">
+			<dt class="text-body2 text-muted">{disputeRow.label}</dt>
+			<dd><Countdown expiresAtNs={disputeRow.deadlineNs} /></dd>
+		</div>
+	{/if}
+	<div class="flex items-baseline justify-between">
+		<dt class="text-body2 text-muted">{$i18n.detail.created_at}</dt>
+		<dd class="text-body2 text-default">
+			<time datetime={createdAt.toISOString()}>{createdAt.toLocaleString()}</time>
+		</dd>
+	</div>
+	{#if fundedAt !== undefined}
+		<div class="flex items-baseline justify-between">
+			<dt class="text-body2 text-muted">{$i18n.detail.funded_at}</dt>
+			<dd class="text-body2 text-default">
+				<time datetime={fundedAt.toISOString()}>{fundedAt.toLocaleString()}</time>
+			</dd>
+		</div>
+	{/if}
+</div>

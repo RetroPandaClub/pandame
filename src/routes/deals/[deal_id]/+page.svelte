@@ -10,8 +10,8 @@
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import CopyablePrincipal from '$lib/components/CopyablePrincipal.svelte';
-	import Countdown from '$lib/components/Countdown.svelte';
 	import DealActions from '$lib/components/DealActions.svelte';
+	import DealDatesCard from '$lib/components/DealDatesCard.svelte';
 	import DealStatusIcon from '$lib/components/DealStatusIcon.svelte';
 	import Money from '$lib/components/Money.svelte';
 	import ShareLinkModal from '$lib/components/ShareLinkModal.svelte';
@@ -19,12 +19,19 @@
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { DealStatuses, SignatureStates, type SignatureState } from '$lib/enums/deal-status';
+	import { watchDeal } from '$lib/services/deal-refresh.services';
 	import { getDeal } from '$lib/services/deal.services';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { dealsStore } from '$lib/stores/deals.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, DealSide } from '$lib/types/deal';
-	import { consentState, dealStatus, sideOf, signatureState } from '$lib/utils/deal.utils';
-	import { nsToDate } from '$lib/utils/format.utils';
+	import {
+		consentState,
+		dealStatus,
+		isClaimableTip,
+		sideOf,
+		signatureState
+	} from '$lib/utils/deal.utils';
 
 	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
 	let deal: Deal | undefined = $state(undefined);
@@ -57,6 +64,22 @@
 		reload();
 	});
 
+	// The other party, the expiry rules or a dispute can move the deal on
+	// while this page is open.
+	$effect(() => {
+		if (dealId === undefined) {
+			return;
+		}
+
+		return watchDeal({
+			dealId,
+			ondeal: (fresh) => {
+				deal = fresh;
+				loadError = undefined;
+			}
+		});
+	});
+
 	let principal = $derived(parsePrincipal($userPrincipalText));
 	let mySide: DealSide = $derived(deal !== undefined ? sideOf(deal, principal) : 'unknown');
 	let status = $derived(deal !== undefined ? dealStatus(deal) : undefined);
@@ -74,9 +97,8 @@
 	let recipient = $derived.by(() =>
 		deal === undefined ? undefined : fromNullable(deal.recipient)
 	);
-	let claimCode = $derived.by(() =>
-		deal === undefined ? undefined : fromNullable(deal.claim_code)
-	);
+	// Every deal carries a claim code, but only an open tip can still be claimed.
+	let canShareClaim = $derived(deal !== undefined && isClaimableTip(deal, $clockStore));
 	// `panel_size` is `Option<u32>` on `DealView` (verbatim from
 	// `Deal.panel_size`) — `Some(n)` means the creator pinned `n` at
 	// `create_deal` time; `None` means "use whatever
@@ -86,18 +108,6 @@
 	let panelSize = $derived.by(() =>
 		deal === undefined ? undefined : fromNullable(deal.panel_size)
 	);
-	let createdAt = $derived.by(() =>
-		deal === undefined ? undefined : nsToDate(deal.created_at_ns)
-	);
-	let fundedAt = $derived.by(() => {
-		if (deal === undefined) {
-			return undefined;
-		}
-
-		const ns = fromNullable(deal.funded_at_ns);
-
-		return ns === undefined ? undefined : nsToDate(ns);
-	});
 
 	let payerSignature = $derived.by(() =>
 		deal === undefined ? undefined : signatureState(deal.payer_signature)
@@ -186,26 +196,7 @@
 			<Money amount={deal.amount} size="lg" />
 		</div>
 
-		<div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-xl border p-4">
-			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.deals.row.expires}</dt>
-				<dd><Countdown expiresAtNs={deal.expires_at_ns} /></dd>
-			</div>
-			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.detail.created_at}</dt>
-				<dd class="text-body2 text-default">
-					<time datetime={createdAt?.toISOString() ?? ''}>{createdAt?.toLocaleString() ?? ''}</time>
-				</dd>
-			</div>
-			{#if fundedAt !== undefined}
-				<div class="flex items-baseline justify-between">
-					<dt class="text-body2 text-muted">{$i18n.detail.funded_at}</dt>
-					<dd class="text-body2 text-default">
-						<time datetime={fundedAt.toISOString()}>{fundedAt.toLocaleString()}</time>
-					</dd>
-				</div>
-			{/if}
-		</div>
+		<DealDatesCard {deal} />
 
 		<div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-xl border p-4">
 			<div class="flex items-baseline justify-between">
@@ -300,7 +291,7 @@
 			</div>
 		{/if}
 
-		{#if claimCode !== undefined}
+		{#if canShareClaim}
 			<Button
 				variant="secondary"
 				fullWidth
@@ -312,7 +303,7 @@
 			</Button>
 		{/if}
 
-		<DealActions {deal} />
+		<DealActions {deal} onrefresh={reload} />
 	{/if}
 </Sheet>
 

@@ -22,6 +22,7 @@
 	import {
 		consentState,
 		dealStatus,
+		isClaimableTip,
 		isExpired,
 		sideOf,
 		signatureState
@@ -30,9 +31,11 @@
 
 	interface Props {
 		deal: Deal;
+		/** Re-reads the deal after an action, so the buttons match the canister. */
+		onrefresh: () => void | Promise<void>;
 	}
 
-	let { deal }: Props = $props();
+	let { deal, onrefresh }: Props = $props();
 
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
@@ -79,9 +82,7 @@
 			!expired
 	);
 	// Tip-only entrypoint; bound recipients use `signYes` / `signNo`.
-	const canAccept = $derived(
-		!isBound && mySide === 'recipient' && status === DealStatuses.Funded && !expired
-	);
+	const canAccept = $derived(mySide === 'recipient' && isClaimableTip(deal, $clockStore));
 	const canReclaim = $derived(mySide === 'payer' && status === DealStatuses.Funded && expired);
 	const canViewDispute = $derived(disputeId !== undefined);
 
@@ -97,6 +98,9 @@
 		} finally {
 			progress = false;
 		}
+
+		// Also after a failure: an `InvalidState` means the deal moved on without this page.
+		await onrefresh();
 	};
 
 	const onConsent = () => wrap('consentDeal', () => consentDeal({ deal }));

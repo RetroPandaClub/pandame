@@ -127,6 +127,13 @@ route / component
   (`:48`) refreshes deals and disputes. A new "refresh on a cadence and after
   actions" concern gets its own loader component, not more code in
   `Auth.svelte`.
+- **One open deal:** a page that shows a single deal keeps it in step with
+  [`watchDeal`](../../../src/lib/services/deal-refresh.services.ts), started
+  in an `$effect` that returns its `stop`: it re-reads the deal every 10 s
+  while the tab is visible and on focus / `visibilitychange`, upserts
+  `dealsStore`, and stops by itself once the deal is terminal.
+  `DealActions` calls `onrefresh` after every action, failed ones too, so an
+  `InvalidState` brings the buttons back in line with the canister.
 - **Events:** [`emit`](../../../src/lib/utils/events.utils.ts) plus the type
   in [`custom-events.d.ts`](../../../src/custom-events.d.ts). Project events
   are named `pandame*`.
@@ -174,7 +181,14 @@ route / component
   the multiple into an amount in the deal token's units, the same way the
   canister does. `config()` stays controller-only.
 - **Disputes:** `DealActions` offers Open dispute on `Funded` deals with a
-  bound recipient and View dispute once `deal.dispute` is set.
+  bound recipient and View dispute once `deal.dispute` is set. On a
+  `Disputed` deal the detail page shows the dispute's live deadline
+  (`disputeDeadline`) instead of the deal's expiry, and the Disputed card
+  shows the deal amount like the other tabs, with the arbitration fee on its
+  own labelled row.
+- **Claim links:** every deal carries a `claim_code`, but only an open tip
+  can be claimed, so Share claim link and Accept both follow
+  `isClaimableTip` (no bound recipient, `Funded`, not expired).
   `/deals/[deal_id]/dispute` covers `open_dispute`, `submit_evidence`,
   `withdraw_dispute` (parties, Evidence phase), `cast_vote` (panel, Voting
   phase), `finalize_dispute` (anyone, after `voting_deadline_ns`) and the
@@ -251,7 +265,7 @@ that pattern.
 `$i18n.section.key` from [`i18n.store.ts`](../../../src/lib/stores/i18n.store.ts).
 Placeholders are `{name}` and are filled at the call site with
 `String#replace`, as in
-[`deals/[deal_id]/+page.svelte:68`](../../../src/routes/deals/[deal_id]/+page.svelte).
+[`deals/[deal_id]/+page.svelte:88`](../../../src/routes/deals/[deal_id]/+page.svelte).
 `*_html` keys are the only `{@html}` allowed, each with an inline
 `svelte/no-at-html-tags` disable. Recipe: [`workflows/i18n.md`](./workflows/i18n.md).
 
@@ -277,7 +291,7 @@ also baselined in `eslint-suppressions.json`
 
 | Smell                                                                       | Where                                                                                                                                                                                                                                                                                                | Do instead                                                                                |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `err instanceof Error ? err.message : String(err)` repeated about ten times | `routes/profile/admin/+page.svelte:60`, `:95`, `:126`, `:160`, `:178`; `routes/deals/[deal_id]/dispute/+page.svelte:130`, `:155`; `routes/deals/[deal_id]/+page.svelte:47`; `routes/profile/arbitrator/+page.svelte:100`                                                                             | `friendlyActionError`                                                                     |
+| `err instanceof Error ? err.message : String(err)` repeated about ten times | `routes/profile/admin/+page.svelte:60`, `:95`, `:126`, `:160`, `:178`; `routes/deals/[deal_id]/dispute/+page.svelte:130`, `:155`; `routes/deals/[deal_id]/+page.svelte:56`; `routes/profile/arbitrator/+page.svelte:100`                                                                             | `friendlyActionError`                                                                     |
 | Route paths as string literals                                              | `goto('/profile')` in `routes/profile/admin/+page.svelte:185`, `routes/profile/arbitrator/+page.svelte:107`, `routes/profile/wallet/+page.svelte:21`, `routes/profile/edit/+page.svelte:132`; `/history`, `/deals/…`, `/transactions?tab=` across `routes/+page.svelte` and `DealActions.svelte:110` | Route builders in `routes.constants.ts`, which today only has `CLAIM_ROUTE` / `SHARE_URL` |
 | Avatar upload handlers copied                                               | `routes/profile/+page.svelte:61-110` and `routes/profile/edit/+page.svelte:86`                                                                                                                                                                                                                       | One service or helper used by both pages                                                  |
 | Error class living in the canister layer                                    | `EscrowCanisterError` imported from `$lib/canisters/escrow.canister` by `escrow-error.utils.ts:1`                                                                                                                                                                                                    | Callers go through `friendlyActionError`; the class belongs where utils may import it     |
