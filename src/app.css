@@ -401,24 +401,28 @@
 	view-transition-name: bottom-nav;
 }
 
-::view-transition-group(brand-header),
-::view-transition-group(sheet) {
-	animation-duration: 400ms;
-	animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
 /* The incoming sheet rises from inside its own box, not over the nav. */
 ::view-transition-group(sheet) {
 	overflow: clip;
 }
 
-::view-transition-old(sheet) {
-	animation: sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
-}
+/* Movement only when it is welcome: a named selector outranks the `(*)` ones
+ * of the reduced-motion block below, so it must not apply there at all. */
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-group(brand-header),
+	::view-transition-group(sheet) {
+		animation-duration: 400ms;
+		animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
 
-::view-transition-new(sheet) {
-	mix-blend-mode: normal;
-	animation: sheet-in 480ms 80ms cubic-bezier(0.16, 1, 0.3, 1) both;
+	::view-transition-old(sheet) {
+		animation: sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
+	}
+
+	::view-transition-new(sheet) {
+		mix-blend-mode: normal;
+		animation: sheet-in 480ms 80ms cubic-bezier(0.16, 1, 0.3, 1) both;
+	}
 }
 
 @keyframes sheet-out {
