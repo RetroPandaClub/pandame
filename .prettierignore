@@ -13,5 +13,8 @@ yarn.lock
 # JSON5 with comments that document the header rules — left as written.
 static/.ic-assets.json5
 
+# Written by release-please on the release PR; its own format.
+CHANGELOG.md
+
 # Written by ESLint (--suppress-all / --prune-suppressions); its own format.
 eslint-suppressions.json

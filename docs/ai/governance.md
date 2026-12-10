@@ -50,6 +50,7 @@ Generated, never hand-edited:
 | `src/declarations/escrow/**`                                                 | `npm run did` (pinned by `ESCROW_REF` in `scripts/import-candid.sh`)                  |
 | `src/declarations/profiles/**`                                               | The CI `canister` job (candid-extractor + `compile-idl-js.sh`), auto-committed on PRs |
 | `src/lib/types/i18n.d.ts`                                                    | `npm run i18n`, also auto-committed by `auto-update-i18n.yml`                         |
+| `CHANGELOG.md`                                                               | release-please on the release PR; kept out of prettier                                |
 | `node_modules/`, `.svelte-kit/`, `build/`, `target/`, `.dfx/`, `.icp/cache/` | Build output, never committed                                                         |
 
 ## Allowed without asking
