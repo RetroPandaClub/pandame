@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.5](https://github.com/RetroPandaClub/pandame/compare/v0.0.4...v0.0.5) (2026-12-10)
+
+### Features
+
+- **transactions:** count badges on the Pending, Active and Disputed tabs ([#292](https://github.com/RetroPandaClub/pandame/issues/292)) ([8bca44c](https://github.com/RetroPandaClub/pandame/commit/8bca44c3d825088b05d42dd00b760fe9dbc7e53e))
+- **ui:** animate deal lists from loading to arrival ([#296](https://github.com/RetroPandaClub/pandame/issues/296)) ([f72ccbb](https://github.com/RetroPandaClub/pandame/commit/f72ccbb38fbe3417d3edb631fe3e74785871d951))
+- **ui:** animate page changes with the brand sheet ([#295](https://github.com/RetroPandaClub/pandame/issues/295)) ([1546bdf](https://github.com/RetroPandaClub/pandame/commit/1546bdfdcf72ce78344b2bf391321b3eafe52375))
+- **ui:** copy full principals wherever they are shortened ([#294](https://github.com/RetroPandaClub/pandame/issues/294)) ([720d40e](https://github.com/RetroPandaClub/pandame/commit/720d40e443bc6ff517dbf0ca8f10bec7c758d8e0))
+- **ui:** spring feedback on taps, tabs and state changes ([#297](https://github.com/RetroPandaClub/pandame/issues/297)) ([041ba06](https://github.com/RetroPandaClub/pandame/commit/041ba06c6c0f43a7aab4ac593aeb3d27c584724d))
+
+### Bug Fixes
+
+- **ui:** copy the principal and show Copied! ([#291](https://github.com/RetroPandaClub/pandame/issues/291)) ([e69341c](https://github.com/RetroPandaClub/pandame/commit/e69341c8c5edf33d63cfb15679746c3eab15a95d))
+
 ## [0.0.4](https://github.com/RetroPandaClub/pandame/compare/v0.0.3...v0.0.4) (2026-12-08)
 
 ### Features
