@@ -78,6 +78,8 @@ Generated, never hand-edited:
   [`pr-and-ci.md`](./pr-and-ci.md#6-updating-an-existing-pr).
 - Committing secrets, `.env*` files (other than examples) or large binaries:
   never.
+- Merging a PR, adding it to the merge queue or turning on auto-merge: never;
+  only the owner merges ([merging](./pr-and-ci.md#8-merging)).
 
 ## Meta-update rule
 
