@@ -25,6 +25,7 @@ do not write a second one.
 | `ChatChoiceRow`           | Row of reply pills from `choices: { id, label, variant?, onclick }[]`                             |
 | `Chip` **(unused)**       | Small badge or filter pill; `<button>` when `onclick` is set                                      |
 | `Countdown`               | Live `<time>` to a deadline, `expiredLabel` when it passes                                        |
+| `CountBadge`              | Red count pill, `9+` past nine, nothing at 0; decorative, the owner names the exact count         |
 | `EmptyState`              | Dashed "nothing here yet" placeholder                                                             |
 | `FilterChip`              | Dropdown-style filter pill (used by `/history`)                                                   |
 | `FormField`               | Label above a control; `labelFamily="sans" \| "serif-ui"`                                         |
@@ -37,7 +38,7 @@ do not write a second one.
 | `PanelSizePicker`         | Arbitrator count picker (3 / 7 / 11) bound to `CreateDealArgs.panel_size`                         |
 | `ProfileFieldRow`         | Label left, inline-editable value right; Enter / blur commit, Esc cancels                         |
 | `Sheet`                   | Rounded card sliding over `BrandHeader`; `overlap`, `paddingClass`                                |
-| `Tabs`                    | Generic `<T extends string>` segmented control                                                    |
+| `Tabs`                    | Generic `<T extends string>` segmented control; per tab `count` (a `CountBadge`) and `ariaLabel`  |
 | `TextInput`               | Themed `<input>`, `variant="default" \| "active"`                                                 |
 | `UploadCTA`               | "Choose files" button plus size caption                                                           |
 | `VotePicker`              | CC / IC / Abstain radio cards; `excludeAbstain` for withdraw votes                                |
@@ -137,19 +138,21 @@ Canister IDs for deployed canisters are in
 
 ## Enums (`$lib/enums/`)
 
-| Module        | Exports                                                                                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `deal-status` | `DealStatuses`, `DealStatusName`, `TERMINAL_DEAL_STATUSES`, `SETTLED_DEAL_STATUSES`, `REFUNDED_DEAL_STATUSES`, `ConsentStates`, `SignatureStates` |
-| `dispute`     | `DisputePhases`, `Votes`, `WITHDRAW_VOTES` **(unused)**, `DisputeOutcomes` and their `*Name` types                                                |
-| `arbitrator`  | `ArbitratorStatuses`, `ArbitratorStatusName`, `ELIGIBLE_ARBITRATOR_STATUSES`                                                                      |
+| Module             | Exports                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deal-status`      | `DealStatuses`, `DealStatusName`, `TERMINAL_DEAL_STATUSES`, `SETTLED_DEAL_STATUSES`, `REFUNDED_DEAL_STATUSES`, `ConsentStates`, `SignatureStates` |
+| `dispute`          | `DisputePhases`, `Votes`, `WITHDRAW_VOTES` **(unused)**, `DisputeOutcomes` and their `*Name` types                                                |
+| `arbitrator`       | `ArbitratorStatuses`, `ArbitratorStatusName`, `ELIGIBLE_ARBITRATOR_STATUSES`                                                                      |
+| `transactions-tab` | `TransactionsTabs`, `TransactionsTabName`, `TRANSACTIONS_TABS` (display order)                                                                    |
 
 ## Utils (`$lib/utils/`)
 
 | Module               | Exports                                                                                                                                                                                |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format.utils`       | `formatTokenAmount`, `parseTokenAmount`, `nsToDate`, `msToNs`, `shortPrincipal`                                                                                                        |
+| `format.utils`       | `formatTokenAmount`, `parseTokenAmount`, `nsToDate`, `msToNs`, `shortPrincipal`, `formatBadgeCount` (`9+` past nine)                                                                   |
 | `variant.utils`      | `variantKey`: the discriminator of a Candid variant                                                                                                                                    |
 | `deal.utils`         | `dealStatus`, `consentState`, `signatureState`, `isTerminal`, `isExpired`, `sideOf`, `isFullyConsented` **(unused)**                                                                   |
+| `transactions.utils` | `isTransactionsTab`, `dealsInTransactionsTab`, `disputesInTransactionsTab`, `transactionsTabCounts`: what each Transactions tab lists and its badge count                              |
 | `dispute.utils`      | `disputePhase`, `phaseName`, `voteName`, `outcomeName`, `tallyOf`, `withdrawnVote`, `isOnPanel`, `myVote`, `VOTE_CC` / `VOTE_IC` / `VOTE_ABSTAIN`, `voteFromName`, `isSettlingOutcome` |
 | `arbitrator.utils`   | `arbitratorStatus`, `statusName`, `statusFromName`, `arbitratorScore`                                                                                                                  |
 | `escrow-error.utils` | `friendlyActionError(err, $i18n, token?)`: any action error to copy; `friendlyEscrowError(err, $i18n, token?)`: canister error to translated copy                                      |

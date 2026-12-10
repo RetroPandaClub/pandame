@@ -14,7 +14,8 @@
 	import { dealsLoaded } from '$lib/derived/deals.derived';
 	import { disputesLoaded } from '$lib/derived/disputes.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
-	import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
+	import { ConsentStates, SignatureStates } from '$lib/enums/deal-status';
+	import { TransactionsTabs, type TransactionsTabName } from '$lib/enums/transactions-tab';
 	import {
 		cancelDeal,
 		consentDeal,
@@ -27,29 +28,22 @@
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal } from '$lib/types/deal';
-	import {
-		consentState,
-		dealStatus,
-		isExpired,
-		sideOf,
-		signatureState
-	} from '$lib/utils/deal.utils';
+	import { consentState, isExpired, sideOf, signatureState } from '$lib/utils/deal.utils';
 	import { emit } from '$lib/utils/events.utils';
-
-	type Tab = 'pending' | 'active' | 'disputed';
-
-	const TABS: readonly Tab[] = ['pending', 'active', 'disputed'];
-
-	const isTab = (value: string | null): value is Tab =>
-		value !== null && (TABS as readonly string[]).includes(value);
+	import {
+		dealsInTransactionsTab,
+		disputesInTransactionsTab,
+		isTransactionsTab,
+		transactionsTabCounts
+	} from '$lib/utils/transactions.utils';
 
 	// Stale `?tab=` links (including the legacy `?tab=created`) fall back to the default.
-	const initialTab = (): Tab => {
+	const initialTab = (): TransactionsTabName => {
 		const raw = page.url.searchParams.get('tab');
-		return isTab(raw) ? raw : 'pending';
+		return isTransactionsTab(raw) ? raw : TransactionsTabs.Pending;
 	};
 
-	let tab: Tab = $state(initialTab());
+	let tab: TransactionsTabName = $state(initialTab());
 
 	let principal = $derived.by(() => {
 		const text = $userPrincipalText;
@@ -63,34 +57,13 @@
 		}
 	});
 
-	// Open-deal buckets, sliced by lifecycle gate:
-	//   Pending  → `Created` (consent gate)
-	//   Active   → `Funded`  (signature gate)
-	// Terminal statuses (Settled / Refunded / Cancelled / …) live on the
-	// History page, not here.
-	const matches = (deal: Deal, t: Tab): boolean => {
-		if (sideOf(deal, principal) === 'unknown') {
-			return false;
-		}
-		const status = dealStatus(deal);
-		switch (t) {
-			case 'pending':
-				return status === DealStatuses.Created;
-			case 'active':
-				return status === DealStatuses.Funded;
-			case 'disputed':
-				// Disputes render from `disputesStore`, not from this filter.
-				return false;
-		}
-	};
-
 	// Pending → freshest first (latest creation up top). Active → most
 	// urgent first (closest to expiry up top, so the user reacts before
 	// `expires_at_ns` triggers the auto-refund).
 	const compareBigInt = (a: bigint, b: bigint): number => (a < b ? -1 : a > b ? 1 : 0);
 
 	let visibleDeals = $derived.by(() => {
-		const filtered = ($dealsStore ?? []).filter((deal) => matches(deal, tab));
+		const filtered = dealsInTransactionsTab({ deals: $dealsStore, tab, principal });
 		switch (tab) {
 			case 'pending':
 				return filtered.sort((a, b) => compareBigInt(b.created_at_ns, a.created_at_ns));
@@ -100,7 +73,23 @@
 				return filtered;
 		}
 	});
-	let visibleDisputes = $derived($disputesStore ?? []);
+	let visibleDisputes = $derived(disputesInTransactionsTab($disputesStore));
+
+	let counts = $derived(
+		transactionsTabCounts({ deals: $dealsStore, disputes: $disputesStore, principal })
+	);
+
+	const tabOf = (id: TransactionsTabName, label: string) => ({
+		id,
+		label,
+		count: counts[id],
+		ariaLabel:
+			counts[id] > 0
+				? $i18n.transactions.tab_count
+						.replace('{label}', label)
+						.replace('{count}', String(counts[id]))
+				: undefined
+	});
 
 	// `undefined` when the viewer isn't a party (public preview) — the
 	// card just won't expose any inline actions.
@@ -210,9 +199,9 @@
 		bind:value={tab}
 		ariaLabel="Transaction status"
 		tabs={[
-			{ id: 'pending', label: $i18n.transactions.tab_pending },
-			{ id: 'active', label: $i18n.transactions.tab_active },
-			{ id: 'disputed', label: $i18n.transactions.tab_disputed }
+			tabOf(TransactionsTabs.Pending, $i18n.transactions.tab_pending),
+			tabOf(TransactionsTabs.Active, $i18n.transactions.tab_active),
+			tabOf(TransactionsTabs.Disputed, $i18n.transactions.tab_disputed)
 		]}
 	/>
 </BrandHeader>

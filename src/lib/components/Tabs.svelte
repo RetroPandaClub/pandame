@@ -1,8 +1,13 @@
 <script lang="ts" generics="T extends string">
+	import CountBadge from '$lib/components/CountBadge.svelte';
+
 	interface Tab {
 		id: T;
 		label: string;
 		disabled?: boolean;
+		// Shown as a `CountBadge`; pair it with an `ariaLabel` that carries the exact count.
+		count?: number;
+		ariaLabel?: string;
 	}
 
 	interface Props {
@@ -37,15 +42,19 @@
 			type="button"
 			role="tab"
 			aria-selected={active}
+			aria-label={tab.ariaLabel}
 			disabled={tab.disabled}
 			onclick={select(tab.id)}
-			class="rounded-tab font-serif-ui flex h-[34px] min-w-[120px] items-center justify-center px-[20px] text-[11.85px] font-medium tracking-[-0.237px] transition-colors {active
+			class="rounded-tab font-serif-ui flex h-[34px] min-w-[120px] items-center justify-center gap-[6px] px-[20px] text-[11.85px] font-medium tracking-[-0.237px] transition-colors {active
 				? 'bg-bg text-default'
 				: 'text-default-inverse/90 hover:text-default-inverse'} {tab.disabled
 				? 'cursor-not-allowed opacity-40'
 				: ''}"
 		>
 			{tab.label}
+			{#if tab.count !== undefined}
+				<CountBadge count={tab.count} />
+			{/if}
 		</button>
 	{/each}
 </div>
