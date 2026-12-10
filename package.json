@@ -39,7 +39,7 @@
 		"@icp-sdk/bindgen": "^0.4.1",
 		"@icp-sdk/ic-wasm": "^1.0.0",
 		"@icp-sdk/icp-cli": "^1.9.0",
-		"@playwright/test": "^1.65.1",
+		"@playwright/test": "^1.65.2",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.5.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.2",
