@@ -60,7 +60,7 @@
 </script>
 
 <!-- Title bar is inset so it reads as a label inside the card, not an edge-to-edge banner. -->
-{#snippet body()}
+{#snippet summary()}
 	<header
 		class="bg-primary-stroke text-default-inverse mx-[11px] mt-[11px] flex h-[24px] items-center justify-between rounded-[4px] px-[10px]"
 	>
@@ -111,27 +111,26 @@
 			</span>
 		</div>
 	{/if}
+{/snippet}
+
+<!-- The link wraps the summary only: action buttons inside it would also open the deal. -->
+<article
+	data-tid="deal-card"
+	class="bg-bg-elevated shadow-deal-card overflow-hidden rounded-[10px] {href !== undefined
+		? 'transition-shadow hover:shadow-md'
+		: ''}"
+>
+	{#if href !== undefined}
+		<a {href} class="block">
+			{@render summary()}
+		</a>
+	{:else}
+		{@render summary()}
+	{/if}
 
 	{#if actions}
 		<div class="flex items-center gap-[16px] px-[18px] pb-[12px]">
 			{@render actions()}
 		</div>
 	{/if}
-{/snippet}
-
-{#if href !== undefined}
-	<a
-		{href}
-		data-tid="deal-card"
-		class="bg-bg-elevated shadow-deal-card block overflow-hidden rounded-[10px] transition-shadow hover:shadow-md"
-	>
-		{@render body()}
-	</a>
-{:else}
-	<article
-		data-tid="deal-card"
-		class="bg-bg-elevated shadow-deal-card overflow-hidden rounded-[10px]"
-	>
-		{@render body()}
-	</article>
-{/if}
+</article>
