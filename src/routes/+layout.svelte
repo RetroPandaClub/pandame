@@ -6,7 +6,7 @@
 	import DevAuth from '$lib/components/DevAuth.svelte';
 	import TokensLoader from '$lib/components/TokensLoader.svelte';
 	import { i18n } from '$lib/stores/i18n.store';
-	import { isPageTransition } from '$lib/utils/view-transition.utils';
+	import { pageTransitions } from '$lib/utils/view-transition.utils';
 	// eslint-disable-next-line import-x/no-relative-parent-imports
 	import '../app.css';
 
@@ -20,19 +20,7 @@
 		i18n.init();
 	});
 
-	// The View Transition snapshots the old page, then waits for the new one to render.
-	onNavigate((navigation) => {
-		if (!('startViewTransition' in document) || !isPageTransition(navigation)) {
-			return;
-		}
-
-		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
-				resolve();
-				await navigation.complete;
-			});
-		});
-	});
+	onNavigate(pageTransitions());
 </script>
 
 <!-- Mobile-first phone shell: edge-to-edge on phones, centered 420 px

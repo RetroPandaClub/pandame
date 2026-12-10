@@ -258,9 +258,13 @@ and `UserPrincipalBadge` in `trailing`) + a `Sheet` (every page with a
 Public pages (welcome, claim) drop `AppBottomNav`.
 
 Page changes animate with the View Transitions API: `onNavigate` in
-`+layout.svelte` starts one when
-[`isPageTransition`](../../../src/lib/utils/view-transition.utils.ts) says the
-pathname changed (query-only changes and `popstate` stay instant). What moves
+`+layout.svelte` runs
+[`pageTransitions`](../../../src/lib/utils/view-transition.utils.ts), which
+starts one when `isPageTransition` says the pathname changed (query-only
+changes and `popstate` stay instant). A navigation that a newer one overtakes
+before its old page is captured (a quick back) is never resolved, so SvelteKit
+cannot render it over the newer page; keep that guard in any other
+`onNavigate` that awaits. What moves
 is set by the `vt-brand-header`, `vt-sheet` and `vt-bottom-nav` utilities in
 `app.css`, already applied by `BrandHeader`, `Sheet` and `BottomNav`: the
 header stays and cross-fades, the Sheet drops away and the next one rises, the
