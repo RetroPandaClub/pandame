@@ -34,6 +34,13 @@ callbacks typed `() => void | Promise<void>`, variant classes in one
   `$derived`.
 - When TypeScript cannot narrow across a `$derived` arrow, use
   `$derived.by(() => …)` and branch on a local `const`.
+- A keyed list of cards moves with the helpers in
+  [`motion.utils.ts`](../../../src/lib/utils/motion.utils.ts):
+  `<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>`. Cards
+  rise one after the other when the list first shows or its tab changes
+  (`|global`), a removed card fades while the rest close the gap, and reduced
+  motion makes all of it instant. While the list loads, render
+  `DealListSkeleton` instead of a "Loading" line.
 - Cross-route state stays in Svelte stores (`$lib/stores`, `$lib/derived`);
   do not build a parallel runes-only store.
 

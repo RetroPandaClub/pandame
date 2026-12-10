@@ -24,6 +24,7 @@
 	import { arbitratorScore, arbitratorStatus } from '$lib/utils/arbitrator.utils';
 	import { isOnPanel } from '$lib/utils/dispute.utils';
 	import { nsToDate } from '$lib/utils/format.utils';
+	import { closeGap, fadeOut, riseIn } from '$lib/utils/motion.utils';
 
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
@@ -192,8 +193,8 @@
 				/>
 			{:else}
 				<ul class="flex flex-col gap-3">
-					{#each assignedDisputes as dispute (dispute.id)}
-						<li>
+					{#each assignedDisputes as dispute, i (dispute.id)}
+						<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
 							<DisputeCard {dispute} href={`/deals/${dispute.deal_id}/dispute`} />
 						</li>
 					{/each}

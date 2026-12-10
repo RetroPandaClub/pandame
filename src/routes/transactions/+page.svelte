@@ -5,6 +5,7 @@
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import DealCard from '$lib/components/DealCard.svelte';
+	import DealListSkeleton from '$lib/components/DealListSkeleton.svelte';
 	import DisputeCard from '$lib/components/DisputeCard.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
@@ -30,6 +31,7 @@
 	import type { Deal } from '$lib/types/deal';
 	import { consentState, isExpired, sideOf, signatureState } from '$lib/utils/deal.utils';
 	import { emit } from '$lib/utils/events.utils';
+	import { closeGap, fadeOut, riseIn } from '$lib/utils/motion.utils';
 	import {
 		dealsInTransactionsTab,
 		disputesInTransactionsTab,
@@ -208,21 +210,21 @@
 
 <Sheet paddingClass="px-[19px] pt-[26px] pb-[120px]" class="gap-[16px]">
 	{#if !listLoaded}
-		<p class="text-body2 text-muted" aria-live="polite">{$i18n.core.text.loading}</p>
+		<DealListSkeleton />
 	{:else if listEmpty}
 		<EmptyState title={$i18n.transactions.empty_title} description={emptyDescription} />
 	{:else if tab === 'disputed'}
 		<ul class="flex flex-col gap-[16px]">
-			{#each visibleDisputes as dispute (dispute.id)}
-				<li>
+			{#each visibleDisputes as dispute, i (dispute.id)}
+				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
 					<DisputeCard {dispute} href={`/deals/${dispute.deal_id}/dispute`} />
 				</li>
 			{/each}
 		</ul>
 	{:else if tab === 'pending'}
 		<ul class="flex flex-col gap-[16px]">
-			{#each visibleDeals as deal (deal.id)}
-				<li>
+			{#each visibleDeals as deal, i (deal.id)}
+				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
 					<DealCard {deal} href={`/deals/${deal.id}`} showPanelSize>
 						{#snippet actions()}
 							{#if myConsentOf(deal) === ConsentStates.Pending}
@@ -258,8 +260,8 @@
 		</ul>
 	{:else}
 		<ul class="flex flex-col gap-[16px]">
-			{#each visibleDeals as deal (deal.id)}
-				<li>
+			{#each visibleDeals as deal, i (deal.id)}
+				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
 					<DealCard {deal} href={`/deals/${deal.id}`}>
 						{#snippet actions()}
 							{#if mySignatureOf(deal) === SignatureStates.Empty}

@@ -27,6 +27,7 @@ do not write a second one.
 | `CopyablePrincipal`       | Short principal as a button that copies the full one; check plus "Copied!", optional `trailing`   |
 | `Countdown`               | Live `<time>` to a deadline, `expiredLabel` when it passes                                        |
 | `CountBadge`              | Red count pill, `9+` past nine, nothing at 0; decorative, the owner names the exact count         |
+| `DealListSkeleton`        | Three pulsing card placeholders plus a screen-reader "Loading"; shown while a deal list loads     |
 | `EmptyState`              | Dashed "nothing here yet" placeholder                                                             |
 | `FilterChip`              | Dropdown-style filter pill (used by `/history`)                                                   |
 | `FormField`               | Label above a control; `labelFamily="sans" \| "serif-ui"`                                         |
@@ -161,6 +162,7 @@ Canister IDs for deployed canisters are in
 | `storage.utils`      | `get`, `set`, `del` over `localStorage`, browser-safe                                                                                                                                  |
 | `clipboard.utils`    | `copyToClipboard(text)`: Clipboard API, `execCommand` fallback; `createCopyFeedback(onCopiedChange)`: "Copied!" for 1.5 s after a successful copy                                      |
 | `image.utils`        | `fileToAvatarDataUrl`, `AvatarPipelineError`, `MAX_AVATAR_DATA_URL_BYTES`, `AvatarPipelineOptions`                                                                                     |
+| `motion.utils`       | `riseIn`, `fadeOut`, `closeGap` for keyed card lists, `staggerDelay`; all zero under reduced motion                                                                                    |
 | `avatar.utils`       | `defaultAvatarUrlForPrincipal`, `dicebearAvatarUrl` (hash of the principal, never the principal itself)                                                                                |
 
 ## Types (`$lib/types/`)
