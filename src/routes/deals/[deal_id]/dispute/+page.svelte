@@ -9,6 +9,7 @@
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import CopyablePrincipal from '$lib/components/CopyablePrincipal.svelte';
 	import Countdown from '$lib/components/Countdown.svelte';
 	import DisputePhaseBadge from '$lib/components/DisputePhaseBadge.svelte';
 	import EvidenceForm from '$lib/components/EvidenceForm.svelte';
@@ -42,7 +43,7 @@
 		voteName,
 		withdrawnVote
 	} from '$lib/utils/dispute.utils';
-	import { formatTokenAmount, nsToDate, shortPrincipal } from '$lib/utils/format.utils';
+	import { formatTokenAmount, nsToDate } from '$lib/utils/format.utils';
 
 	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
 
@@ -380,7 +381,7 @@
 			<div class="flex items-baseline justify-between">
 				<dt class="text-body2 text-muted">{$i18n.dispute.field_opened_by}</dt>
 				<dd class="text-body2 text-default font-mono">
-					{shortPrincipal(dispute.opened_by)}
+					<CopyablePrincipal principal={dispute.opened_by} />
 				</dd>
 			</div>
 		</div>
@@ -525,7 +526,9 @@
 					{@const memberVote = fromNullable(member.vote)}
 					{@const paidAt = fromNullable(member.paid_at_ns)}
 					<li class="text-body2 text-default flex items-center justify-between">
-						<span class="font-mono">{idx + 1}. {shortPrincipal(member.principal)}</span>
+						<span class="font-mono">
+							{idx + 1}. <CopyablePrincipal principal={member.principal} />
+						</span>
 						<span class="text-muted">
 							{#if memberVote !== undefined}
 								{voteName(memberVote)}

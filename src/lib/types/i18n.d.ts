@@ -7,6 +7,7 @@ interface I18nCore {
 		copy: string;
 		copied: string;
 		copy_principal_aria: string;
+		copy_principal_value_aria: string;
 		done: string;
 		loading: string;
 		sign_in: string;

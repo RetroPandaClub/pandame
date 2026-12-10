@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { fromNullable } from '@dfinity/utils';
+	import CopyablePrincipal from '$lib/components/CopyablePrincipal.svelte';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Evidence } from '$lib/types/dispute';
-	import { nsToDate, shortPrincipal } from '$lib/utils/format.utils';
+	import { nsToDate } from '$lib/utils/format.utils';
 
 	interface Props {
 		items: ReadonlyArray<Evidence>;
@@ -27,7 +28,7 @@
 			{@const submittedAt = nsToDate(item.submitted_at_ns)}
 			<li class="border-border-soft bg-bg-elevated flex flex-col gap-2 rounded-md border p-3">
 				<div class="text-body2 text-muted flex items-center justify-between">
-					<span class="font-mono">{shortPrincipal(item.submitter)}</span>
+					<span class="font-mono"><CopyablePrincipal principal={item.submitter} /></span>
 					<time datetime={submittedAt.toISOString()}>{submittedAt.toLocaleString()}</time>
 				</div>
 				{#if note !== undefined}

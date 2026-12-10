@@ -4,6 +4,7 @@
 			"copy": "Copy",
 			"copied": "Copied!",
 			"copy_principal_aria": "Copy your principal to clipboard",
+			"copy_principal_value_aria": "Copy principal {principal}",
 			"done": "Done",
 			"loading": "Loading…",
 			"sign_in": "Sign in",

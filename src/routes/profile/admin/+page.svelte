@@ -7,6 +7,7 @@
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import CopyablePrincipal from '$lib/components/CopyablePrincipal.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import FormField from '$lib/components/FormField.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
@@ -24,12 +25,7 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Arbitrator } from '$lib/types/arbitrator';
 	import { arbitratorScore, arbitratorStatus, statusFromName } from '$lib/utils/arbitrator.utils';
-	import {
-		formatTokenAmount,
-		nsToDate,
-		parseTokenAmount,
-		shortPrincipal
-	} from '$lib/utils/format.utils';
+	import { formatTokenAmount, nsToDate, parseTokenAmount } from '$lib/utils/format.utils';
 
 	let arbitrators: Arbitrator[] = $state([]);
 	let loading = $state(false);
@@ -337,7 +333,7 @@
 					<li class="border-border-soft bg-bg-elevated flex flex-col gap-2 rounded-md border p-3">
 						<header class="flex items-center justify-between gap-3">
 							<span class="text-body2 text-default font-mono break-all">
-								{shortPrincipal(arbitrator.principal)}
+								<CopyablePrincipal principal={arbitrator.principal} />
 							</span>
 							<span
 								class="rounded-full px-3 py-1 font-sans text-[10px] font-semibold tracking-[0.4px] capitalize {statusBadgeClass(
