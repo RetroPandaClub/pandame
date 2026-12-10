@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.0.6](https://github.com/RetroPandaClub/pandame/compare/v0.0.5...v0.0.6) (2026-12-10)
+
+### Features
+
+- **ui:** put the dispute and claim pages in a sheet ([#298](https://github.com/RetroPandaClub/pandame/issues/298)) ([de497e2](https://github.com/RetroPandaClub/pandame/commit/de497e2e622cd211a33914a542a95573e3e6db98))
+
 ## [0.0.5](https://github.com/RetroPandaClub/pandame/compare/v0.0.4...v0.0.5) (2026-12-10)
 
 ### Features

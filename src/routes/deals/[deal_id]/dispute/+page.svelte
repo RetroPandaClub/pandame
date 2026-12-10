@@ -14,6 +14,7 @@
 	import DisputePhaseBadge from '$lib/components/DisputePhaseBadge.svelte';
 	import EvidenceForm from '$lib/components/EvidenceForm.svelte';
 	import EvidenceList from '$lib/components/EvidenceList.svelte';
+	import Sheet from '$lib/components/Sheet.svelte';
 	import VotePicker from '$lib/components/VotePicker.svelte';
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
@@ -325,7 +326,7 @@
 	{/snippet}
 </BrandHeader>
 
-<section class="flex flex-1 flex-col gap-5 px-6 pt-6 pb-28">
+<Sheet paddingClass="px-6 pt-6 pb-28" class="gap-5">
 	{#if loading && deal === undefined}
 		<p class="text-body2 text-muted" aria-live="polite">{$i18n.dispute.loading}</p>
 	{:else if deal === undefined}
@@ -560,7 +561,7 @@
 			<Button variant="ghost" fullWidth onclick={back}>{$i18n.dispute.back_to_deal}</Button>
 		</div>
 	{/if}
-</section>
+</Sheet>
 
 <AppBottomNav />
 

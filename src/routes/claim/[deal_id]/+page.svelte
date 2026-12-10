@@ -11,6 +11,7 @@
 	import Login from '$lib/components/Login.svelte';
 	import Money from '$lib/components/Money.svelte';
 	import PandaMark from '$lib/components/PandaMark.svelte';
+	import Sheet from '$lib/components/Sheet.svelte';
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userSignedIn } from '$lib/derived/user.derived';
 	import { acceptDeal, getClaimableDeal } from '$lib/services/deal.services';
@@ -105,7 +106,7 @@
 	{/snippet}
 </BrandHeader>
 
-<section class="flex flex-1 flex-col gap-5 px-6 pt-6 pb-10">
+<Sheet paddingClass="px-6 pt-6 pb-10" class="gap-5">
 	{#if !$userSignedIn}
 		<div class="flex flex-1 flex-col items-center justify-center gap-6 text-center">
 			<PandaMark size="lg" />
@@ -203,7 +204,7 @@
 	{:else}
 		<p class="text-body2 text-muted" aria-live="polite">{$i18n.claim.loading_preview}</p>
 	{/if}
-</section>
+</Sheet>
 
 {#if progress}
 	<Backdrop spinner />
