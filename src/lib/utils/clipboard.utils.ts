@@ -1,16 +1,57 @@
-// Browser-only — must be called from an event handler. Caller owns
-// the "Copied!" timing because durations differ per surface.
-export const copyToClipboard = async (text: string): Promise<boolean> => {
-	if (typeof navigator === 'undefined' || navigator.clipboard === undefined) {
-		console.error('Clipboard API unavailable in this context.');
+// Selects the text in an off-screen textarea and runs the legacy copy command,
+// which a `clipboard-write=()` Permissions-Policy does not block.
+const copyWithExecCommand = (text: string): boolean => {
+	if (typeof document === 'undefined' || typeof document.execCommand !== 'function') {
 		return false;
 	}
 
+	const previousFocus = document.activeElement;
+	const textarea = document.createElement('textarea');
+	textarea.value = text;
+	textarea.setAttribute('readonly', '');
+	textarea.setAttribute('aria-hidden', 'true');
+	textarea.style.position = 'fixed';
+	textarea.style.top = '0';
+	textarea.style.left = '0';
+	textarea.style.opacity = '0';
+	textarea.style.pointerEvents = 'none';
+	document.body.appendChild(textarea);
+
 	try {
-		await navigator.clipboard.writeText(text);
-		return true;
-	} catch (err) {
-		console.error('Failed to copy to clipboard:', err);
+		textarea.focus();
+		textarea.select();
+		textarea.setSelectionRange(0, text.length);
+		return document.execCommand('copy');
+	} catch {
 		return false;
+	} finally {
+		textarea.remove();
+		if (previousFocus instanceof HTMLElement) {
+			previousFocus.focus();
+		}
 	}
+};
+
+/**
+ * Browser-only, call it from the click handler. The asset canister's standard
+ * security policy sends `Permissions-Policy: clipboard-write=()`, so
+ * `navigator.clipboard.writeText` rejects in production and the textarea
+ * fallback is what actually copies there. The caller owns the "Copied!" timing.
+ */
+export const copyToClipboard = async (text: string): Promise<boolean> => {
+	if (typeof navigator !== 'undefined' && navigator.clipboard !== undefined) {
+		try {
+			await navigator.clipboard.writeText(text);
+			return true;
+		} catch {
+			// Fall through to the textarea fallback.
+		}
+	}
+
+	if (copyWithExecCommand(text)) {
+		return true;
+	}
+
+	console.error('Failed to copy to clipboard.');
+	return false;
 };

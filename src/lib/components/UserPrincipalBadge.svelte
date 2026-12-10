@@ -54,26 +54,27 @@
      text to the clipboard, with the label crossfading to a check + "Copied!"
      for ~1.5 s. The two label states are stacked in a single CSS-grid cell
      so the badge width stays pinned to the wider (short-principal) state
-     and never causes a layout shift in the BrandHeader trailing slot. -->
+     and never causes a layout shift in the BrandHeader trailing slot.
+     The button keeps its label; the status region announces "Copied!". -->
 <button
 	type="button"
 	onclick={copy}
 	disabled={$userPrincipalText === undefined || $userPrincipalText.length === 0}
-	aria-label={copied ? $i18n.core.text.copied : $i18n.core.text.copy_principal_aria}
+	aria-label={$i18n.core.text.copy_principal_aria}
 	class="text-default-inverse inline-flex items-center gap-[12px] font-sans text-[15px] font-normal disabled:opacity-60"
 >
 	<span class="relative grid items-center justify-items-center">
 		<span
 			class="col-start-1 row-start-1 underline underline-offset-2 transition-opacity duration-200 ease-out"
 			class:opacity-0={copied}
-			aria-hidden={copied}
+			aria-hidden="true"
 		>
 			{$userPrincipalShort}
 		</span>
 		<span
 			class="col-start-1 row-start-1 inline-flex items-center gap-[6px] transition-opacity duration-200 ease-out"
 			class:opacity-0={!copied}
-			aria-hidden={!copied}
+			aria-hidden="true"
 		>
 			<span class="inline-flex h-[14px] w-[14px] items-center" aria-hidden="true">
 				<CheckIcon />
@@ -83,3 +84,6 @@
 	</span>
 	<Avatar src={avatarSrc} fallback={avatarLabel} {size} alt={avatarLabel} />
 </button>
+<span class="sr-only" role="status" aria-live="polite">
+	{copied ? $i18n.core.text.copied : ''}
+</span>
