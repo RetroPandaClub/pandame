@@ -230,7 +230,7 @@
 									<button
 										type="button"
 										onclick={onConsent(deal)}
-										class="bg-success text-default-inverse flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
+										class="bg-success text-default-inverse press-spring flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold hover:opacity-90"
 									>
 										{$i18n.deals.actions.consent}
 									</button>
@@ -238,7 +238,7 @@
 								<button
 									type="button"
 									onclick={onReject(deal)}
-									class="bg-danger text-default-inverse flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
+									class="bg-danger text-default-inverse press-spring flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold hover:opacity-90"
 								>
 									{$i18n.deals.actions.reject}
 								</button>
@@ -246,7 +246,7 @@
 								<button
 									type="button"
 									onclick={onCancel(deal)}
-									class="bg-danger text-default-inverse flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
+									class="bg-danger text-default-inverse press-spring flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold hover:opacity-90"
 								>
 									{$i18n.deals.actions.cancel}
 								</button>
@@ -267,14 +267,14 @@
 									<button
 										type="button"
 										onclick={onSignYes(deal)}
-										class="bg-success text-default-inverse flex h-[24px] flex-1 items-center justify-center rounded-[5px] px-[12px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
+										class="bg-success text-default-inverse press-spring flex h-[24px] flex-1 items-center justify-center rounded-[5px] px-[12px] font-sans text-[10px] font-semibold hover:opacity-90"
 									>
 										{$i18n.deals.actions.confirm_completion}
 									</button>
 									<button
 										type="button"
 										onclick={onSignNo(deal)}
-										class="bg-danger text-default-inverse flex h-[24px] flex-1 items-center justify-center rounded-[5px] px-[12px] font-sans text-[10px] font-semibold transition-opacity hover:opacity-90"
+										class="bg-danger text-default-inverse press-spring flex h-[24px] flex-1 items-center justify-center rounded-[5px] px-[12px] font-sans text-[10px] font-semibold hover:opacity-90"
 									>
 										{$i18n.deals.actions.reject_completion}
 									</button>

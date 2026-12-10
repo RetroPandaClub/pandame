@@ -30,18 +30,23 @@
 			aria-label={transactionsAriaLabel}
 			aria-current={isActive('/transactions') ? 'page' : undefined}
 			onclick={() => goto('/transactions')}
-			class="relative flex h-[26px] w-[26px] items-center justify-center {isActive('/transactions')
+			class="press-spring relative flex h-[26px] w-[26px] items-center justify-center {isActive(
+				'/transactions'
+			)
 				? 'text-primary'
 				: 'text-default'}"
 		>
 			<SwapIcon />
 			{#if $dealsAttentionCount > 0}
-				<span
-					aria-hidden="true"
-					class="bg-danger text-default-inverse absolute -top-[6px] -right-[8px] flex h-[16px] min-w-[16px] items-center justify-center rounded-full px-[4px] font-sans text-[10px] leading-none font-semibold"
-				>
-					{badgeLabel}
-				</span>
+				<!-- Re-keyed so a new count pops in. -->
+				{#key badgeLabel}
+					<span
+						aria-hidden="true"
+						class="bg-danger text-default-inverse motion-safe:animate-pop absolute -top-[6px] -right-[8px] flex h-[16px] min-w-[16px] items-center justify-center rounded-full px-[4px] font-sans text-[10px] leading-none font-semibold"
+					>
+						{badgeLabel}
+					</span>
+				{/key}
 			{/if}
 		</button>
 	{/snippet}
@@ -52,7 +57,7 @@
 			aria-label={$i18n.nav.profile}
 			aria-current={isActive('/profile') ? 'page' : undefined}
 			onclick={() => goto('/profile')}
-			class="flex h-[28px] w-[28px] items-center justify-center {isActive('/profile')
+			class="press-spring flex h-[28px] w-[28px] items-center justify-center {isActive('/profile')
 				? 'text-primary'
 				: 'text-default'}"
 		>
@@ -66,7 +71,7 @@
 			aria-label={$i18n.nav.home}
 			aria-current={isActive('/') ? 'page' : undefined}
 			onclick={() => goto('/')}
-			class="text-default flex h-full w-full items-center justify-center rounded-full"
+			class="text-default press-spring flex h-full w-full items-center justify-center rounded-full"
 		>
 			<span class="flex h-[20px] w-[20px] items-center justify-center">
 				<HomeIcon />

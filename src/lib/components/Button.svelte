@@ -59,7 +59,7 @@
 	disabled={isDisabled}
 	aria-label={ariaLabel}
 	aria-busy={loading || undefined}
-	class="inline-flex items-center justify-center gap-2 font-sans font-semibold transition-colors {VARIANT[
+	class="press-spring inline-flex items-center justify-center gap-2 font-sans font-semibold {VARIANT[
 		variant
 	]} {SIZE[size]} {fullWidth ? 'w-full' : ''} {isDisabled ? 'cursor-not-allowed opacity-40' : ''}"
 >

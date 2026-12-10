@@ -203,6 +203,13 @@ route / component
 - Prefer the `/n` opacity modifier on an existing token
   (`border-shape-primary/67`) before adding a token. Arbitrary sizes are fine
   when no token exists; arbitrary colours never are.
+- Motion on touch is one spring, the `--ease-spring` token (with
+  `--spring-duration`) in `app.css`. A pressable control takes the
+  `press-spring` utility (sinks on press, springs back, still under reduced
+  motion), not `transition-colors` / `transition-opacity`. Something that
+  appears or changes state pops with `motion-safe:animate-pop`; wrap it in
+  `{#key value}` to replay the pop when the value changes, as `DealStatusIcon`
+  and the nav badge do. `Tabs` slides one pill between equal-width tabs.
 - Class order is sorted by `prettier-plugin-tailwindcss`.
 - Mobile-first: design at 375 × 812, add `md:` / `tall:` variants for larger
   screens.
