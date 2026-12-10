@@ -112,7 +112,7 @@ alphabetised (`import-x/order`); `prettier-plugin-organize-imports` sorts TS.
 ## Where new code goes
 
 1. **A page?** `src/routes/<segment>/+page.svelte` (ask first). Compose
-   `BrandHeader` + `Sheet` or a content section + `AppBottomNav`.
+   `BrandHeader` + `Sheet` + `AppBottomNav`.
 2. **UI?** `$lib/components/<Name>.svelte`, after checking the catalog.
 3. **An icon?** `$lib/components/icons/<Name>Icon.svelte`.
 4. **A new escrow endpoint?** `escrow.canister.ts` method, `escrow.api.ts`

@@ -242,7 +242,8 @@ route / component
 phone frame (`max-w-[420px]`, `bg-bg` on a `bg-bg-soft` wash). An
 authenticated page is
 `<AuthGuard />` + `BrandHeader` (with `BrandHeaderBackButton` in `leading`
-and `UserPrincipalBadge` in `trailing`) + a `Sheet` or content section +
+and `UserPrincipalBadge` in `trailing`) + a `Sheet` (every page with a
+`BrandHeader` uses one, so all of them get the page transition) +
 `AppBottomNav`; see [`/transactions`](../../../src/routes/transactions/+page.svelte).
 Public pages (welcome, claim) drop `AppBottomNav`.
 
