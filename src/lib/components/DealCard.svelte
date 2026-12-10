@@ -9,7 +9,7 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import { userStore } from '$lib/stores/user.store';
 	import type { Deal } from '$lib/types/deal';
-	import { dealStatus, sideOf } from '$lib/utils/deal.utils';
+	import { dealStatus, sideOf, signedAmount } from '$lib/utils/deal.utils';
 
 	interface Props {
 		deal: Deal;
@@ -30,18 +30,7 @@
 
 	let title = $derived(fromNullable(deal.title) ?? `Deal ${deal.id.toString()}`);
 
-	// Sign from the caller's PoV: + when funds flow in, − when out.
-	let signedAmount = $derived.by(() => {
-		if (mySide === 'recipient') {
-			return deal.amount;
-		}
-
-		if (mySide === 'payer') {
-			return -deal.amount;
-		}
-
-		return deal.amount;
-	});
+	let amount = $derived(signedAmount(deal, mySide));
 
 	function parsePrincipal(text: string | undefined): Principal | undefined {
 		if (text === undefined || text.length === 0) {
@@ -69,7 +58,7 @@
 		<span class="text-default font-sans text-[16px] font-medium">
 			{$settlementToken?.name ?? ''}
 		</span>
-		<Money amount={signedAmount} colorize signed size="md" />
+		<Money {amount} colorize signed size="md" />
 	</div>
 
 	<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">

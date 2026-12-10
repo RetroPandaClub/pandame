@@ -18,6 +18,7 @@
 	import UploadCTA from '$lib/components/UploadCTA.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
+	import { DEAL_ROUTE } from '$lib/constants/routes.constants';
 	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { ledgerFee } from '$lib/services/balance.services';
@@ -26,8 +27,10 @@
 		creationFee as creationFeeOf,
 		getFees
 	} from '$lib/services/deal.services';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, FeeSchedule } from '$lib/types/deal';
+	import { isClaimableTip } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 	import { formatTokenAmount, msToNs, parseTokenAmount } from '$lib/utils/format.utils';
 
@@ -128,6 +131,12 @@
 				panelSize,
 				token: SETTLEMENT_LEDGER
 			});
+
+			// Only a tip has a link to share; a two-party deal waits for consent on its page.
+			if (!isClaimableTip(funded, $clockStore)) {
+				await goto(DEAL_ROUTE(funded.id));
+				return;
+			}
 
 			createdDeal = funded;
 		} catch (err) {
