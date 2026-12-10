@@ -19,11 +19,6 @@
       "count": 1
     }
   },
-  "src/routes/deals/new/+page.svelte": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/routes/profile/admin/+page.svelte": {
     "max-lines": {
       "count": 1
