@@ -168,3 +168,29 @@ When a job fails:
 
 [`.github/CODEOWNERS`](../../.github/CODEOWNERS) routes reviews; agents do not
 assign reviewers.
+
+## 8. Merging
+
+One GitHub ruleset, `main` (repository settings, not a file), decides who
+merges. It has no bypass list: nobody skips it, admins included.
+
+- **Review**: an approving review from a code owner, with 0 approvals
+  required beyond that. The code owner is the only owner in CODEOWNERS, so
+  their own PRs need no review and everyone else's (people, Dependabot,
+  release-please) need their approval, which stays valid after later
+  pushes. Review threads must be resolved.
+- **Checks**: `checks-pass` green on a branch up to date with `main`
+  (update the branch with a merge, never a rebase).
+- **Queue**: every merge goes through the merge queue, squash only, up to 5
+  entries per group, merged when all are green.
+
+Queuing a PR is merging it, so only the owner queues. An agent never adds a
+PR to the queue and never turns on auto-merge.
+
+Every required check must also answer `merge_group`, or the entry waits out
+the timeout and leaves the queue. `checks.yml` and `e2e.yml` do; in the queue
+`github.event.pull_request.*` is null and the queue ref is read-only, so
+`format` and `canister` commit fixes back only on `pull_request` and fail on
+drift elsewhere. `pr-checks.yml` does not answer `merge_group`: it is not
+required. A workflow that becomes required gets `merge_group`, with its
+`pull_request` reads guarded on `github.event_name`.
