@@ -215,7 +215,18 @@ authenticated page is
 `<AuthGuard />` + `BrandHeader` (with `BrandHeaderBackButton` in `leading`
 and `UserPrincipalBadge` in `trailing`) + a `Sheet` or content section +
 `AppBottomNav`; see [`/transactions`](../../../src/routes/transactions/+page.svelte).
-Public pages (welcome, claim) drop `AppBottomNav`. Every route sets its own
+Public pages (welcome, claim) drop `AppBottomNav`.
+
+Page changes animate with the View Transitions API: `onNavigate` in
+`+layout.svelte` starts one when
+[`isPageTransition`](../../../src/lib/utils/view-transition.utils.ts) says the
+pathname changed (query-only changes and `popstate` stay instant). What moves
+is set by the `vt-brand-header`, `vt-sheet` and `vt-bottom-nav` utilities in
+`app.css`, already applied by `BrandHeader`, `Sheet` and `BottomNav`: the
+header stays and cross-fades, the Sheet drops away and the next one rises, the
+nav holds still, and reduced motion turns it all into a short cross-fade. A new
+page gets the effect by composing those components; never give a second
+element on the same page one of those names. Every route sets its own
 localized title in `<svelte:head>` as `<title>{title} · {$i18n.layout.title}</title>`
 (for example [`deals/new/+page.svelte:135`](../../../src/routes/deals/new/+page.svelte));
 `<title>PandaMe</title>` in `app.html` is only the fallback. A new route keeps
