@@ -158,7 +158,7 @@ Canister IDs for deployed canisters are in
 | `escrow-error.utils` | `friendlyActionError(err, $i18n, token?)`: any action error to copy; `friendlyEscrowError(err, $i18n, token?)`: canister error to translated copy                                      |
 | `events.utils`       | `emit({ message, detail? })` for typed project events                                                                                                                                  |
 | `storage.utils`      | `get`, `set`, `del` over `localStorage`, browser-safe                                                                                                                                  |
-| `clipboard.utils`    | `copyToClipboard(text)`: returns `true` / `false`; the caller owns the feedback                                                                                                        |
+| `clipboard.utils`    | `copyToClipboard(text)`: Clipboard API, `execCommand` fallback; `true` / `false`, the caller owns the feedback                                                                         |
 | `image.utils`        | `fileToAvatarDataUrl`, `AvatarPipelineError`, `MAX_AVATAR_DATA_URL_BYTES`, `AvatarPipelineOptions`                                                                                     |
 | `avatar.utils`       | `defaultAvatarUrlForPrincipal`, `dicebearAvatarUrl` (hash of the principal, never the principal itself)                                                                                |
 
