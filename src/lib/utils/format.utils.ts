@@ -60,3 +60,9 @@ export const shortPrincipal = (principal: Principal | string): string => {
 
 	return `${text.slice(0, 5)}…${text.slice(-5)}`;
 };
+
+const BADGE_COUNT_MAX = 9;
+
+// A count badge reads `9+` past nine so it keeps its round shape.
+export const formatBadgeCount = (count: number): string =>
+	count > BADGE_COUNT_MAX ? `${BADGE_COUNT_MAX}+` : String(count);
