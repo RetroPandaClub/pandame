@@ -23,6 +23,14 @@
 	let dispute = $derived($disputesStore?.find(({ id }) => id === disputeId));
 	// On a disputed deal the dispute's deadlines decide, not the deal's expiry.
 	let disputeRow = $derived(dispute === undefined ? undefined : disputeDeadline(dispute, $i18n));
+	// A closed deal counts down nothing: its deadline is listed as a plain date.
+	let countdown = $derived(
+		closed
+			? undefined
+			: disputed
+				? disputeRow
+				: { label: $i18n.deals.row.expires, deadlineNs: deal.expires_at_ns }
+	);
 
 	// The list poll may not hold this dispute yet; the deadline row needs it now.
 	$effect(() => {
@@ -38,6 +46,7 @@
 
 		return ns === undefined ? undefined : nsToDate(ns);
 	});
+	let deadline = $derived(nsToDate(deal.expires_at_ns));
 	let closedAt = $derived.by(() => {
 		const ns = closedAtNs(deal);
 
@@ -46,17 +55,10 @@
 </script>
 
 <div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-xl border p-4">
-	{#if closed}
-		<!-- A closed deal has no deadline left; its closing date is listed below. -->
-	{:else if !disputed}
+	{#if countdown !== undefined}
 		<div class="flex items-baseline justify-between">
-			<dt class="text-body2 text-muted">{$i18n.deals.row.expires}</dt>
-			<dd><Countdown expiresAtNs={deal.expires_at_ns} /></dd>
-		</div>
-	{:else if disputeRow !== undefined}
-		<div class="flex items-baseline justify-between">
-			<dt class="text-body2 text-muted">{disputeRow.label}</dt>
-			<dd><Countdown expiresAtNs={disputeRow.deadlineNs} /></dd>
+			<dt class="text-body2 text-muted">{countdown.label}</dt>
+			<dd><Countdown expiresAtNs={countdown.deadlineNs} /></dd>
 		</div>
 	{/if}
 	<div class="flex items-baseline justify-between">
@@ -70,6 +72,14 @@
 			<dt class="text-body2 text-muted">{$i18n.detail.funded_at}</dt>
 			<dd class="text-body2 text-default">
 				<time datetime={fundedAt.toISOString()}>{fundedAt.toLocaleString()}</time>
+			</dd>
+		</div>
+	{/if}
+	{#if closed}
+		<div class="flex items-baseline justify-between">
+			<dt class="text-body2 text-muted">{$i18n.detail.deadline_at}</dt>
+			<dd class="text-body2 text-default">
+				<time datetime={deadline.toISOString()}>{deadline.toLocaleString()}</time>
 			</dd>
 		</div>
 	{/if}

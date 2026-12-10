@@ -192,7 +192,8 @@ route / component
   (`disputeDeadline`) instead of the deal's expiry, and the Disputed card
   shows the deal amount like the other tabs, with the arbitration fee on its
   own labelled row. A closed deal (`isTerminal`) shows no countdown:
-  `DealCard` and `DealDatesCard` show when it closed (`closedAtNs`) instead.
+  `DealCard` and `DealDatesCard` show when it closed (`closedAtNs`) instead,
+  and `DealDatesCard` keeps its original deadline as a plain "Deadline" date.
   `DealDatesCard` loads the dispute with `loadDispute`
   when `disputesStore` does not hold it yet.
   `/deals/[deal_id]/dispute` covers `open_dispute`, `submit_evidence`,

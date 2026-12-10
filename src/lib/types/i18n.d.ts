@@ -217,6 +217,7 @@ interface I18nDetail {
 	counterparty_recipient: string;
 	created_at: string;
 	funded_at: string;
+	deadline_at: string;
 	closed_at: string;
 	consent_payer: string;
 	consent_recipient: string;
