@@ -179,7 +179,8 @@ merges. It has no bypass list: nobody skips it, admins included.
   their own PRs need no review and everyone else's (people, Dependabot,
   release-please) need their approval, which stays valid after later
   pushes. Review threads must be resolved.
-- **Checks**: `checks-pass` green.
+- **Checks**: `checks-pass` green on a branch up to date with `main`
+  (update the branch with a merge, never a rebase).
 - **Queue**: every merge goes through the merge queue, squash only, up to 5
   entries per group, merged when all are green.
 
