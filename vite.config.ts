@@ -4,7 +4,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 const { version } = JSON.parse(readFileSync(resolve('package.json'), 'utf-8'));
 
@@ -25,6 +25,12 @@ export const kit: Config = {
 		$satellite: './src/satellite',
 		$root: './'
 	}
+};
+
+// rolldown's auto tsconfig lookup walks up past ours into a parent checkout (nested worktrees) and fails there.
+export const depsWithoutTsconfig: Plugin = {
+	name: 'deps-without-tsconfig',
+	configEnvironment: () => ({ optimizeDeps: { rolldownOptions: { tsconfig: false } } })
 };
 
 /**
@@ -57,7 +63,7 @@ const canisterIdsFromMapping = (mode: string): Record<string, string> => {
 };
 
 export default defineConfig(({ mode }) => ({
-	plugins: [sveltekit(kit), tailwindcss()],
+	plugins: [sveltekit(kit), tailwindcss(), depsWithoutTsconfig],
 	server: {
 		fs: {
 			allow: ['.']

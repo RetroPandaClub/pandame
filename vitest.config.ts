@@ -1,10 +1,10 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import type { UserConfig } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { kit } from './vite.config';
+import { depsWithoutTsconfig, kit } from './vite.config';
 
 export default defineConfig((): UserConfig => ({
-	plugins: [sveltekit(kit)],
+	plugins: [sveltekit(kit), depsWithoutTsconfig],
 	test: {
 		globals: true,
 		environment: 'jsdom',
