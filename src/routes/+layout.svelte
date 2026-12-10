@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { onNavigate, type OnNavigate } from '$app/navigation';
+	import { onNavigate } from '$app/navigation';
 	import Auth from '$lib/components/Auth.svelte';
 	import DealsLoader from '$lib/components/DealsLoader.svelte';
 	import DevAuth from '$lib/components/DevAuth.svelte';
 	import TokensLoader from '$lib/components/TokensLoader.svelte';
 	import { i18n } from '$lib/stores/i18n.store';
-	import { isPageTransition } from '$lib/utils/view-transition.utils';
+	import { pageTransitions } from '$lib/utils/view-transition.utils';
 	// eslint-disable-next-line import-x/no-relative-parent-imports
 	import '../app.css';
 
@@ -20,30 +20,7 @@
 		i18n.init();
 	});
 
-	let latestNavigation: OnNavigate | undefined;
-
-	// The View Transition snapshots the old page, then waits for the new one to render.
-	onNavigate((navigation) => {
-		latestNavigation = navigation;
-
-		if (!('startViewTransition' in document) || !isPageTransition(navigation)) {
-			return;
-		}
-
-		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
-				// A newer navigation (a quick back) started while the old page was being
-				// captured. SvelteKit does not recheck after `onNavigate`, so resolving
-				// would render this page over the newer one: leave it pending instead.
-				if (latestNavigation !== navigation) {
-					return;
-				}
-				resolve();
-				// Aborted by a newer navigation: nothing to wait for.
-				await navigation.complete.catch(() => undefined);
-			});
-		});
-	});
+	onNavigate(pageTransitions());
 </script>
 
 <!-- Mobile-first phone shell: edge-to-edge on phones, centered 420 px
