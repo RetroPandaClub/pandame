@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.0.7](https://github.com/RetroPandaClub/pandame/compare/v0.0.6...v0.0.7) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deals:** correct the create summary, wallet label, closed-deal dates and tab title ([#318](https://github.com/RetroPandaClub/pandame/issues/318)) ([73b7e03](https://github.com/RetroPandaClub/pandame/commit/73b7e03696cb47536e4188795a7bd3441bbe3e65))
+* **deals:** keep card actions out of the card link ([#317](https://github.com/RetroPandaClub/pandame/issues/317)) ([462d38c](https://github.com/RetroPandaClub/pandame/commit/462d38c4983e643bb31e76a45d9574fda8f825c5))
+* **deals:** keep the deal page in step with the canister and hide tip-only actions ([#300](https://github.com/RetroPandaClub/pandame/issues/300)) ([2112207](https://github.com/RetroPandaClub/pandame/commit/2112207c1fef2eb8588d6177cc48a3b7b2fe6415))
+* **dev:** update rolldown to 1.2.19 so dep pre-bundling starts in nested worktrees ([#301](https://github.com/RetroPandaClub/pandame/issues/301)) ([0b2d9d5](https://github.com/RetroPandaClub/pandame/commit/0b2d9d5a81851c3c5bba9e27c1e6bf3fd6f01986))
+* **i18n:** run the types generator with node and drop the unused accept copy ([#303](https://github.com/RetroPandaClub/pandame/issues/303)) ([2a6eb75](https://github.com/RetroPandaClub/pandame/commit/2a6eb75275ad5d33afa797003f0ee93cb719efa3))
+* **ui:** give icons a size so Safari draws them ([#316](https://github.com/RetroPandaClub/pandame/issues/316)) ([fa12c64](https://github.com/RetroPandaClub/pandame/commit/fa12c640af62594f113377e783c60d1176b03b5a))
+* **ui:** keep the sheet still under reduced motion ([#315](https://github.com/RetroPandaClub/pandame/issues/315)) ([23b6caf](https://github.com/RetroPandaClub/pandame/commit/23b6caf6d92b3b93fa4c1414dfdd2fe488a53b4e))
+
+
+### Documentation
+
+* **ai:** document the merge queue and who merges ([#319](https://github.com/RetroPandaClub/pandame/issues/319)) ([4c622c5](https://github.com/RetroPandaClub/pandame/commit/4c622c5e7affd1e0325d2c01f0fabb6e57f1659a))
+
+
+### Miscellaneous Chores
+
+* **github-actions:** bump actions/setup-node from 4.3.0 to 7.2.0 ([#304](https://github.com/RetroPandaClub/pandame/issues/304)) ([9145dad](https://github.com/RetroPandaClub/pandame/commit/9145dad3b48613f017e809ae00b7ef3589a3b3b8))
+* keep CHANGELOG.md out of prettier ([#320](https://github.com/RetroPandaClub/pandame/issues/320)) ([f517e6c](https://github.com/RetroPandaClub/pandame/commit/f517e6c55dd252818d5ac23f01a6b9e262e5a438))
+* **npm-deps-dev:** bump @eslint-community/eslint-utils from 4.9.1 to 4.10.1 ([#309](https://github.com/RetroPandaClub/pandame/issues/309)) ([c9cffdc](https://github.com/RetroPandaClub/pandame/commit/c9cffdc9d7266c8f52eecc216db4712c2ad24f09))
+* **npm-deps-dev:** bump @icp-sdk/icp-cli from 1.8.0 to 1.9.0 ([#310](https://github.com/RetroPandaClub/pandame/issues/310)) ([cca0ef4](https://github.com/RetroPandaClub/pandame/commit/cca0ef49e7c87eba02798c6cf1072eebb93b7aed))
+* **npm-deps-dev:** bump @jridgewell/resolve-uri from 3.1.2 to 3.1.3 ([#307](https://github.com/RetroPandaClub/pandame/issues/307)) ([eee852a](https://github.com/RetroPandaClub/pandame/commit/eee852afbad1fbe9da9d57beca3ea3302ddb7207))
+* **npm-deps-dev:** bump @types/estree from 1.0.9 to 1.0.11 ([#311](https://github.com/RetroPandaClub/pandame/issues/311)) ([25cd9de](https://github.com/RetroPandaClub/pandame/commit/25cd9deec3502366ae7967955af68a4ffd6796a9))
+* **npm-deps-dev:** bump semver from 7.8.0 to 7.8.6 ([#312](https://github.com/RetroPandaClub/pandame/issues/312)) ([e8e52c1](https://github.com/RetroPandaClub/pandame/commit/e8e52c1762b633c429d010d8f2b012dbf987c66e))
+* **npm-deps-dev:** bump the playwright-kit group across 1 directory with 2 updates ([10e6f88](https://github.com/RetroPandaClub/pandame/commit/10e6f88aa8a816dee6742e6e2bb4799bfcf5c27c))
+* **npm-deps-dev:** bump vite from 8.3.5 to 8.4.1 ([#306](https://github.com/RetroPandaClub/pandame/issues/306)) ([e379b75](https://github.com/RetroPandaClub/pandame/commit/e379b7549745f5d9bebeeeafd855d3cc381d2d3d))
+* **npm-deps-dev:** bump zimmerframe from 1.1.4 to 1.1.5 ([#313](https://github.com/RetroPandaClub/pandame/issues/313)) ([037ff53](https://github.com/RetroPandaClub/pandame/commit/037ff5389b35ffcfe108a8f7f38fcb6944e46874))
+* **npm-deps:** bump @dfinity/cbor from 0.2.3 to 0.2.4 ([#308](https://github.com/RetroPandaClub/pandame/issues/308)) ([65b4cd6](https://github.com/RetroPandaClub/pandame/commit/65b4cd6409416e9628591dc7b691a25478f819a6))
+
 ## [0.0.6](https://github.com/RetroPandaClub/pandame/compare/v0.0.5...v0.0.6) (2026-12-10)
 
 ### Features
