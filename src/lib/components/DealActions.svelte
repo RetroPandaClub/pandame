@@ -7,7 +7,6 @@
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
 	import {
-		acceptDeal,
 		cancelDeal,
 		consentDeal,
 		reclaimDeal,
@@ -30,9 +29,11 @@
 
 	interface Props {
 		deal: Deal;
+		/** Re-reads the deal after an action, so the buttons match the canister. */
+		onrefresh: () => void | Promise<void>;
 	}
 
-	let { deal }: Props = $props();
+	let { deal, onrefresh }: Props = $props();
 
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
@@ -78,10 +79,6 @@
 			mySignature === SignatureStates.Empty &&
 			!expired
 	);
-	// Tip-only entrypoint; bound recipients use `signYes` / `signNo`.
-	const canAccept = $derived(
-		!isBound && mySide === 'recipient' && status === DealStatuses.Funded && !expired
-	);
 	const canReclaim = $derived(mySide === 'payer' && status === DealStatuses.Funded && expired);
 	const canViewDispute = $derived(disputeId !== undefined);
 
@@ -97,12 +94,14 @@
 		} finally {
 			progress = false;
 		}
+
+		// Also after a failure: an `InvalidState` means the deal moved on without this page.
+		await onrefresh();
 	};
 
 	const onConsent = () => wrap('consentDeal', () => consentDeal({ deal }));
 	const onReject = () => wrap('rejectDeal', () => rejectDeal({ dealId: deal.id }));
 	const onCancel = () => wrap('cancelDeal', () => cancelDeal({ dealId: deal.id }));
-	const onAccept = () => wrap('acceptDeal', () => acceptDeal({ dealId: deal.id }));
 	const onSignYes = () => wrap('signYes', () => signYes({ dealId: deal.id }));
 	const onSignNo = () => wrap('signNo', () => signNo({ dealId: deal.id }));
 	const onReclaim = () => wrap('reclaimDeal', () => reclaimDeal({ dealId: deal.id }));
@@ -139,9 +138,6 @@
 		<Button variant="secondary" onclick={onSignNo} disabled={progress}>
 			{$i18n.deals.actions.reject_completion}
 		</Button>
-	{/if}
-	{#if canAccept}
-		<Button onclick={onAccept} disabled={progress}>{$i18n.deals.actions.accept}</Button>
 	{/if}
 	{#if canReclaim}
 		<Button onclick={onReclaim} disabled={progress}>
