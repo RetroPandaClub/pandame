@@ -18,7 +18,7 @@
 	type="button"
 	{onclick}
 	aria-label={ariaLabel ?? $i18n.core.text.back_to_dashboard}
-	class="text-default-inverse inline-flex h-[44px] w-[44px] items-center justify-center rounded-full transition-opacity hover:opacity-80 active:opacity-60"
+	class="text-default-inverse press-spring inline-flex h-[44px] w-[44px] items-center justify-center rounded-full hover:opacity-80 active:opacity-60"
 >
 	<span class="flex h-[24px] w-[24px] items-center justify-center">
 		<BackIcon />

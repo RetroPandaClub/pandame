@@ -31,10 +31,10 @@
 	{/if}
 
 	<div
-		class="text-link-purple shadow-bubble font-sans text-[16px] leading-[1.4] font-light {side ===
+		class="text-link-purple shadow-bubble motion-safe:animate-pop font-sans text-[16px] leading-[1.4] font-light {side ===
 		'bot'
-			? 'bg-bubble-bot rounded-tl-[50px] rounded-tr-[26px] rounded-br-[26px] rounded-bl-none pt-[20px] pr-[12px] pb-[14px] pl-[32px]'
-			: 'text-default-inverse bg-primary rounded-tl-[26px] rounded-tr-[50px] rounded-br-none rounded-bl-[26px] pt-[20px] pr-[32px] pb-[14px] pl-[12px]'} max-w-[78%]"
+			? 'bg-bubble-bot origin-bottom-left rounded-tl-[50px] rounded-tr-[26px] rounded-br-[26px] rounded-bl-none pt-[20px] pr-[12px] pb-[14px] pl-[32px]'
+			: 'text-default-inverse bg-primary origin-bottom-right rounded-tl-[26px] rounded-tr-[50px] rounded-br-none rounded-bl-[26px] pt-[20px] pr-[32px] pb-[14px] pl-[12px]'} max-w-[78%]"
 	>
 		{@render children()}
 	</div>

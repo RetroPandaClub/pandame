@@ -229,9 +229,90 @@
 			opacity: 1;
 		}
 	}
+
+	/* Spring: a damped spring (stiffness 260, damping 19) sampled every
+	 * 20 ms. It overshoots by about 10% and settles in 670 ms; kept small
+	 * because the app moves money. Pair `ease-spring` with `--spring-duration`. */
+	--ease-spring: linear(
+		0,
+		0.048,
+		0.163,
+		0.314,
+		0.476,
+		0.632,
+		0.77,
+		0.884,
+		0.971,
+		1.033,
+		1.073,
+		1.094,
+		1.1,
+		1.095,
+		1.084,
+		1.069,
+		1.053,
+		1.037,
+		1.023,
+		1.012,
+		1.003,
+		0.997,
+		0.993,
+		0.991,
+		0.99,
+		0.991,
+		0.992,
+		0.993,
+		0.995,
+		0.996,
+		0.998,
+		0.999,
+		1
+	);
+	--spring-duration: 670ms;
+	/* Pop animates `scale`, not `transform`, so a control that pops in can
+	 * still be pressed (`press-spring`) while it lands. */
+	--animate-pop: pop var(--spring-duration) var(--ease-spring) backwards;
+
+	@keyframes pop {
+		from {
+			opacity: 0;
+			scale: 0.6;
+		}
+		to {
+			opacity: 1;
+			scale: 1;
+		}
+	}
 }
 
 @custom-variant tall (@media (min-height: 800px));
+
+/* Press feedback: a pressed control sinks a little at once and springs
+ * back on release. Colours keep their short fade. */
+@utility press-spring {
+	transition:
+		transform var(--spring-duration) var(--ease-spring),
+		color 150ms,
+		background-color 150ms,
+		border-color 150ms,
+		opacity 150ms;
+
+	&:active:not(:disabled) {
+		transform: scale(0.95);
+		transition:
+			transform 80ms ease-out,
+			color 150ms,
+			background-color 150ms,
+			border-color 150ms,
+			opacity 150ms;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&:active:not(:disabled) {
+			transform: none;
+		}
+	}
+}
 
 @layer base {
 	/* ----------------------------------------------------------------
