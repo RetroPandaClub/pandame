@@ -16,7 +16,7 @@
 </script>
 
 <nav
-	class="bg-bg-elevated rounded-t-bottom-nav shadow-bottom-nav sticky bottom-0 z-30 mt-auto pb-[env(safe-area-inset-bottom)]"
+	class="bg-bg-elevated rounded-t-bottom-nav shadow-bottom-nav vt-bottom-nav sticky bottom-0 z-30 mt-auto pb-[env(safe-area-inset-bottom)]"
 	aria-label={ariaLabel}
 >
 	<div class="relative flex h-[75px] items-center justify-center">
