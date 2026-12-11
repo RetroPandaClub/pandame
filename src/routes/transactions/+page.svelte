@@ -305,10 +305,7 @@
 									</button>
 								{/if}
 							{:else}
-								<UploadCTA
-									label="Choose files to upload"
-									caption="Zip, Jpg or Pdf. Maximum files 10 MB"
-								/>
+								<UploadCTA label={$i18n.create.upload_cta} caption={$i18n.create.upload_caption} />
 							{/if}
 						{/snippet}
 					</DealCard>
