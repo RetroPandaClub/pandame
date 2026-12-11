@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RadioCardGroup from '$lib/components/RadioCardGroup.svelte';
 	import { Votes, type VoteName } from '$lib/enums/dispute';
 	import { i18n } from '$lib/stores/i18n.store';
 
@@ -50,33 +51,6 @@
 
 		return excludeAbstain ? all.filter((o) => o.id !== Votes.Abstain) : all;
 	});
-
-	const select = (id: VoteName) => () => {
-		if (disabled) {
-			return;
-		}
-		value = id;
-		onchange(id);
-	};
 </script>
 
-<div role="radiogroup" aria-label={ariaLabel} class="flex flex-col gap-2">
-	{#each options as option (option.id)}
-		{@const active = value === option.id}
-		<button
-			type="button"
-			role="radio"
-			aria-checked={active}
-			{disabled}
-			onclick={select(option.id)}
-			class="flex flex-col items-start gap-1 rounded-md border-[1.5px] px-4 py-3 text-left transition-colors {active
-				? 'border-primary-stroke bg-primary/10 text-default'
-				: 'border-border-soft bg-bg-elevated text-default hover:border-primary-stroke/60'} {disabled
-				? 'cursor-not-allowed opacity-60'
-				: ''}"
-		>
-			<span class="text-body1 font-bold">{option.title}</span>
-			<span class="text-body2 text-muted">{option.description}</span>
-		</button>
-	{/each}
-</div>
+<RadioCardGroup bind:value {options} {ariaLabel} {onchange} {disabled} />
