@@ -367,6 +367,8 @@
 		"dispute_reserve_required": "Could not pull your dispute reserve from your wallet. Make sure you have enough balance and try again.",
 		"creation_fee_required": "Could not pull the per-deal creation fee from your wallet. Make sure you have enough balance and try again.",
 		"unsupported_asset": "This settlement asset is not supported yet.",
-		"deal_expired": "This deal has expired: it can no longer be consented to, signed or claimed."
+		"deal_expired": "This deal has expired: it can no longer be consented to, signed or claimed.",
+		"missing_claim_code": "This link has no claim code. Ask the sender for the full claim link.",
+		"invalid_claim_code": "This claim code does not match the deal. Ask the sender for the full claim link."
 	}
 }

@@ -17,9 +17,11 @@ end-to-end (`e2e.yml`). The profiles canister has none yet; see
   reserved for Playwright.
 - **Today:** `src/lib/utils/{avatar,clipboard,deal,dispute,escrow-error,format,motion,storage,transactions,view-transition}.utils.spec.ts`,
   `src/lib/services/deal.services.spec.ts` (a service with its api
-  modules mocked) and `src/lib/services/deal-refresh.services.spec.ts`
+  modules mocked), `src/lib/services/deal-refresh.services.spec.ts`
   (timers and window events: `vi.useFakeTimers()`, `advanceTimersByTimeAsync`,
-  `document.visibilityState` spied).
+  `document.visibilityState` spied) and
+  `src/lib/canisters/escrow.canister.spec.ts` (a wrapper built with
+  `serviceOverride` / `certifiedServiceOverride`, so no agent or network).
   [`storage.utils.spec.ts`](../../../src/lib/utils/storage.utils.spec.ts) is
   the model: a hoisted `vi.mock('$app/env', …)`, one `describe` per
   module, nested per function, one `it` per behaviour.

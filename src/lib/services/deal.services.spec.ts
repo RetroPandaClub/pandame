@@ -6,6 +6,7 @@ import {
 	createAndFundDeal,
 	createDeposit,
 	creationFee,
+	getClaimableDeal,
 	inferCreateRole,
 	preApprovalAmount
 } from '$lib/services/deal.services';
@@ -143,6 +144,14 @@ describe('deal.services', () => {
 			expect(escrowApi.getFees).not.toHaveBeenCalled();
 		});
 
+		it('should leave the expiry policy to the canister default', async () => {
+			await createAndFundDeal({ amount, expires_at_ns: expiresAtNs, token: ICP_LEDGER });
+
+			expect(escrowApi.createDeal).toHaveBeenCalledWith(
+				expect.objectContaining({ params: expect.objectContaining({ expiry_policy: [] }) })
+			);
+		});
+
 		it('should approve a two-party deal from the live fee schedule', async () => {
 			await createAndFundDeal({
 				amount,
@@ -156,6 +165,31 @@ describe('deal.services', () => {
 				expect.objectContaining({
 					amount: preApprovalAmount({ role: 'payer-create', amount, ledgerFee, fees })
 				})
+			);
+		});
+	});
+
+	describe('getClaimableDeal', () => {
+		const preview = { id: 7n } as EscrowDid.ClaimableDealView;
+
+		beforeEach(() => {
+			vi.clearAllMocks();
+			vi.mocked(escrowApi.getClaimableDeal).mockResolvedValue(preview);
+		});
+
+		it('should pass the claim code from the share link', async () => {
+			await expect(getClaimableDeal({ dealId: 7n, claimCode: 'abc' })).resolves.toBe(preview);
+
+			expect(escrowApi.getClaimableDeal).toHaveBeenCalledWith(
+				expect.objectContaining({ dealId: 7n, claimCode: 'abc' })
+			);
+		});
+
+		it('should read the preview without a claim code', async () => {
+			await getClaimableDeal({ dealId: 7n });
+
+			expect(escrowApi.getClaimableDeal).toHaveBeenCalledWith(
+				expect.objectContaining({ dealId: 7n, claimCode: undefined })
 			);
 		});
 	});

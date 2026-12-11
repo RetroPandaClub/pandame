@@ -120,13 +120,14 @@ export interface AdminTreasuryWithdrawArgs {
  * | `Settled` / `Refunded` | non-abstain w/ majority | +1         | +1      | +1              |
  * | `Settled` / `Refunded` | non-abstain vs majority | +1         | +1      | +0              |
  * | `Settled` / `Refunded` | abstain                 | +1         | +0      | +0              |
- * | `NoQuorum`             | any (incl. non-abstain) | +1         | +0      | +0              |
+ * | replaced (new round)   | silent or abstain       | +1         | +0      | +0              |
  * | `Withdrawn`            | any                     | +1         | +0      | +0              |
  *
- * `NoQuorum` and `Withdrawn` deliberately don't update `voted` or
- * `with_majority` — there's no on-canister verdict against which to
- * score votes, and counting them would create a perverse incentive
- * to abstain on hard-to-quorum disputes.
+ * A round that ends without a majority resolves nothing: the
+ * arbitrators who did not vote are replaced and the panel votes
+ * again, so `voted` and `with_majority` move only once a majority
+ * decides. `Withdrawn` doesn't update them either: there's no
+ * on-canister verdict against which to score votes.
  *
  * `score` is computed via [`ArbitratorProfile::compute_score`] and is
  * `None` until `disputes_voted >= MIN_VOTES_FOR_SCORE`.
@@ -150,14 +151,14 @@ export interface ArbitratorProfile {
 	 */
 	score: [] | [number];
 	/**
-	 * Disputes the arbitrator submitted a non-abstain vote on, excluding
-	 * `NoQuorum` and `Withdrawn` outcomes.
+	 * Disputes the arbitrator submitted a non-abstain vote on and a
+	 * majority decided, excluding `Withdrawn` outcomes.
 	 */
 	disputes_voted: number;
 	/**
 	 * Disputes where the arbitrator's non-abstain vote matched the
-	 * eventual majority. `NoQuorum` / `Withdrawn` outcomes never
-	 * increment this counter.
+	 * eventual majority. `Withdrawn` outcomes never increment this
+	 * counter.
 	 */
 	disputes_with_majority: number;
 	/**
@@ -239,6 +240,11 @@ export interface ClaimableDealView {
 	 * Optional short title.
 	 */
 	title: [] | [string];
+	/**
+	 * The token as its ledger described it when the deal was created;
+	 * amounts are in its base units.
+	 */
+	token: TokenSnapshot;
 	/**
 	 * Settlement asset for this deal. Today always
 	 * [`Asset::Icrc`].
@@ -360,6 +366,13 @@ export interface CreateDealArgs {
 	 * Nanosecond UTC timestamp after which the deal expires and becomes reclaimable.
 	 */
 	expires_at_ns: bigint;
+	/**
+	 * What a missing settlement signature counts as when the deal
+	 * expires. Two-party deals only: a tip refuses anything but `None`
+	 * with `ValidationError`. `None` is `ReleaseToRecipient`, the rule
+	 * before this field existed.
+	 */
+	expiry_policy: [] | [ExpiryPolicy];
 }
 /**
  * Per-deal fee snapshot taken at `create_deal` time.
@@ -418,8 +431,10 @@ export interface DealFees {
 	 * actual transfer re-queries the live fee via
 	 * `ledger::fee`. Snapshotted so the audit trail can answer
 	 * "what was the user shown at create time?" even if the
-	 * ledger later changes its fee. Operator absorbs any drift
-	 * between create-time and runtime fees out of `escrow_fee`.
+	 * ledger later changes its fee. If it does, each transfer
+	 * takes the live fee out of the amount it sends, so the party
+	 * receiving it absorbs the difference; `escrow_fee` is
+	 * unaffected.
 	 */
 	ledger_fee_at_create: bigint;
 }
@@ -494,6 +509,11 @@ export interface DealView {
 	 */
 	updated_by: [] | [Principal];
 	/**
+	 * The token as its ledger described it when the deal was created;
+	 * amounts are in its base units.
+	 */
+	token: TokenSnapshot;
+	/**
 	 * Settlement asset for this deal. Today always
 	 * [`Asset::Icrc`]; the enum exists so future settlement
 	 * domains can be added without renaming this field.
@@ -566,6 +586,12 @@ export interface DealView {
 	 */
 	created_at_ns: bigint;
 	/**
+	 * Set while an expired deal waits for enough arbitrators to open
+	 * its dispute; see [`Deal::awaiting_arbitrators_since_ns`]. A
+	 * client shows it as "looking for arbitrators".
+	 */
+	awaiting_arbitrators_since_ns: [] | [bigint];
+	/**
 	 * Claim code for sharing via QR / link. Only visible to authorised
 	 * participants; never exposed in the public claimable view.
 	 */
@@ -600,6 +626,12 @@ export interface DealView {
 	 * Nanosecond UTC timestamp after which the deal expires.
 	 */
 	expires_at_ns: bigint;
+	/**
+	 * What a missing signature counts as at expiry; see
+	 * [`ExpiryPolicy`]. A client shows it to the counterparty before it
+	 * consents.
+	 */
+	expiry_policy: ExpiryPolicy;
 }
 /**
  * Admin-tunable dispute configuration. Lives nested in [`crate::types::state::Config`].
@@ -675,7 +707,6 @@ export interface DisputeConfig {
  * | ------------------------------------------------ | -------------------------- |
  * | `Settled { … }`                                  | `ArbitratedSettled`        |
  * | `Refunded { … }`                                 | `ArbitratedRefunded`       |
- * | `NoQuorum { … }`                                 | `ArbitratedRefunded` (no-quorum fallback) |
  * | `Withdrawn { agreed: ConcludedCorrectly }`       | `ArbitratedSettled`        |
  * | `Withdrawn { agreed: IncorrectlyConcluded }`     | `ArbitratedRefunded`       |
  */
@@ -695,8 +726,9 @@ export type DisputeOutcome =
 	  }
 	| {
 			/**
-			 * Voting deadline reached without enough non-abstain votes.
-			 * Falls back to refunding the payer (status quo ante).
+			 * A voting round ended without a majority. Never the outcome of a
+			 * resolved dispute: the tally returns it to start a new round, in
+			 * which the arbitrators who did not vote are replaced.
 			 */
 			NoQuorum: DisputeTally;
 	  }
@@ -753,6 +785,7 @@ export interface DisputeView {
 	voting_deadline_ns: bigint;
 	opened_at_ns: bigint;
 	evidence: Array<Evidence>;
+	replaced_arbitrators: Array<Principal>;
 	arbitration_fee: bigint;
 	panel: Array<PanelMember>;
 	phase: DisputePhase;
@@ -1016,8 +1049,10 @@ export type EscrowError =
 	| {
 			/**
 			 * The eligible arbitrator pool is too small to fill the configured
-			 * `panel_size`. Returned by `open_dispute` — the deal stays
+			 * `panel_size`. Returned by `open_dispute`: the deal stays
 			 * `Funded` so the caller can retry later or settle out-of-band.
+			 * At expiry the sweep marks the deal with
+			 * `awaiting_arbitrators_since_ns` and retries on every round.
 			 */
 			InsufficientArbitrators: { have: number; need: number };
 	  }
@@ -1098,6 +1133,36 @@ export interface Evidence {
 	 */
 	artefact_sha256: [] | [Uint8Array];
 }
+/**
+ * What a missing settlement signature counts as when a two-party deal
+ * expires. A signature a party did give always stands; the policy only
+ * fills in the one that is missing. Chosen by the creator at
+ * `create_deal` time and shown to the counterparty before it consents.
+ */
+export type ExpiryPolicy =
+	| {
+			/**
+			 * A missing signature counts as `Yes`: silence releases the funds
+			 * to the recipient. Suits deals where the recipient delivers and the
+			 * payer has to object in time.
+			 */
+			ReleaseToRecipient: null;
+	  }
+	| {
+			/**
+			 * A missing signature leaves the decision to a panel: one answer
+			 * against silence, or silence on both sides, opens a dispute.
+			 */
+			OpenDispute: null;
+	  }
+	| {
+			/**
+			 * A missing signature counts as `No`: silence never releases the
+			 * funds. Both silent refunds the payer; one `Yes` against silence
+			 * opens a dispute.
+			 */
+			RefundToPayer: null;
+	  };
 /**
  * Public, read-only snapshot of the canister's current fee schedule.
  *
@@ -1353,7 +1418,8 @@ export interface ReliabilityView {
  * Drives the settlement tally (see `services::deals::tally_signatures`).
  *
  * - `Empty`: no decision yet. Default for both parties when the deal becomes `Funded`. At expiry,
- * any `Empty` signature is treated as `Yes` for tally purposes (silence = release).
+ * an `Empty` signature is filled in as the deal's [`ExpiryPolicy`] says (by default `Yes`:
+ * silence = release).
  * - `Yes`: the party affirms the deal completed correctly off-chain. Both parties on `Yes` →
  * `Settled` (release to recipient).
  * - `No`: the party affirms the deal did NOT complete correctly. Both parties on `No` → `Aborted`
@@ -1397,6 +1463,19 @@ export interface SubmitEvidenceArgs {
 export interface SupportedStandard {
 	url: string;
 	name: string;
+}
+/**
+ * The deal token as its ledger described it when the deal was
+ * created. A ledger can change its symbol, name, decimals and fee over
+ * its life; the snapshot keeps what the parties saw when they agreed.
+ * Amounts on the deal are always in the ledger's base units, which
+ * stay what the ledger moves whatever these values become. The
+ * create-time fee is in `DealFees::ledger_fee_at_create`.
+ */
+export interface TokenSnapshot {
+	decimals: number;
+	name: string;
+	symbol: string;
 }
 /**
  * Outcome of `update_config`. `Ok` on successful validation +
@@ -1624,12 +1703,15 @@ export interface _SERVICE {
 	 */
 	get_arbitrator: ActorMethod<[Principal], [] | [ArbitratorProfile]>;
 	/**
-	 * Reduced public view for claim/share-link pages.
-	 * Returns limited info (no payer, no claim code, no internal fields). Any
-	 * authenticated caller may query this — authorization is intentionally open
-	 * so a not-yet-bound recipient can preview the deal before accepting.
+	 * Reduced view for claim/share-link pages: limited info (no payer, no
+	 * claim code, no internal fields). The deal's creator and parties may
+	 * read it; anyone else must pass the deal's claim code, which the share
+	 * link carries, so a not-yet-bound recipient can preview the deal before
+	 * accepting. Without it: `MissingClaimCode`; a wrong one:
+	 * `InvalidClaimCode`. `claim_code` is a trailing `opt`, so callers that
+	 * omit it still decode.
 	 */
-	get_claimable_deal: ActorMethod<[bigint], GetClaimableDealResult>;
+	get_claimable_deal: ActorMethod<[bigint, [] | [string]], GetClaimableDealResult>;
 	/**
 	 * Returns the full deal view for an authorised participant.
 	 *
@@ -1763,11 +1845,11 @@ export interface _SERVICE {
 	/**
 	 * Returns per-token metadata for each requested token ID.
 	 *
-	 * Each deal's metadata includes `icrc7:name`, `escrow:status`,
-	 * `escrow:payer`, `escrow:amount`, `escrow:asset_kind`,
-	 * `escrow:asset`, and other deal-specific fields. ICRC deals
-	 * additionally surface the bare ledger principal under the
-	 * legacy `escrow:token_ledger` key for indexer back-compat.
+	 * Open to any caller, so each deal's metadata holds only what a wallet
+	 * needs to show the token: `icrc7:name`, `escrow:status`,
+	 * `escrow:asset_kind`, `escrow:asset`, `escrow:token_symbol` and, for
+	 * ICRC deals, the legacy `escrow:token_ledger` key. Parties, amount,
+	 * title and note are served only by `get_deal` / `list_my_deals`.
 	 * Unknown IDs produce `None` in the result vector.
 	 */
 	icrc7_token_metadata: ActorMethod<[Array<bigint>], Array<[] | [Array<[string, Value]>]>>;

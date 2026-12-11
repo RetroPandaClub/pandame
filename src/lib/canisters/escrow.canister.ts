@@ -176,13 +176,18 @@ export class EscrowCanister extends Canister<EscrowService> {
 
 	getClaimableDeal = async ({
 		dealId,
+		claimCode,
 		...queryParams
 	}: {
 		dealId: bigint;
+		claimCode?: string;
 	} & QueryParams): Promise<EscrowDid.ClaimableDealView> => {
 		const { get_claimable_deal } = this.caller(queryParams);
 
-		return unwrap(await get_claimable_deal(dealId), 'get claimable deal');
+		return unwrap(
+			await get_claimable_deal(dealId, claimCode === undefined ? [] : [claimCode]),
+			'get claimable deal'
+		);
 	};
 
 	getEscrowAccount = async ({

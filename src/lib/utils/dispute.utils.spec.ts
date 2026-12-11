@@ -37,6 +37,7 @@ const baseDispute = (overrides: Partial<Dispute> = {}): Dispute => ({
 	phase: { Evidence: null },
 	evidence: [],
 	panel: [],
+	replaced_arbitrators: [],
 	payer_withdraw_proposal: [],
 	recipient_withdraw_proposal: [],
 	outcome: [],
