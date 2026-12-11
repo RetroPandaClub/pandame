@@ -288,7 +288,7 @@
 				{/if}
 				<dt class="font-sans font-medium">{$i18n.create.summary_total}</dt>
 				<dd class="text-right font-sans font-semibold">
-					{shown(totalAmount) ?? '—'}
+					{shown(totalAmount) ?? $i18n.deals.row.none}
 				</dd>
 			</dl>
 		</section>

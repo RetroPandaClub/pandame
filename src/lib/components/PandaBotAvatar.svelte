@@ -16,7 +16,7 @@
 </script>
 
 <!--
-  Disc fill `#e0e2ff` is intentional — slightly bluer than
+  Disc fill `#e0e2ff` is intentional: slightly bluer than
   `--color-primary-light` so the disc reads as a halo against the
   purple header rather than melting into it.
 -->

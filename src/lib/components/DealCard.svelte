@@ -24,7 +24,7 @@
 		href?: string;
 		/** Optional bottom-of-card snippet (e.g. Approve / Decline). */
 		actions?: Snippet;
-		/** Show the dispute panel size — the consenting party should see it before tapping Approve. */
+		/** Show the dispute panel size: the consenting party should see it before tapping Approve. */
 		showPanelSize?: boolean;
 	}
 

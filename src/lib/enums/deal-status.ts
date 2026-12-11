@@ -25,13 +25,13 @@ export const TERMINAL_DEAL_STATUSES: readonly DealStatusName[] = [
 	DealStatuses.ArbitratedRefunded
 ];
 
-// "Released to recipient" bucket — drives card colour + success icon.
+// "Released to recipient" bucket: drives card colour + success icon.
 export const SETTLED_DEAL_STATUSES: readonly DealStatusName[] = [
 	DealStatuses.Settled,
 	DealStatuses.ArbitratedSettled
 ];
 
-// "Returned to payer" bucket — `Aborted` (both parties signed `No`)
+// "Returned to payer" bucket: `Aborted` (both parties signed `No`)
 // reads the same to the user as expiry- or arbitrated-refund.
 export const REFUNDED_DEAL_STATUSES: readonly DealStatusName[] = [
 	DealStatuses.Refunded,

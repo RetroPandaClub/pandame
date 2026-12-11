@@ -24,7 +24,7 @@ export const WEEK_IN_NANOSECONDS = 7n * DAY_IN_NANOSECONDS;
 // Internet Identity
 //
 // The identity provider is the `@icp-sdk/auth` default, https://id.ai
-// (Internet Identity 2.0) — the same one the Juno SDK defaulted to, so
+// (Internet Identity 2.0), the same one the Juno SDK defaulted to, so
 // principals are unchanged. II 2.0 is also what provides One-Click sign-in
 // with Google, Apple and Microsoft.
 

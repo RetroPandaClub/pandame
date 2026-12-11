@@ -7,7 +7,7 @@
 </script>
 
 <!--
-  Info icon — outlined circle, vertical bar, dot. The bar uses
+  Info icon: outlined circle, vertical bar, dot. The bar uses
   `currentColor` for stroke; the dot uses `currentColor` fill.
 -->
 <svg

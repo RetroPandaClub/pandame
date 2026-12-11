@@ -341,7 +341,7 @@
 			{error ?? $i18n.dispute.deal_not_found}
 		</p>
 	{:else if dispute === undefined}
-		<!-- No dispute attached yet — open-dispute CTA. -->
+		<!-- No dispute attached yet: open-dispute CTA. -->
 		<p class="text-body1 text-default">{$i18n.dispute.intro}</p>
 
 		<div class="border-warning/40 bg-warning/10 flex flex-col gap-2 rounded-md border p-4">

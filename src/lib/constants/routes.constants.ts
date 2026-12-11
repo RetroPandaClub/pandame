@@ -8,7 +8,7 @@ export const CLAIM_ROUTE = (deal_id: bigint, claim_code: string): string =>
 	`/claim/${deal_id}?code=${encodeURIComponent(claim_code)}`;
 
 /**
- * Absolute URL for sharing — uses `window.location.origin` so links work
+ * Absolute URL for sharing. Uses `window.location.origin` so links work
  * across staging / production satellite hosts without hard-coded domains.
  */
 export const SHARE_URL = (deal_id: bigint, claim_code: string): string => {

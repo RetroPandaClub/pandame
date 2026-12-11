@@ -37,7 +37,7 @@ const initDisputes = (): DisputesStore => {
 };
 
 /**
- * Disputes the caller is involved with — payer / recipient on the
+ * Disputes the caller is involved with: payer / recipient on the
  * parent deal, or arbitrator on the panel. Mirrors `dealsStore` shape
  * for symmetry; populated by `list_my_disputes` from the
  * Transactions / Profile pages.

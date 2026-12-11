@@ -24,13 +24,13 @@
 </script>
 
 <!-- Mobile-first phone shell: edge-to-edge on phones, centered 420 px
-     "device frame" on tablet / desktop. Pages render directly inside —
+     "device frame" on tablet / desktop. Pages render directly inside:
      no global hero, footer or chrome. The inner frame uses `w-full`
      so it reliably fills its allotted width (rather than collapsing to
-     the intrinsic width of flex children — which would skip absolute
+     the intrinsic width of flex children, which would skip absolute
      content like the welcome panda artwork). -->
 <!-- Bottom safe-area is owned by the BottomNav (logged-in routes) or
-     the page footer (WelcomeScreen) — adding it to the wash too makes
+     the page footer (WelcomeScreen); adding it to the wash too makes
      the page taller than the viewport on iOS, which is where the
      few-pixel scroll on the home screen was coming from. -->
 <div class="bg-bg-soft flex min-h-[100dvh] justify-center">

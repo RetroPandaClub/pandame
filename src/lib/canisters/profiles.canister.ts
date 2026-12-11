@@ -9,7 +9,7 @@ import { Canister, createServices, type QueryParams } from '@dfinity/utils';
 import type { Principal } from '@icp-sdk/core/principal';
 
 /**
- * The profiles canister — what used to be the satellite's `profiles` Datastore
+ * The profiles canister: what used to be the satellite's `profiles` Datastore
  * collection. Same access model: publicly readable, writable only by the owner.
  */
 export class ProfilesCanister extends Canister<ProfilesService> {

@@ -4,7 +4,7 @@
 </script>
 
 <!--
-  Single-viewport screen — `h-[100dvh] overflow-hidden` so it never
+  Single-viewport screen: `h-[100dvh] overflow-hidden` so it never
   scrolls. The middle row owns `flex-1 min-h-0` so the artwork
   absorbs slack on tall phones and shrinks rather than overflowing
   on short ones.

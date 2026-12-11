@@ -15,6 +15,6 @@ export type SignatureKey = keyof EscrowDid.Signature;
 // `unknown` covers callers who aren't a party (e.g. public claim preview).
 export type DealSide = 'payer' | 'recipient' | 'unknown';
 
-// `settled` / `refunded` collapse their `Arbitrated…` counterparts —
+// `settled` / `refunded` collapse their `Arbitrated…` counterparts:
 // the user shouldn't have to know how the deal reached its terminal state.
 export type DealFilter = 'all' | 'active' | 'settled' | 'refunded' | 'cancelled' | 'disputed';

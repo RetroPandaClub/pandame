@@ -5,16 +5,16 @@
  *
  * Three palettes:
  *  - Brand purple   (`#6200EE` header / hero, `#632AE8` button stroke /
- *                   secondary, `#D5C4F9` light variant) — CTAs, headings,
+ *                   secondary, `#D5C4F9` light variant): CTAs, headings,
  *                   chips, sheet headers.
- *  - Brand green    (`#1DBB8E` success / positive, `#29E8B1` light) —
+ *  - Brand green    (`#1DBB8E` success / positive, `#29E8B1` light):
  *                   confirmations, Arbitrator role chrome.
  *  - Neutral surfaces + a "Blu Night" body-text colour.
  *
  * Three font families (matched to design system usage):
- *  - Poppins   — primary copy, headings, button labels.
- *  - Inter     — form labels, summary rows, dense numeric copy.
- *  - Roboto    — vote-quorum picker numbers + sub-labels (only).
+ *  - Poppins: primary copy, headings, button labels.
+ *  - Inter: form labels, summary rows, dense numeric copy.
+ *  - Roboto: vote-quorum picker numbers + sub-labels (only).
  *
  * App code should always reach for the **semantic** tokens
  * (`bg-primary`, `text-default`, `border-soft`, `font-sans`,
@@ -104,7 +104,7 @@
 @theme {
 	--color-*: initial;
 
-	/* Static (theme-independent) base tokens — never override. */
+	/* Static (theme-independent) base tokens: never override. */
 	--color-inherit: inherit;
 	--color-transparent: transparent;
 	--color-current: currentColor;
@@ -116,7 +116,7 @@
 	 * blocks below override them at runtime so theme switching works
 	 * without a rebuild. */
 
-	/* Brand — purple. `primary` is the header / hero / hover purple;
+	/* Brand: purple. `primary` is the header / hero / hover purple;
 	 * `primary-stroke` is the slightly darker purple used as the
 	 * canonical CTA fill and as the active-input border on the
 	 * Create-Deal screen; `shape-primary` is a lighter variant
@@ -127,7 +127,7 @@
 	--color-primary-light: #d5c4f9;
 	--color-shape-primary: #8558ed;
 
-	/* Brand — green (success / positive / Arbitrator chrome) */
+	/* Brand: green (success / positive / Arbitrator chrome) */
 	--color-success: #1dbb8e;
 	--color-success-light: #29e8b1;
 
@@ -141,11 +141,11 @@
 	--color-bg-soft: #f4eefb;
 	--color-bg-inverse: #191c32;
 
-	/* Surfaces — chat */
+	/* Surfaces: chat */
 	--color-bubble-bot: #ececec;
 	--color-chat-bot-disc: #e0e2ff;
 
-	/* Text — "Blu Night" + variants */
+	/* Text: "Blu Night" + variants */
 	--color-default: #191c32;
 	--color-default-inverse: #ffffff;
 	--color-muted: #6b6884;
@@ -157,7 +157,7 @@
 	--color-border-soft: #ece5fb;
 	--color-border-strong: #632ae8;
 
-	/* Typography — three families. `font-sans` is the default body /
+	/* Typography: three families. `font-sans` is the default body /
 	 * heading face. `font-serif-ui` (Inter) is reserved for form
 	 * labels, summary rows, and dense numeric copy that reads better
 	 * with Inter's tighter rhythm. `font-numeric` (Roboto) is reserved
@@ -171,16 +171,16 @@
 		'Roboto', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-	/* Type scale — modular scale (base 16, ratio 1.25). */
-	--text-xxs: 0.625rem; /* 10 px — micro captions ("Maximum files 10 MB") */
+	/* Type scale: modular scale (base 16, ratio 1.25). */
+	--text-xxs: 0.625rem; /* 10 px: micro captions ("Maximum files 10 MB") */
 	--text-xxs--line-height: 1.49;
-	--text-body2: 0.8125rem; /* 13 px — body small */
+	--text-body2: 0.8125rem; /* 13 px: body small */
 	--text-body2--line-height: 1.32;
-	--text-body1: 1rem; /* 16 px — body */
+	--text-body1: 1rem; /* 16 px: body */
 	--text-body1--line-height: 1.4;
-	--text-h6: 1.25rem; /* 20 px — BrandHeader title, section headings */
+	--text-h6: 1.25rem; /* 20 px: BrandHeader title, section headings */
 	--text-h6--line-height: 1;
-	--text-h5: 1.5625rem; /* 25 px — sub-hero copy */
+	--text-h5: 1.5625rem; /* 25 px: sub-hero copy */
 	--text-h5--line-height: 1.2;
 	--text-h4: 1.9375rem; /* 31 px */
 	--text-h4--line-height: 1.32;
@@ -191,23 +191,23 @@
 	--text-h1: 3.8125rem; /* 61 px */
 	--text-h1--line-height: 1.6;
 
-	/* Form label — 16 px / 19 px line-height. Used by `FormField`,
+	/* Form label: 16 px / 19 px line-height. Used by `FormField`,
 	 * `ProfileFieldRow`, and the inline section headings on the
 	 * Create-Deal screen. Other one-off pixel sizes inline as
 	 * `text-[12px]` / `text-[14px]` / `text-[15px]` at the call site. */
 	--text-label: 1rem; /* 16 px */
 	--text-label--line-height: 1.19; /* 19 px */
 
-	/* Radius — design-system tokens. Theme-independent. */
-	--radius-sm: 0.5rem; /* 8 px — also the canonical input radius */
-	--radius-input: 0.5rem; /* 8 px — alias for clarity */
+	/* Radius: design-system tokens. Theme-independent. */
+	--radius-sm: 0.5rem; /* 8 px: also the canonical input radius */
+	--radius-input: 0.5rem; /* 8 px: alias for clarity */
 	--radius-md: 0.75rem; /* 12 px */
 	--radius-lg: 1rem; /* 16 px */
-	--radius-xl: 1.25rem; /* 20 px — Tabs container outer */
-	--radius-tab: 1.4375rem; /* 23 px — Tabs active pill */
-	--radius-button: 1.375rem; /* 22 px — canonical CTA */
-	--radius-bottom-nav: 0.875rem; /* 14 px — BottomNav top corners */
-	--radius-sheet: 2.5rem; /* 40 px — Sheet top corners (the white card sliding over the header) */
+	--radius-xl: 1.25rem; /* 20 px: Tabs container outer */
+	--radius-tab: 1.4375rem; /* 23 px: Tabs active pill */
+	--radius-button: 1.375rem; /* 22 px: canonical CTA */
+	--radius-bottom-nav: 0.875rem; /* 14 px: BottomNav top corners */
+	--radius-sheet: 2.5rem; /* 40 px: Sheet top corners (the white card sliding over the header) */
 	--radius-pill: 9999px; /* reserved for chips / badges */
 
 	/* Shadows. */
@@ -353,7 +353,7 @@
 	}
 
 	/* ----------------------------------------------------------------
-	 * Dark theme — placeholder. Fill the values to enable.
+	 * Dark theme: placeholder. Fill the values to enable.
 	 * ---------------------------------------------------------------- */
 	[data-theme='dark'] {
 		color-scheme: dark;

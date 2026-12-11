@@ -13,7 +13,7 @@ export const MAX_AVATAR_DATA_URL_BYTES = 340_000;
 export interface AvatarPipelineOptions {
 	/** Longest side, in CSS pixels. Defaults to 512 (sharp on 4× DPR). */
 	maxSize?: number;
-	/** JPEG quality 0..1. Defaults to 0.85 — visually lossless for avatars. */
+	/** JPEG quality 0..1. Defaults to 0.85, visually lossless for avatars. */
 	quality?: number;
 	/** Output mime type. Only `image/jpeg` / `image/webp` make sense here. */
 	mimeType?: string;

@@ -21,7 +21,7 @@
 	);
 </script>
 
-<!-- Active vs inactive is conveyed by colour only — `text-primary`
+<!-- Active vs inactive is conveyed by colour only: `text-primary`
      when on that route, `text-default` otherwise. -->
 <BottomNav ariaLabel={$i18n.nav.aria_label}>
 	{#snippet left()}

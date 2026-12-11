@@ -110,7 +110,7 @@
 				: undefined
 	});
 
-	// `undefined` when the viewer isn't a party (public preview) — the
+	// `undefined` when the viewer isn't a party (public preview); the
 	// card just won't expose any inline actions.
 	const myConsentOf = (deal: Deal) => {
 		const side = sideOf(deal, principal);
@@ -305,10 +305,7 @@
 									</button>
 								{/if}
 							{:else}
-								<UploadCTA
-									label="Choose files to upload"
-									caption="Zip, Jpg or Pdf — Maximum files 10 MB"
-								/>
+								<UploadCTA label={$i18n.create.upload_cta} caption={$i18n.create.upload_caption} />
 							{/if}
 						{/snippet}
 					</DealCard>

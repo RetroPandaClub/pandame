@@ -71,7 +71,7 @@
 		mySide !== 'unknown' && status === DealStatuses.Created && myConsent !== ConsentStates.Rejected
 	);
 	const canCancel = $derived(mySide !== 'unknown' && status === DealStatuses.Created);
-	// Hidden after signing — re-signing is legal but latest-wins UX is confusing.
+	// Hidden after signing: re-signing is legal but latest-wins UX is confusing.
 	const canSign = $derived(
 		isBound &&
 			mySide !== 'unknown' &&

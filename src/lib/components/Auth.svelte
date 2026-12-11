@@ -6,7 +6,7 @@
 	import { ensureProfile } from '$lib/services/profile.services';
 	import { profileStore } from '$lib/stores/profile.store';
 
-	// Skip the session restore under `?dev=1` — it would resolve to "signed
+	// Skip the session restore under `?dev=1`: it would resolve to "signed
 	// out" and clobber the mock user `DevAuth` injected.
 	const isDevBypass = (): boolean => {
 		if (!dev || !browser) {

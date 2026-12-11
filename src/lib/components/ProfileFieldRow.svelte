@@ -67,7 +67,7 @@
   commit / cancel. Buttons use `onmousedown.preventDefault` so a
   tap on them doesn't trigger the input's `blur` first and swallow
   the click. `editable={false}` disables the click target and hides
-  the pencil — used for read-only rows.
+  the pencil, used for read-only rows.
 -->
 <div class="flex items-center justify-between" role="group" aria-label={ariaLabel ?? label}>
 	<label

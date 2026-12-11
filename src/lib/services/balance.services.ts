@@ -7,7 +7,7 @@ import { mapTokenMetadata } from '@icp-sdk/canisters/ledger/icrc';
 
 /**
  * Fetch the caller's balance on the given ledger (defaults to the active
- * settlement ledger — see `SETTLEMENT_LEDGER`). Subaccount-less account:
+ * settlement ledger, see `SETTLEMENT_LEDGER`). Subaccount-less account:
  * Internet Identity always uses the principal's default subaccount in
  * this app.
  */
