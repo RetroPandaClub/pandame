@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.8](https://github.com/RetroPandaClub/pandame/compare/v0.0.7...v0.0.8) (2026-12-11)
+
+
+### Features
+
+* **claim:** pass the claim code to the claim preview ([#324](https://github.com/RetroPandaClub/pandame/issues/324)) ([c4c5d0b](https://github.com/RetroPandaClub/pandame/commit/c4c5d0b8ac7084ba92aff566c0cb0f1e846ff3ba))
+* **escrow:** follow the escrow's new expiry and dispute rules ([#325](https://github.com/RetroPandaClub/pandame/issues/325)) ([2a5954c](https://github.com/RetroPandaClub/pandame/commit/2a5954cc6246a781d7cfc93bff39e33d5fe4e525))
+
+
+### Bug Fixes
+
+* **transactions:** reopen the tab the user left when coming back ([#321](https://github.com/RetroPandaClub/pandame/issues/321)) ([55478bb](https://github.com/RetroPandaClub/pandame/commit/55478bbad3659b097ce4d9c94418da676a8b391f))
+* **ui:** keep a quick back from showing the page it left ([#322](https://github.com/RetroPandaClub/pandame/issues/322)) ([8c98892](https://github.com/RetroPandaClub/pandame/commit/8c988928bb6ed06ffca4654db09646ebdb1298d4))
+
 ## [0.0.7](https://github.com/RetroPandaClub/pandame/compare/v0.0.6...v0.0.7) (2026-12-10)
 
 
