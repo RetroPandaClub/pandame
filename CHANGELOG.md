@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.9](https://github.com/RetroPandaClub/pandame/compare/v0.0.8...v0.0.9) (2026-12-11)
+
+
+### Features
+
+* **deals:** show each deal in the token it was created in ([#329](https://github.com/RetroPandaClub/pandame/issues/329)) ([e140bdc](https://github.com/RetroPandaClub/pandame/commit/e140bdc5b1ce27769235ad13d27893d4551063a9))
+
+
+### Bug Fixes
+
+* **a11y:** read accessibility labels from the translations ([#328](https://github.com/RetroPandaClub/pandame/issues/328)) ([750961c](https://github.com/RetroPandaClub/pandame/commit/750961cd4720a6cbe338b452d6f354d6538f80e5))
+* **copy:** replace long dashes with plain punctuation ([#327](https://github.com/RetroPandaClub/pandame/issues/327)) ([7b949d2](https://github.com/RetroPandaClub/pandame/commit/7b949d254b5033cb04aa6a56287cfd89dad44951))
+* **disputes:** say that abstaining can get an arbitrator replaced ([#326](https://github.com/RetroPandaClub/pandame/issues/326)) ([07e48e4](https://github.com/RetroPandaClub/pandame/commit/07e48e4e0781eaaee7e0b53b97f2abcd5ddc754b))
+
 ## [0.0.8](https://github.com/RetroPandaClub/pandame/compare/v0.0.7...v0.0.8) (2026-12-11)
 
 
