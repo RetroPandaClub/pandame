@@ -110,10 +110,11 @@ interface I18nDispute {
 	field_voting_deadline: string;
 	field_resolved_at: string;
 	field_opened_by: string;
+	new_round_title: string;
+	new_round_description: string;
 	resolved_title: string;
 	outcome_settled: string;
 	outcome_refunded: string;
-	outcome_no_quorum: string;
 	outcome_withdrawn_settled: string;
 	outcome_withdrawn_refunded: string;
 	tally_cc: string;
@@ -158,6 +159,8 @@ interface I18nDispute {
 	panel_pending: string;
 	panel_no_vote: string;
 	panel_paid: string;
+	panel_replaced_title: string;
+	panel_replaced_description: string;
 }
 
 interface I18nArbitrator {
@@ -234,6 +237,21 @@ interface I18nDetail {
 	panel_size: string;
 	panel_size_value: string;
 	panel_size_default: string;
+}
+
+interface I18nExpiry_policy {
+	label: string;
+	aria_label: string;
+	create_hint: string;
+	release_title: string;
+	release_description: string;
+	refund_title: string;
+	refund_description: string;
+	dispute_title: string;
+	dispute_description: string;
+	awaiting_title: string;
+	awaiting_description: string;
+	awaiting_since: string;
 }
 
 interface I18nProfile {
@@ -406,6 +424,7 @@ interface I18n {
 	arbitrator: I18nArbitrator;
 	admin: I18nAdmin;
 	detail: I18nDetail;
+	expiry_policy: I18nExpiry_policy;
 	profile: I18nProfile;
 	wallet: I18nWallet;
 	logout_confirm: I18nLogout_confirm;

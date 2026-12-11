@@ -12,6 +12,7 @@
 	import CopyablePrincipal from '$lib/components/CopyablePrincipal.svelte';
 	import DealActions from '$lib/components/DealActions.svelte';
 	import DealDatesCard from '$lib/components/DealDatesCard.svelte';
+	import DealExpiryCard from '$lib/components/DealExpiryCard.svelte';
 	import DealStatusIcon from '$lib/components/DealStatusIcon.svelte';
 	import Money from '$lib/components/Money.svelte';
 	import ShareLinkModal from '$lib/components/ShareLinkModal.svelte';
@@ -198,6 +199,8 @@
 		</div>
 
 		<DealDatesCard {deal} />
+
+		<DealExpiryCard {deal} />
 
 		<div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-xl border p-4">
 			<div class="flex items-baseline justify-between">

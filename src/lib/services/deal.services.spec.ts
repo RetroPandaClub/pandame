@@ -144,8 +144,42 @@ describe('deal.services', () => {
 			expect(escrowApi.getFees).not.toHaveBeenCalled();
 		});
 
-		it('should leave the expiry policy to the canister default', async () => {
-			await createAndFundDeal({ amount, expires_at_ns: expiresAtNs, token: ICP_LEDGER });
+		it('should leave the expiry policy to the canister default when none is picked', async () => {
+			await createAndFundDeal({
+				amount,
+				expires_at_ns: expiresAtNs,
+				token: ICP_LEDGER,
+				recipient: Principal.anonymous()
+			});
+
+			expect(escrowApi.createDeal).toHaveBeenCalledWith(
+				expect.objectContaining({ params: expect.objectContaining({ expiry_policy: [] }) })
+			);
+		});
+
+		it('should send the expiry policy the creator of a two-party deal picked', async () => {
+			await createAndFundDeal({
+				amount,
+				expires_at_ns: expiresAtNs,
+				token: ICP_LEDGER,
+				payer: Principal.anonymous(),
+				expiryPolicy: 'OpenDispute'
+			});
+
+			expect(escrowApi.createDeal).toHaveBeenCalledWith(
+				expect.objectContaining({
+					params: expect.objectContaining({ expiry_policy: [{ OpenDispute: null }] })
+				})
+			);
+		});
+
+		it('should send no expiry policy on a tip, which the canister would refuse', async () => {
+			await createAndFundDeal({
+				amount,
+				expires_at_ns: expiresAtNs,
+				token: ICP_LEDGER,
+				expiryPolicy: 'RefundToPayer'
+			});
 
 			expect(escrowApi.createDeal).toHaveBeenCalledWith(
 				expect.objectContaining({ params: expect.objectContaining({ expiry_policy: [] }) })

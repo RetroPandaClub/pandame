@@ -6,6 +6,7 @@ export type ClaimableDeal = EscrowDid.ClaimableDealView;
 
 export type DealError = EscrowDid.EscrowError;
 export type FeeSchedule = EscrowDid.FeesView;
+export type ExpiryPolicy = EscrowDid.ExpiryPolicy;
 
 export type DealStatusKey = keyof EscrowDid.DealStatus;
 export type ConsentKey = keyof EscrowDid.Consent;

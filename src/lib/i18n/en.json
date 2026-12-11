@@ -100,10 +100,11 @@
 		"field_voting_deadline": "Voting closes in",
 		"field_resolved_at": "Resolved",
 		"field_opened_by": "Opened by",
+		"new_round_title": "New voting round",
+		"new_round_description": "The last round ended without a majority, so the panel votes again until the new voting deadline. Arbitrators who did not vote or abstained were replaced; the votes already cast still count.",
 		"resolved_title": "Dispute resolved",
 		"outcome_settled": "The panel ruled in favour of the recipient — funds released.",
 		"outcome_refunded": "The panel ruled in favour of the payer — funds refunded.",
-		"outcome_no_quorum": "The panel didn't reach quorum — funds refunded to the payer (status quo).",
 		"outcome_withdrawn_settled": "Both parties agreed to release the funds to the recipient.",
 		"outcome_withdrawn_refunded": "Both parties agreed to refund the funds to the payer.",
 		"tally_cc": "Concluded Correctly",
@@ -128,7 +129,7 @@
 		"vote_abstain_title": "Abstain",
 		"vote_abstain_description": "Decline to vote on this dispute (still counts toward your panel-assignment record).",
 		"finalize_title": "Finalize",
-		"finalize_description": "The voting window has closed. Anyone can finalize to tally the votes, settle the deal, and pay out arbitrators.",
+		"finalize_description": "The voting window has closed. Anyone can finalize to tally the votes. With a majority the deal settles and the arbitrators are paid; without one a new voting round starts, with the arbitrators who did not vote replaced.",
 		"finalize_cta": "Finalize dispute",
 		"evidence_section_title": "Evidence",
 		"evidence_empty": "No evidence has been submitted yet.",
@@ -147,7 +148,9 @@
 		"panel_title": "Arbitration panel",
 		"panel_pending": "no vote yet",
 		"panel_no_vote": "did not vote",
-		"panel_paid": "paid"
+		"panel_paid": "paid",
+		"panel_replaced_title": "Replaced arbitrators",
+		"panel_replaced_description": "Taken off the panel for not voting in a round. None of them is drawn again for this dispute."
 	},
 	"arbitrator": {
 		"title": "Profile",
@@ -221,6 +224,20 @@
 		"panel_size": "Dispute panel size",
 		"panel_size_value": "{n} arbitrators (locked at create)",
 		"panel_size_default": "Canister default at dispute time"
+	},
+	"expiry_policy": {
+		"label": "At expiry",
+		"aria_label": "What happens at expiry",
+		"create_hint": "Decides what a missing signature counts as when the deal expires. A signature already given always stands, and your counterparty sees this choice before consenting.",
+		"release_title": "Release to the recipient",
+		"release_description": "Silence counts as a yes: if nobody objects by the expiry, the recipient gets the funds. A no against silence goes to arbitrators.",
+		"refund_title": "Refund the payer",
+		"refund_description": "Silence counts as a no: if nobody confirms by the expiry, the payer gets the funds back. A yes against silence goes to arbitrators.",
+		"dispute_title": "Ask arbitrators",
+		"dispute_description": "Any silence at the expiry sends the deal to a panel of arbitrators, who decide where the funds go.",
+		"awaiting_title": "Looking for arbitrators",
+		"awaiting_description": "The deal expired without the parties agreeing, and there are not enough arbitrators yet to fill its panel. The funds stay held, the escrow tries again every few minutes with the same panel size, and the dispute opens as soon as enough arbitrators are registered.",
+		"awaiting_since": "Waiting since"
 	},
 	"profile": {
 		"title": "Profile",
@@ -347,7 +364,7 @@
 	},
 	"claim": {
 		"title": "Claim your deal",
-		"missing_code": "No claim code in the URL — if this deal is bound to your principal you can still accept it; otherwise ask the sender for the full link.",
+		"missing_code": "No claim code in the URL. If this deal is bound to your principal you can still accept it; otherwise ask the sender for the full link.",
 		"signin_title": "Sign in to continue",
 		"signin_description": "PandaMe needs to know your principal before it can release the funds to you.",
 		"load_error_title": "Couldn't load this deal",
