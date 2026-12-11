@@ -5,7 +5,6 @@
 	import Countdown from '$lib/components/Countdown.svelte';
 	import DealStatusIcon from '$lib/components/DealStatusIcon.svelte';
 	import Money from '$lib/components/Money.svelte';
-	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { i18n } from '$lib/stores/i18n.store';
 	import { userStore } from '$lib/stores/user.store';
 	import type { Deal } from '$lib/types/deal';
@@ -13,6 +12,7 @@
 		closedAtNs,
 		dealStatus,
 		dealTitle,
+		dealToken,
 		isTerminal,
 		sideOf,
 		signedAmount
@@ -45,6 +45,7 @@
 	});
 
 	let amount = $derived(signedAmount(deal, mySide));
+	let token = $derived(dealToken(deal));
 
 	function parsePrincipal(text: string | undefined): Principal | undefined {
 		if (text === undefined || text.length === 0) {
@@ -70,9 +71,9 @@
 
 	<div class="flex items-baseline justify-between px-[18px] pt-[14px]">
 		<span class="text-default font-sans text-[16px] font-medium">
-			{$settlementToken?.name ?? ''}
+			{token.name}
 		</span>
-		<Money {amount} colorize signed size="md" />
+		<Money {amount} {token} colorize signed size="md" />
 	</div>
 
 	{#if !closed}

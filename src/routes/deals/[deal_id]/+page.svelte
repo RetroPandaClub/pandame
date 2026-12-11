@@ -17,7 +17,6 @@
 	import Money from '$lib/components/Money.svelte';
 	import ShareLinkModal from '$lib/components/ShareLinkModal.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
-	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { DealStatuses, SignatureStates, type SignatureState } from '$lib/enums/deal-status';
 	import { watchDeal, type DealWatch } from '$lib/services/deal-refresh.services';
@@ -30,6 +29,7 @@
 		consentState,
 		dealStatus,
 		dealTitle,
+		dealToken,
 		isClaimableTip,
 		sideOf,
 		signatureState
@@ -191,11 +191,12 @@
 	{:else if deal === undefined}
 		<p class="text-body2 text-muted" aria-live="polite">{$i18n.detail.loading}</p>
 	{:else}
+		{@const token = dealToken(deal)}
 		<div
 			class="border-border-soft bg-bg-soft flex items-center justify-between rounded-xl border p-4"
 		>
-			<span class="text-body1 text-default font-semibold">{$settlementToken?.name ?? ''}</span>
-			<Money amount={deal.amount} size="lg" />
+			<span class="text-body1 text-default font-semibold">{token.name}</span>
+			<Money amount={deal.amount} {token} size="lg" />
 		</div>
 
 		<DealDatesCard {deal} />

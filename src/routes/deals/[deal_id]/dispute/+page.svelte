@@ -17,7 +17,6 @@
 	import EvidenceList from '$lib/components/EvidenceList.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import VotePicker from '$lib/components/VotePicker.svelte';
-	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { DisputePhases, type VoteName } from '$lib/enums/dispute';
 	import { getDeal } from '$lib/services/deal.services';
@@ -34,7 +33,7 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, DealSide } from '$lib/types/deal';
 	import type { Dispute } from '$lib/types/dispute';
-	import { sideOf } from '$lib/utils/deal.utils';
+	import { dealToken, sideOf } from '$lib/utils/deal.utils';
 	import {
 		disputePhase,
 		isOnPanel,
@@ -369,9 +368,7 @@
 			<div class="flex items-baseline justify-between">
 				<dt class="text-body2 text-muted">{$i18n.dispute.field_arbitration_fee}</dt>
 				<dd class="text-body2 text-default">
-					{$settlementToken === undefined
-						? '—'
-						: formatTokenAmount(dispute.arbitration_fee, $settlementToken)}
+					{formatTokenAmount(dispute.arbitration_fee, dealToken(deal))}
 				</dd>
 			</div>
 			<div class="flex items-baseline justify-between">

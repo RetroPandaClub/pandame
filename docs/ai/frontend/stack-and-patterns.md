@@ -171,6 +171,13 @@ route / component
   change, so they are read from it: `TokensLoader` fills `tokensStore` at
   start and components read `$settlementToken`, which is `undefined` until the
   ledger answers. New ledgers are added in `tokens.constants.ts`, nowhere else.
+- **Deal token:** an existing deal shows its amounts in the token it was
+  created in, not the settlement token: `dealToken(deal)` in
+  [`deal.utils.ts`](../../../src/lib/utils/deal.utils.ts) joins the deal's
+  `token` snapshot (symbol, name, decimals at create time) with the ledger id
+  from its `asset`, and is passed as `token` to `Money` or `formatTokenAmount`
+  (deal cards, deal, claim and dispute pages, `DisputeCard` when the deal is
+  known).
 - **Funding:** tips fund inside `create_deal` (the amount only, no reserve
   and no creation fee); two-party deals fund in `create_deal` and
   `consent_deal`. Every create and every consent that deposits needs an
