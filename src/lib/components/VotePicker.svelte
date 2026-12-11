@@ -5,6 +5,7 @@
 
 	interface Props {
 		value: VoteName | undefined;
+		ariaLabel: string;
 		onchange?: (next: VoteName) => void;
 		/**
 		 * The `withdraw_dispute` boundary rejects `Abstain` proposals
@@ -12,15 +13,14 @@
 		 * Hide it from the picker when the picker drives a withdraw flow.
 		 */
 		excludeAbstain?: boolean;
-		ariaLabel?: string;
 		disabled?: boolean;
 	}
 
 	let {
 		value = $bindable(undefined),
+		ariaLabel,
 		onchange = () => {},
 		excludeAbstain = false,
-		ariaLabel = 'Vote choice',
 		disabled = false
 	}: Props = $props();
 

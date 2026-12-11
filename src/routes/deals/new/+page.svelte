@@ -197,7 +197,7 @@
 
 	<Tabs
 		bind:value={mode}
-		ariaLabel="Deal direction"
+		ariaLabel={$i18n.create.mode_aria}
 		tabs={[
 			{ id: 'pay', label: $i18n.create.mode_pay },
 			{ id: 'receive', label: $i18n.create.mode_receive }

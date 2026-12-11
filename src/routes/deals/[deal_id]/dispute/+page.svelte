@@ -469,7 +469,11 @@
 					</div>
 				</dl>
 
-				<VotePicker bind:value={withdrawProposal} excludeAbstain ariaLabel="Withdraw proposal" />
+				<VotePicker
+					bind:value={withdrawProposal}
+					excludeAbstain
+					ariaLabel={$i18n.dispute.withdraw_picker_aria}
+				/>
 
 				<div class="flex flex-wrap items-center gap-2">
 					<Button onclick={onWithdraw} disabled={progress || withdrawProposal === undefined}>
@@ -497,7 +501,7 @@
 					</p>
 				{/if}
 
-				<VotePicker bind:value={voteChoice} ariaLabel="Cast vote" />
+				<VotePicker bind:value={voteChoice} ariaLabel={$i18n.dispute.vote_picker_aria} />
 
 				<Button onclick={onCastVote} disabled={progress || voteChoice === undefined}>
 					{myCastVote === undefined ? $i18n.dispute.vote_cast_cta : $i18n.dispute.vote_change_cta}

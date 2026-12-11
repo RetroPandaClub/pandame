@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 
 	interface Props {
+		ariaLabel: string;
 		left?: Snippet;
 		right?: Snippet;
 		/**
@@ -9,10 +10,9 @@
 		 * floating frame that breaks out the top of the nav.
 		 */
 		center?: Snippet;
-		ariaLabel?: string;
 	}
 
-	let { left, right, center, ariaLabel = 'Primary navigation' }: Props = $props();
+	let { ariaLabel, left, right, center }: Props = $props();
 </script>
 
 <nav
