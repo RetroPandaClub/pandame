@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Backdrop from '$lib/components/Backdrop.svelte';
+	import { i18n } from '$lib/stores/i18n.store';
 
 	interface Props {
 		open: boolean;
@@ -36,7 +37,7 @@
 					<h2 class="text-xl font-bold">{title}</h2>
 					<button
 						type="button"
-						aria-label="Close"
+						aria-label={$i18n.core.text.close}
 						onclick={onclose}
 						class="hover:text-primary active:text-primary/80"
 					>

@@ -217,7 +217,7 @@
 	<Tabs
 		bind:value={tab}
 		onchange={rememberTab}
-		ariaLabel="Transaction status"
+		ariaLabel={$i18n.transactions.tabs_aria}
 		tabs={[
 			tabOf(TransactionsTabs.Pending, $i18n.transactions.tab_pending),
 			tabOf(TransactionsTabs.Active, $i18n.transactions.tab_active),

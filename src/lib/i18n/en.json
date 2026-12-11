@@ -3,6 +3,7 @@
 		"text": {
 			"copy": "Copy",
 			"copied": "Copied!",
+			"close": "Close",
 			"copy_principal_aria": "Copy your principal to clipboard",
 			"copy_principal_value_aria": "Copy principal {principal}",
 			"done": "Done",
@@ -33,6 +34,7 @@
 	},
 	"home": {
 		"title": "Home",
+		"reply_choices_aria": "Reply choices",
 		"chip_hello": "Hello!",
 		"chip_new_deal": "New Deal",
 		"chip_see_deal": "See Deal",
@@ -62,7 +64,8 @@
 		"filter_settled": "Settled",
 		"filter_refunded": "Refunded",
 		"filter_disputed": "Disputed",
-		"filter_cancelled": "Cancelled"
+		"filter_cancelled": "Cancelled",
+		"filter_cycle_aria": "Cycle history filter"
 	},
 	"transactions": {
 		"title": "Transactions",
@@ -70,6 +73,7 @@
 		"tab_active": "Active",
 		"tab_disputed": "Disputed",
 		"tab_count": "{label}, {count}",
+		"tabs_aria": "Transaction status",
 		"empty_title": "Nothing to show here",
 		"empty_pending": "Deals awaiting acceptance — yours or the other party's — will appear here.",
 		"empty_active": "Funded deals in progress — awaiting both parties to confirm completion — will appear here.",
@@ -117,9 +121,11 @@
 		"withdraw_none": "Not set",
 		"withdraw_propose_cta": "Propose",
 		"withdraw_retract_cta": "Retract",
+		"withdraw_picker_aria": "Withdraw proposal",
 		"vote_title": "Cast your vote",
 		"vote_description": "Voting is latest-wins until the deadline. Pick the outcome you believe the evidence supports.",
 		"vote_current_label": "Your current vote:",
+		"vote_picker_aria": "Cast vote",
 		"vote_cast_cta": "Cast vote",
 		"vote_change_cta": "Change vote",
 		"vote_cc_title": "Concluded Correctly",
@@ -288,6 +294,7 @@
 	"deals": {
 		"empty_title": "No deals yet",
 		"empty_description": "Create your first escrow deal to lock funds against a recipient or share a tip link.",
+		"list_aria": "Your deals",
 		"row": {
 			"amount": "Amount",
 			"recipient": "Recipient",
@@ -324,6 +331,7 @@
 		"submitting": "Creating…",
 		"mode_pay": "Pay",
 		"mode_receive": "Receive",
+		"mode_aria": "Deal direction",
 		"payer_wallet_label": "Payer wallet",
 		"recipient_wallet_label": "Recipient wallet",
 		"currency_label": "Currency",
@@ -338,7 +346,7 @@
 		"panel_slow_title": "Less fast",
 		"panel_slow_subtitle": "More discussed",
 		"panel_aria_label": "Dispute panel size",
-		"panel_votes_unit": "votes",
+		"panel_option_aria": "{title}: {votes} votes",
 		"summary_label": "Summary",
 		"summary_amount": "Amount",
 		"summary_fee": "Deposit fee",

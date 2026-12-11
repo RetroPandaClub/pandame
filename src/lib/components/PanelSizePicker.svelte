@@ -89,7 +89,9 @@
 			type="button"
 			role="radio"
 			aria-checked={active}
-			aria-label={`${option.title} — ${option.votes} ${$i18n.create.panel_votes_unit}`}
+			aria-label={$i18n.create.panel_option_aria
+				.replace('{title}', option.title)
+				.replace('{votes}', String(option.votes))}
 			{disabled}
 			onclick={select(option.votes)}
 			class="font-numeric relative flex shrink-0 items-center justify-center transition-opacity {disabled

@@ -13,11 +13,11 @@
 	interface Props {
 		tabs: readonly Tab[];
 		value: T;
+		ariaLabel: string;
 		onchange?: (next: T) => void;
-		ariaLabel?: string;
 	}
 
-	let { tabs, value = $bindable(), onchange = () => {}, ariaLabel = 'Tabs' }: Props = $props();
+	let { tabs, value = $bindable(), ariaLabel, onchange = () => {} }: Props = $props();
 
 	let selectedIndex = $derived(tabs.findIndex((tab) => tab.id === value));
 

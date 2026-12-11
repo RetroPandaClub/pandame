@@ -46,7 +46,7 @@
 	let visibleDeals = $derived(($dealsStore ?? []).filter((deal) => matches(deal, filter)));
 </script>
 
-<section class="flex flex-col gap-3" aria-label="Your deals">
+<section class="flex flex-col gap-3" aria-label={$i18n.deals.list_aria}>
 	{#if !$dealsLoaded}
 		<DealListSkeleton />
 	{:else if visibleDeals.length === 0}

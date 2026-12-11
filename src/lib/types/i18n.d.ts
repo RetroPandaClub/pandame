@@ -6,6 +6,7 @@ interface I18nCore {
 	text: {
 		copy: string;
 		copied: string;
+		close: string;
 		copy_principal_aria: string;
 		copy_principal_value_aria: string;
 		done: string;
@@ -40,6 +41,7 @@ interface I18nNav {
 
 interface I18nHome {
 	title: string;
+	reply_choices_aria: string;
 	chip_hello: string;
 	chip_new_deal: string;
 	chip_see_deal: string;
@@ -71,6 +73,7 @@ interface I18nHistory {
 	filter_refunded: string;
 	filter_disputed: string;
 	filter_cancelled: string;
+	filter_cycle_aria: string;
 }
 
 interface I18nTransactions {
@@ -79,6 +82,7 @@ interface I18nTransactions {
 	tab_active: string;
 	tab_disputed: string;
 	tab_count: string;
+	tabs_aria: string;
 	empty_title: string;
 	empty_pending: string;
 	empty_active: string;
@@ -127,9 +131,11 @@ interface I18nDispute {
 	withdraw_none: string;
 	withdraw_propose_cta: string;
 	withdraw_retract_cta: string;
+	withdraw_picker_aria: string;
 	vote_title: string;
 	vote_description: string;
 	vote_current_label: string;
+	vote_picker_aria: string;
 	vote_cast_cta: string;
 	vote_change_cta: string;
 	vote_cc_title: string;
@@ -306,6 +312,7 @@ interface I18nLogout_confirm {
 interface I18nDeals {
 	empty_title: string;
 	empty_description: string;
+	list_aria: string;
 	row: {
 		amount: string;
 		recipient: string;
@@ -343,6 +350,7 @@ interface I18nCreate {
 	submitting: string;
 	mode_pay: string;
 	mode_receive: string;
+	mode_aria: string;
 	payer_wallet_label: string;
 	recipient_wallet_label: string;
 	currency_label: string;
@@ -357,7 +365,7 @@ interface I18nCreate {
 	panel_slow_title: string;
 	panel_slow_subtitle: string;
 	panel_aria_label: string;
-	panel_votes_unit: string;
+	panel_option_aria: string;
 	summary_label: string;
 	summary_amount: string;
 	summary_fee: string;
