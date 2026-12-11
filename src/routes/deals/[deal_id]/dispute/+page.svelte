@@ -11,6 +11,7 @@
 	import Button from '$lib/components/Button.svelte';
 	import CopyablePrincipal from '$lib/components/CopyablePrincipal.svelte';
 	import Countdown from '$lib/components/Countdown.svelte';
+	import DisputePanelCard from '$lib/components/DisputePanelCard.svelte';
 	import DisputePhaseBadge from '$lib/components/DisputePhaseBadge.svelte';
 	import EvidenceForm from '$lib/components/EvidenceForm.svelte';
 	import EvidenceList from '$lib/components/EvidenceList.svelte';
@@ -44,7 +45,7 @@
 		voteName,
 		withdrawnVote
 	} from '$lib/utils/dispute.utils';
-	import { formatTokenAmount, nsToDate } from '$lib/utils/format.utils';
+	import { formatTokenAmount } from '$lib/utils/format.utils';
 
 	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
 
@@ -303,6 +304,12 @@
 		return fromNullable(dispute.outcome);
 	});
 	let tally = $derived.by(() => (outcome === undefined ? undefined : tallyOf(outcome)));
+	// Seats change hands only when a round ends without a majority.
+	let newRound = $derived.by(() => {
+		const replaced = dispute?.replaced_arbitrators ?? [];
+
+		return phase !== DisputePhases.Resolved && replaced.length > 0;
+	});
 	let withdrawnAgreed = $derived.by(() =>
 		outcome === undefined ? undefined : withdrawnVote(outcome)
 	);
@@ -387,6 +394,16 @@
 			</div>
 		</div>
 
+		{#if newRound}
+			<div
+				class="border-warning/40 bg-warning/10 flex flex-col gap-2 rounded-md border p-4"
+				role="status"
+			>
+				<h2 class="text-body1 text-default font-bold">{$i18n.dispute.new_round_title}</h2>
+				<p class="text-body2 text-default">{$i18n.dispute.new_round_description}</p>
+			</div>
+		{/if}
+
 		<!-- ── Resolved outcome ──────────────────────────────────────────── -->
 		{#if phase === DisputePhases.Resolved && outcome !== undefined}
 			<div
@@ -401,11 +418,9 @@
 						{$i18n.dispute.outcome_settled}
 					{:else if outcomeName(outcome) === 'Refunded'}
 						{$i18n.dispute.outcome_refunded}
-					{:else if outcomeName(outcome) === 'NoQuorum'}
-						{$i18n.dispute.outcome_no_quorum}
 					{:else if withdrawnAgreed !== undefined && voteName(withdrawnAgreed) === 'ConcludedCorrectly'}
 						{$i18n.dispute.outcome_withdrawn_settled}
-					{:else}
+					{:else if withdrawnAgreed !== undefined}
 						{$i18n.dispute.outcome_withdrawn_refunded}
 					{/if}
 				</p>
@@ -519,34 +534,7 @@
 			{/if}
 		</div>
 
-		<!-- ── Panel summary ─────────────────────────────────────────────── -->
-		<div class="border-border-soft bg-bg-elevated flex flex-col gap-2 rounded-md border p-4">
-			<h2 class="text-body1 text-default font-bold">{$i18n.dispute.panel_title}</h2>
-			<ul class="flex flex-col gap-2">
-				{#each dispute.panel as member, idx (member.principal.toText())}
-					{@const memberVote = fromNullable(member.vote)}
-					{@const paidAt = fromNullable(member.paid_at_ns)}
-					<li class="text-body2 text-default flex items-center justify-between">
-						<span class="font-mono">
-							{idx + 1}. <CopyablePrincipal principal={member.principal} />
-						</span>
-						<span class="text-muted">
-							{#if memberVote !== undefined}
-								{voteName(memberVote)}
-							{:else if phase === DisputePhases.Resolved}
-								{$i18n.dispute.panel_no_vote}
-							{:else}
-								{$i18n.dispute.panel_pending}
-							{/if}
-							{#if paidAt !== undefined}
-								·
-								<time datetime={nsToDate(paidAt).toISOString()}>{$i18n.dispute.panel_paid}</time>
-							{/if}
-						</span>
-					</li>
-				{/each}
-			</ul>
-		</div>
+		<DisputePanelCard {dispute} {phase} />
 
 		{#if error !== undefined}
 			<p
