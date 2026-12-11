@@ -96,7 +96,6 @@ export const isFullyConsented = (
 	consentState(deal.payer_consent) === ConsentStates.Accepted &&
 	consentState(deal.recipient_consent) === ConsentStates.Accepted;
 
-// From the caller's point of view: + when funds flow in, - when out.
 // What the deal shows its amounts in: the symbol, name and decimals its ledger had at create time, so a later ledger change or another selected token does not restate it.
 export const dealToken = ({
 	token,
@@ -106,6 +105,7 @@ export const dealToken = ({
 	...token
 });
 
+// From the caller's point of view: + when funds flow in, - when out.
 export const signedAmount = (deal: Pick<Deal, 'amount'>, side: DealSide): bigint =>
 	side === 'payer' ? -deal.amount : deal.amount;
 

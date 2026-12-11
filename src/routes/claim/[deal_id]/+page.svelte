@@ -131,7 +131,10 @@
 			>
 				<div class="flex items-baseline justify-between">
 					<dt class="text-body2 text-muted">{$i18n.deals.row.amount}</dt>
-					<dd><Money amount={claimed.amount} token={dealToken(claimed)} size="lg" /></dd>
+					<dd class="flex items-baseline gap-2">
+						<span class="text-body2 text-muted">{dealToken(claimed).name}</span>
+						<Money amount={claimed.amount} token={dealToken(claimed)} size="lg" />
+					</dd>
 				</div>
 				<div class="flex items-baseline justify-between">
 					<dt class="text-body2 text-muted">{$i18n.claim.status_field}</dt>
@@ -161,7 +164,10 @@
 			<dl class="border-border-soft flex flex-col gap-2 border-t pt-3">
 				<div class="flex items-baseline justify-between">
 					<dt class="text-body2 text-muted">{$i18n.deals.row.amount}</dt>
-					<dd><Money amount={preview.amount} token={dealToken(preview)} size="lg" /></dd>
+					<dd class="flex items-baseline gap-2">
+						<span class="text-body2 text-muted">{dealToken(preview).name}</span>
+						<Money amount={preview.amount} token={dealToken(preview)} size="lg" />
+					</dd>
 				</div>
 				<div class="flex items-baseline justify-between">
 					<dt class="text-body2 text-muted">{$i18n.deals.row.expires}</dt>
