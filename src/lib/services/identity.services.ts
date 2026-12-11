@@ -9,7 +9,7 @@ export const getIdentity = async (): Promise<Identity | undefined> =>
 export const getIdentityOrAnonymous = async (): Promise<Identity> =>
 	(await getIdentity()) ?? new AnonymousIdentity();
 
-// Throws if not signed in — call from authenticated paths only.
+// Throws if not signed in; call from authenticated paths only.
 export const safeGetIdentityOnce = async (): Promise<Identity> => {
 	const identity = await getIdentity();
 

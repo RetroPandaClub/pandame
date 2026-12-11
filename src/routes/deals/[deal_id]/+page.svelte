@@ -102,7 +102,7 @@
 	// Every deal carries a claim code, but only an open tip can still be claimed.
 	let canShareClaim = $derived(deal !== undefined && isClaimableTip(deal, $clockStore));
 	// `panel_size` is `Option<u32>` on `DealView` (verbatim from
-	// `Deal.panel_size`) — `Some(n)` means the creator pinned `n` at
+	// `Deal.panel_size`): `Some(n)` means the creator pinned `n` at
 	// `create_deal` time; `None` means "use whatever
 	// `DisputeConfig.panel_size` is current at `open_dispute`". We
 	// surface both shapes so the counterparty sees the committed term

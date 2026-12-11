@@ -16,9 +16,9 @@
 		ariaDescribedby?: string;
 		ariaLabel?: string;
 		/**
-		 * `default`: 1.5 px solid light-purple border — the resting
+		 * `default`: 1.5 px solid light-purple border, the resting
 		 * state for every form input.
-		 * `active`: 1 px solid primary-stroke border — the highlighted
+		 * `active`: 1 px solid primary-stroke border, the highlighted
 		 * variant used by the Amount/Currency input on the
 		 * Create-Deal screen.
 		 */

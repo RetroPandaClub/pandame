@@ -12,10 +12,10 @@
 	let { src, alt = '', fallback = '', size = 'md', ariaLabel }: Props = $props();
 
 	// Each named size matches a real avatar archetype:
-	//   sm: 32 px — status dot / inline thumbnail
-	//   md: 48 px — BrandHeader trailing
-	//   lg: 76 px — bot avatar inside a chat bubble
-	//   xl: 122 px — big profile avatar overlapping the header seam
+	//   sm: 32 px, status dot / inline thumbnail
+	//   md: 48 px, BrandHeader trailing
+	//   lg: 76 px, bot avatar inside a chat bubble
+	//   xl: 122 px, big profile avatar overlapping the header seam
 	const SIZE: Record<Size, string> = {
 		sm: 'h-8 w-8 text-body2',
 		md: 'h-12 w-12 text-body1',

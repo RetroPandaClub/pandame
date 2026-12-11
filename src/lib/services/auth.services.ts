@@ -10,7 +10,7 @@ import type { Identity } from '@icp-sdk/core/agent';
  *
  * Replaces `signIn` / `signOut` / `onAuthStateChange` from `@junobuild/core`.
  * The delegation is a plain Internet Identity delegation against this app's
- * origin — the same thing the Juno SDK obtained, from the same provider — so
+ * origin (the same thing the Juno SDK obtained, from the same provider), so
  * the principal the satellite sees, and therefore every existing document, is
  * unchanged.
  *
@@ -119,8 +119,8 @@ export const signOut = async (): Promise<void> => {
  * call silently got no identity.
  *
  * Never rejects. Callers invoke this from `onMount` and from event handlers,
- * where a rejection would surface as an unhandled promise rejection and —
- * worse — leave the store in its initial `undefined` ("not known yet") state,
+ * where a rejection would surface as an unhandled promise rejection and,
+ * worse, leave the store in its initial `undefined` ("not known yet") state,
  * which guards wait on forever. Anything that goes wrong reading the
  * delegation (blocked or unavailable IndexedDB, a corrupt entry) means we
  * cannot prove the user is signed in, so the safe answer is `null`.

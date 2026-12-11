@@ -19,7 +19,7 @@ type SignInAuthClientOptions = Pick<
  *
  * This replaces the session handling that `@junobuild/core` used to do behind
  * `signIn` / `signOut` / `onAuthStateChange`. The resulting delegation is an
- * ordinary II delegation, so the principal the satellite sees is unchanged —
+ * ordinary II delegation, so the principal the satellite sees is unchanged:
  * existing users keep their documents.
  *
  * Modelled on the equivalent provider in `oisy-wallet`.
@@ -75,7 +75,7 @@ export class AuthClientProvider {
 	/**
 	 * Clears any stored key and delegation before building a fresh client.
 	 *
-	 * Constructing a new `AuthClient` does not discard an existing delegation —
+	 * Constructing a new `AuthClient` does not discard an existing delegation:
 	 * it pairs whatever delegation is in storage with whatever key is present.
 	 * Clearing the key without clearing the delegation would leave the
 	 * delegation pointing at a public key that no longer exists, which fails at
@@ -110,7 +110,7 @@ export class AuthClientProvider {
 	 *
 	 * We read and validate the delegation straight from IndexedDB rather than
 	 * calling `AuthClient.isAuthenticated()`, which is synchronous and reads
-	 * `localStorage` — unavailable in a worker context.
+	 * `localStorage`, unavailable in a worker context.
 	 */
 	loadIdentity = async (): Promise<Identity | undefined> => {
 		if (!(await this.#hasValidDelegation())) {
@@ -144,7 +144,7 @@ export class AuthClientProvider {
 
 	/**
 	 * When the current delegation stops being valid, in milliseconds since the
-	 * epoch — or `undefined` when there is no delegation to expire.
+	 * epoch, or `undefined` when there is no delegation to expire.
 	 *
 	 * The chain is only as good as its earliest-expiring link, so this is the
 	 * minimum across the chain rather than the last entry's expiry.

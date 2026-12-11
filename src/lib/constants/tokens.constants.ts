@@ -12,7 +12,7 @@ import type { TokenLedger } from '$lib/types/token';
 export const ICP_LEDGER: TokenLedger = { ledgerCanisterId: ICP_LEDGER_CANISTER_ID };
 
 /**
- * TESTICP — faucet-minted clone of ICP.
+ * TESTICP: faucet-minted clone of ICP.
  * See `TESTICP_LEDGER_CANISTER_ID` for the upstream faucet repo.
  */
 export const TESTICP_LEDGER: TokenLedger = { ledgerCanisterId: TESTICP_LEDGER_CANISTER_ID };

@@ -12,7 +12,7 @@ export const ArbitratorStatuses = {
 export type ArbitratorStatusName = (typeof ArbitratorStatuses)[keyof typeof ArbitratorStatuses];
 
 /**
- * Statuses the canister considers eligible for new dispute panels —
+ * Statuses the canister considers eligible for new dispute panels.
  * Suspended / Deregistered profiles can still finish in-flight
  * assignments but won't be selected for new ones.
  */

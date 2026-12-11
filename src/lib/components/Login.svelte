@@ -7,7 +7,7 @@
 		fullWidth?: boolean;
 		size?: 'sm' | 'md' | 'lg';
 		/**
-		 * Override the default `Sign in` label — e.g. the welcome screen
+		 * Override the default `Sign in` label, e.g. the welcome screen
 		 * uses `Connect` since the user hasn't yet been told what
 		 * Internet Identity is.
 		 */

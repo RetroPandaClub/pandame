@@ -8,14 +8,14 @@
 		/** Sub-line under the title (e.g. "Arbitrator" under "Profile"). */
 		subtitle?: string;
 		/**
-		 * Header tint. `primary` = brand purple (default — used by Home,
+		 * Header tint. `primary` = brand purple (default, used by Home,
 		 * History, Transactions, Create Deal). `success` = brand green
 		 * (used by Profile + Profile Edit).
 		 */
 		tone?: Tone;
 		leading?: Snippet;
 		trailing?: Snippet;
-		/** Slot below the title row — typically a Tabs / FilterChip strip. */
+		/** Slot below the title row, typically a Tabs / FilterChip strip. */
 		children?: Snippet;
 		ariaLabel?: string;
 	}

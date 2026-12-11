@@ -17,7 +17,7 @@ export const ESCROW_CANISTER_ID = Principal.fromText(
 );
 
 /**
- * Profiles canister — what used to be the satellite's `profiles` Datastore
+ * Profiles canister: what used to be the satellite's `profiles` Datastore
  * collection.
  *
  * Resolved on use rather than at module load, and with no fallback. A
@@ -50,7 +50,7 @@ const ICP_LEDGER_CANISTER_ID_DEFAULT = 'ryjl3-tyaaa-aaaaa-aaaba-cai';
 export const ICP_LEDGER_CANISTER_ID =
 	viteEnvString('VITE_ICP_LEDGER_CANISTER_ID') ?? ICP_LEDGER_CANISTER_ID_DEFAULT;
 
-// Test ICP ledger from https://github.com/dfinity/ledger-faucet — a
+// Test ICP ledger from https://github.com/dfinity/ledger-faucet: a
 // mainnet-deployed clone of the ICP ledger backed by a faucet so
 // deployed satellites can exercise the full escrow + ICRC-2 flow
 // without moving real ICP.

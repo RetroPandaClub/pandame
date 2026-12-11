@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { settlementToken } from '$lib/derived/tokens.derived';
+	import { i18n } from '$lib/stores/i18n.store';
 	import type { Token } from '$lib/types/token';
 	import { formatTokenAmount } from '$lib/utils/format.utils';
 
@@ -22,9 +23,11 @@
 
 	// The settlement token by default; a placeholder until its ledger answers.
 	let shownToken = $derived(token ?? $settlementToken);
-	let formatted = $derived(shownToken === undefined ? '—' : formatTokenAmount(amount, shownToken));
+	let formatted = $derived(
+		shownToken === undefined ? $i18n.deals.row.none : formatTokenAmount(amount, shownToken)
+	);
 	let withSign = $derived.by(() => {
-		// No sign on the placeholder: "+—" would read as an amount.
+		// No sign on the placeholder: "+-" would read as an amount.
 		if (!signed || shownToken === undefined) {
 			return formatted;
 		}

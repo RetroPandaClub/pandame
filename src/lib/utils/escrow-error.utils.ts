@@ -2,7 +2,7 @@ import { EscrowCanisterError } from '$lib/canisters/escrow.canister';
 import type { Token } from '$lib/types/token';
 import { formatTokenAmount } from '$lib/utils/format.utils';
 
-// Falls back to `err.message` so a new variant still surfaces — adding
+// Falls back to `err.message` so a new variant still surfaces: adding
 // one will compile but render the raw payload until a mapping is added.
 export const friendlyEscrowError = (error: EscrowCanisterError, t: I18n, token?: Token): string => {
 	const v = error.variant;

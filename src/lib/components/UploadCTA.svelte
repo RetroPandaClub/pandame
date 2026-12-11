@@ -9,7 +9,7 @@
 	let { label, caption, onclick = () => {}, ariaLabel }: Props = $props();
 </script>
 
-<!-- Uses `bg-primary` (#6200EE), NOT `primary-stroke` — the upload
+<!-- Uses `bg-primary` (#6200EE), NOT `primary-stroke`: the upload
      affordance reads as secondary chrome vs the canonical CTAs. -->
 <div class="flex flex-col items-stretch gap-[2.28px]">
 	<button

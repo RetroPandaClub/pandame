@@ -15,7 +15,7 @@
 
 <!--
   The bubble's flat corner (bl on bot, br on user) tucks into the
-  side that owns the avatar — that's why the radius is 0 there.
+  side that owns the avatar; that's why the radius is 0 there.
   The user variant is rare: most user replies go through
   `<ChatChoiceRow>` instead of a bubble.
 -->

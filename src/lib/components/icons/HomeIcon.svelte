@@ -7,7 +7,7 @@
 </script>
 
 <!--
-  Bottom-nav home glyph — line-only, single closed path. Strokes
+  Bottom-nav home glyph: line-only, single closed path. Strokes
   with `currentColor` so the parent button drives the colour.
 -->
 <svg

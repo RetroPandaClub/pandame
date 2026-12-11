@@ -7,7 +7,7 @@
 </script>
 
 <!--
-  Bottom-nav profile glyph — head ellipse + truncated shoulders.
+  Bottom-nav profile glyph: head ellipse + truncated shoulders.
   Strokes with `currentColor`.
 -->
 <svg

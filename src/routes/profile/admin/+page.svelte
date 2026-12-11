@@ -33,7 +33,7 @@
 	let error: string | undefined = $state(undefined);
 	let registerInput = $state('');
 
-	// Treasury panel — anti-spam `creation_fee` collected on every bound
+	// Treasury panel: anti-spam `creation_fee` collected on every bound
 	// deal accumulates in the canister-owned treasury subaccount per
 	// settlement ledger. Today only one settlement token is supported;
 	// multi-asset is a matter of iterating `treasuryBalance({ token })`
@@ -252,7 +252,7 @@
 				{:else if treasuryAmount !== undefined && treasuryToken !== undefined}
 					{formatTokenAmount(treasuryAmount, treasuryToken)}
 				{:else}
-					—
+					{$i18n.deals.row.none}
 				{/if}
 			</dd>
 		</div>

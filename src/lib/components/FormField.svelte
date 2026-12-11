@@ -11,8 +11,8 @@
 		required?: boolean;
 		/**
 		 * Two label faces, both at 16 / 19 px and `tracking-[-0.32px]`:
-		 *   - `sans`     (Poppins Medium) — broader copy / section labels.
-		 *   - `serif-ui` (Inter Medium)   — dense numeric / summary copy.
+		 *   - `sans`     (Poppins Medium): broader copy / section labels.
+		 *   - `serif-ui` (Inter Medium):   dense numeric / summary copy.
 		 * Defaults to `sans`.
 		 */
 		labelFamily?: LabelFamily;

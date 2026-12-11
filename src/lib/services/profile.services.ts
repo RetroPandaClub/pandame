@@ -40,7 +40,7 @@ export const getProfile = async (principal: string): Promise<UserProfile> => {
  * `version` is the optimistic-concurrency token: it must be the version the
  * profile was last read at, or `undefined` to create it. Keying by caller stops
  * one *user* clobbering another's profile, but not one of their own tabs
- * clobbering the other — that is what this guards.
+ * clobbering the other: that is what this guards.
  */
 export const upsertProfile = async (profile: UserProfile): Promise<UserProfile> => {
 	const saved = await setProfile({

@@ -16,7 +16,7 @@ export const getArbitrator = async ({
 
 /**
  * Loads the signed-in user's arbitrator profile (if any) into
- * `arbitratorStore`. Idempotent — safe to call from any route's
+ * `arbitratorStore`. Idempotent: safe to call from any route's
  * `$effect`. Maps "not registered" to a `null` store value so the UI
  * can distinguish "not loaded yet" (`undefined`) from "loaded, no
  * profile" (`null`).

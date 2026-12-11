@@ -29,12 +29,12 @@
 			case 'active':
 				return !isTerminal(status);
 			case 'settled':
-				// Collapse `Settled` + `ArbitratedSettled` — both mean
+				// Collapse `Settled` + `ArbitratedSettled`: both mean
 				// "funds released to recipient" from the user's PoV.
 				return SETTLED_DEAL_STATUSES.includes(status);
 			case 'refunded':
 				// Collapse `Refunded` + `ArbitratedRefunded` (incl. the
-				// no-quorum fallback) — both mean "funds back to payer".
+				// no-quorum fallback): both mean "funds back to payer".
 				return REFUNDED_DEAL_STATUSES.includes(status);
 			case 'cancelled':
 				return status === DealStatuses.Cancelled || status === DealStatuses.Rejected;

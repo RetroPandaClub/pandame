@@ -101,7 +101,7 @@
 			return;
 		}
 
-		// Hand `fileToAvatarDataUrl` a generous source — it owns the final resize + size budget.
+		// Hand `fileToAvatarDataUrl` a generous source: it owns the final resize + size budget.
 		const side = Math.min(w, h);
 		const sx = (w - side) / 2;
 		const sy = (h - side) / 2;

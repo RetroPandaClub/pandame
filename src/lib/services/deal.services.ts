@@ -54,7 +54,7 @@ const expiryPolicyArg = ({
  * the deal). A tip pulls only its amount.
  *
  * `{ created, funded }` is kept for call-site compatibility; for
- * two-party deals `funded` is the `Created` snapshot — it flips to
+ * two-party deals `funded` is the `Created` snapshot; it flips to
  * `Funded` when the counterparty consents.
  */
 export const createAndFundDeal = async (
@@ -389,7 +389,7 @@ export const inferCreateRole = (
 };
 
 // `undefined` means the caller has nothing to deposit (pure state
-// flip) — the canister still accepts the call.
+// flip); the canister still accepts the call.
 const inferConsentRole = (
 	deal: Deal,
 	caller: Principal

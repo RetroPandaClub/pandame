@@ -7,7 +7,7 @@
 </script>
 
 <!--
-  Bottom-nav transactions glyph — two horizontal arrows pointing in
+  Bottom-nav transactions glyph: two horizontal arrows pointing in
   opposite directions. Strokes with `currentColor`.
 -->
 <svg

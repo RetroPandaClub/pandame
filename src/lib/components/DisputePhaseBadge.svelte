@@ -9,10 +9,10 @@
 
 	let { phase, ariaLabel }: Props = $props();
 
-	// 24 px circular phase chip — colour conveys urgency:
+	// 24 px circular phase chip; colour conveys urgency:
 	//   Evidence  = warning amber  (still gathering proofs)
 	//   Voting    = primary purple (panel deliberating)
-	//   Resolved  = success green  (terminal — outcome propagated)
+	//   Resolved  = success green  (terminal, outcome propagated)
 	const PHASE_CLASS: Record<DisputePhaseName, string> = {
 		[DisputePhases.Evidence]: 'bg-warning text-default-inverse',
 		[DisputePhases.Voting]: 'bg-primary text-default-inverse',
