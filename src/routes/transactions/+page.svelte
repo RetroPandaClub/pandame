@@ -32,6 +32,7 @@
 	import type { Deal } from '$lib/types/deal';
 	import {
 		consentState,
+		dealToken,
 		isExpired,
 		sideOf,
 		signatureState,
@@ -240,6 +241,7 @@
 						{dispute}
 						href={`/deals/${dispute.deal_id}/dispute`}
 						amount={deal === undefined ? undefined : signedAmount(deal, sideOf(deal, principal))}
+						token={deal === undefined ? undefined : dealToken(deal)}
 					/>
 				</li>
 			{/each}

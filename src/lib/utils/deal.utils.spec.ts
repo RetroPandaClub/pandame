@@ -4,6 +4,7 @@ import type { Deal } from '$lib/types/deal';
 import {
 	closedAtNs,
 	dealTitle,
+	dealToken,
 	expiryPolicyApplies,
 	expiryPolicyCopy,
 	expiryPolicyFromName,
@@ -48,6 +49,26 @@ describe('deal.utils', () => {
 
 		it('should be false from the expiry on', () => {
 			expect(isClaimableTip(tip({ expires_at_ns: NOW_NS }), NOW_NS)).toBe(false);
+		});
+	});
+
+	describe('dealToken', () => {
+		const LEDGER = Principal.fromText('ryjl3-tyaaa-aaaaa-aaaba-cai');
+		const deal = {
+			token: { symbol: 'ICP', name: 'Internet Computer', decimals: 8 },
+			asset: { Icrc: LEDGER }
+		};
+
+		it('should take symbol, name and decimals from the snapshot taken at create time', () => {
+			expect(dealToken(deal)).toMatchObject({
+				symbol: 'ICP',
+				name: 'Internet Computer',
+				decimals: 8
+			});
+		});
+
+		it('should take the ledger id from the deal asset', () => {
+			expect(dealToken(deal).ledgerCanisterId).toBe(LEDGER.toText());
 		});
 	});
 

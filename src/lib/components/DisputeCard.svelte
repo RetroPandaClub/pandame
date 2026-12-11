@@ -5,6 +5,7 @@
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Dispute } from '$lib/types/dispute';
+	import type { Token } from '$lib/types/token';
 	import { disputeDeadline, disputePhase } from '$lib/utils/dispute.utils';
 
 	interface Props {
@@ -12,9 +13,11 @@
 		href?: string;
 		/** The deal amount, signed from the caller's side; absent when the caller is not a party. */
 		amount?: bigint;
+		/** The deal's token, when the caller has the deal; the settlement token otherwise. */
+		token?: Token;
 	}
 
-	let { dispute, href, amount }: Props = $props();
+	let { dispute, href, amount, token }: Props = $props();
 
 	let phase = $derived(disputePhase(dispute));
 	let deadline = $derived(disputeDeadline(dispute, $i18n));
@@ -33,9 +36,9 @@
 	{#if amount !== undefined}
 		<div class="flex items-baseline justify-between px-[18px] pt-[14px]">
 			<span class="text-default font-sans text-[16px] font-medium">
-				{$settlementToken?.name ?? ''}
+				{(token ?? $settlementToken)?.name ?? ''}
 			</span>
-			<Money {amount} colorize signed size="md" />
+			<Money {amount} {token} colorize signed size="md" />
 		</div>
 	{/if}
 
@@ -43,7 +46,7 @@
 		<span class="text-default font-sans text-[14px] font-normal">
 			{$i18n.dispute.field_arbitration_fee}
 		</span>
-		<Money amount={dispute.arbitration_fee} size="sm" />
+		<Money amount={dispute.arbitration_fee} {token} size="sm" />
 	</div>
 
 	<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">

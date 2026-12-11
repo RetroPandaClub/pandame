@@ -18,7 +18,7 @@
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { ClaimableDeal, Deal } from '$lib/types/deal';
-	import { dealStatus, isExpired } from '$lib/utils/deal.utils';
+	import { dealStatus, dealToken, isExpired } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 
 	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
@@ -131,7 +131,7 @@
 			>
 				<div class="flex items-baseline justify-between">
 					<dt class="text-body2 text-muted">{$i18n.deals.row.amount}</dt>
-					<dd><Money amount={claimed.amount} size="lg" /></dd>
+					<dd><Money amount={claimed.amount} token={dealToken(claimed)} size="lg" /></dd>
 				</div>
 				<div class="flex items-baseline justify-between">
 					<dt class="text-body2 text-muted">{$i18n.claim.status_field}</dt>
@@ -161,7 +161,7 @@
 			<dl class="border-border-soft flex flex-col gap-2 border-t pt-3">
 				<div class="flex items-baseline justify-between">
 					<dt class="text-body2 text-muted">{$i18n.deals.row.amount}</dt>
-					<dd><Money amount={preview.amount} size="lg" /></dd>
+					<dd><Money amount={preview.amount} token={dealToken(preview)} size="lg" /></dd>
 				</div>
 				<div class="flex items-baseline justify-between">
 					<dt class="text-body2 text-muted">{$i18n.deals.row.expires}</dt>

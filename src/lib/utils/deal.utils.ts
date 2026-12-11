@@ -16,6 +16,7 @@ import type {
 	ExpiryPolicy,
 	SignatureKey
 } from '$lib/types/deal';
+import type { Token } from '$lib/types/token';
 import { variantKey } from '$lib/utils/variant.utils';
 import { fromNullable } from '@dfinity/utils';
 import type { Principal } from '@icp-sdk/core/principal';
@@ -96,6 +97,15 @@ export const isFullyConsented = (
 	consentState(deal.recipient_consent) === ConsentStates.Accepted;
 
 // From the caller's point of view: + when funds flow in, - when out.
+// What the deal shows its amounts in: the symbol, name and decimals its ledger had at create time, so a later ledger change or another selected token does not restate it.
+export const dealToken = ({
+	token,
+	asset
+}: Pick<Deal, 'token' | 'asset'> | Pick<ClaimableDeal, 'token' | 'asset'>): Token => ({
+	ledgerCanisterId: asset.Icrc.toText(),
+	...token
+});
+
 export const signedAmount = (deal: Pick<Deal, 'amount'>, side: DealSide): bigint =>
 	side === 'payer' ? -deal.amount : deal.amount;
 
