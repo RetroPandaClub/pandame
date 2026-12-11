@@ -201,8 +201,28 @@ route / component
   `/deals/[deal_id]/dispute` covers `open_dispute`, `submit_evidence`,
   `withdraw_dispute` (parties, Evidence phase), `cast_vote` (panel, Voting
   phase), `finalize_dispute` (anyone, after `voting_deadline_ns`) and the
-  resolved outcome. The `disputed` tab and filter read `list_my_disputes` and
-  the `Disputed` / `ArbitratedSettled` / `ArbitratedRefunded` statuses.
+  resolved outcome. A round without a majority resolves nothing: the
+  canister replaces the arbitrators who did not vote or abstained, keeps the
+  votes cast and moves `voting_deadline_ns` one window ahead, so the page
+  shows a "New voting round" notice while `replaced_arbitrators` is not empty
+  and the dispute is open, and `DisputePanelCard` lists the replaced
+  arbitrators under the panel. A resolved dispute never ends in `NoQuorum`,
+  so the outcome copy has no branch for it. The `disputed` tab and filter
+  read `list_my_disputes` and the `Disputed` / `ArbitratedSettled` /
+  `ArbitratedRefunded` statuses.
+- **Expiry policy:** the creator of a two-party deal picks
+  `CreateDealArgs.expiry_policy` with `ExpiryPolicyPicker` on `/deals/new`
+  (default `EXPIRY_POLICY_DEFAULT`, the canister's own default; names in
+  [`enums/expiry-policy.ts`](../../../src/lib/enums/expiry-policy.ts), copy
+  through `expiryPolicyCopy`). `createAndFundDeal` sends it as a variant and
+  sends `[]` for a tip, which has no policy and would be refused. The deal
+  page shows the policy and what it does at expiry with `DealExpiryCard`
+  while `expiryPolicyApplies` (an open deal with a bound recipient), so the
+  counterparty reads it before consenting. When
+  `awaiting_arbitrators_since_ns` is set, the same card shows "Looking for
+  arbitrators": the deal expired with a mixed tally, too few arbitrators can
+  fill its panel, the funds stay held and the sweep retries until the dispute
+  opens.
 - **Claim links:** every deal carries a `claim_code`, but only an open tip
   can be claimed (on `/claim`), so Share claim link and the share modal
   after creating a deal on `/deals/new` follow `isClaimableTip` (no bound
@@ -315,6 +335,6 @@ also baselined in `eslint-suppressions.json`
 | Error class living in the canister layer                                    | `EscrowCanisterError` imported from `$lib/canisters/escrow.canister` by `escrow-error.utils.ts:1`                                                                                                                                                                                                    | Callers go through `friendlyActionError`; the class belongs where utils may import it |
 | Raw `rgba()` in markup                                                      | `BrandHeader.svelte:58`                                                                                                                                                                                                                                                                              | A token in `app.css`                                                                  |
 | `as unknown as`                                                             | `storage.utils.ts:24`                                                                                                                                                                                                                                                                                | A narrowed fallback                                                                   |
-| God pages                                                                   | `routes/deals/[deal_id]/dispute/+page.svelte` (564 lines), `routes/profile/admin/+page.svelte` (392)                                                                                                                                                                                                 | Extract sections into components                                                      |
+| God pages                                                                   | `routes/deals/[deal_id]/dispute/+page.svelte` (558 lines), `routes/profile/admin/+page.svelte` (396)                                                                                                                                                                                                 | Extract sections into components                                                      |
 | History narration in comments                                               | "replaces `@junobuild/core`" style comments in `auth.services.ts`, `auth-client.providers.ts`, `types/user.ts`, `profile.store.ts`, `canisters.constants.ts`, `tokens.constants.ts`, `image.utils.ts`, `types/profile.ts`                                                                            | Say why the code is as it is today                                                    |
 | Legacy return shape                                                         | `createAndFundDeal` returns `{ created, funded }` "for call-site compatibility" (`deal.services.ts:40`)                                                                                                                                                                                              | Return one `DealView`                                                                 |
