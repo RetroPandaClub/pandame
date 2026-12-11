@@ -140,6 +140,12 @@ describe('deal.utils', () => {
 			expect(expiryPolicyApplies({ recipient: [], status: { Funded: null } })).toBe(false);
 		});
 
+		it('should not apply once a dispute decides the deal', () => {
+			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Disputed: null } })).toBe(
+				false
+			);
+		});
+
 		it('should not apply once the deal is closed', () => {
 			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Settled: null } })).toBe(
 				false

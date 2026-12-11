@@ -130,6 +130,11 @@ export const expiryPolicyCopy = (
 		}
 	})[name];
 
-// An open tip is the only deal without a recipient and has no policy; a closed deal has nothing left to expire.
-export const expiryPolicyApplies = (deal: Pick<Deal, 'recipient' | 'status'>): boolean =>
-	fromNullable(deal.recipient) !== undefined && !isTerminal(dealStatus(deal));
+// Only a two-party deal before any dispute: a tip has no policy, and once disputed or closed the expiry no longer decides.
+export const expiryPolicyApplies = (deal: Pick<Deal, 'recipient' | 'status'>): boolean => {
+	const status = dealStatus(deal);
+	return (
+		fromNullable(deal.recipient) !== undefined &&
+		(status === DealStatuses.Created || status === DealStatuses.Funded)
+	);
+};

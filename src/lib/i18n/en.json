@@ -129,7 +129,7 @@
 		"vote_abstain_title": "Abstain",
 		"vote_abstain_description": "Decline to vote on this dispute (still counts toward your panel-assignment record).",
 		"finalize_title": "Finalize",
-		"finalize_description": "The voting window has closed. Anyone can finalize to tally the votes. With a majority the deal settles and the arbitrators are paid; without one a new voting round starts, with the arbitrators who did not vote replaced.",
+		"finalize_description": "The voting window has closed. A party or an arbitrator on the panel can finalize to tally the votes. With a majority the deal settles and the arbitrators are paid; without one a new voting round starts, with the arbitrators who did not vote or abstained replaced.",
 		"finalize_cta": "Finalize dispute",
 		"evidence_section_title": "Evidence",
 		"evidence_empty": "No evidence has been submitted yet.",
@@ -150,7 +150,7 @@
 		"panel_no_vote": "did not vote",
 		"panel_paid": "paid",
 		"panel_replaced_title": "Replaced arbitrators",
-		"panel_replaced_description": "Taken off the panel for not voting in a round. None of them is drawn again for this dispute."
+		"panel_replaced_description": "Taken off the panel for not voting, or for abstaining, in a round without a majority. None of them is drawn again for this dispute."
 	},
 	"arbitrator": {
 		"title": "Profile",
