@@ -127,7 +127,7 @@
 		"vote_ic_title": "Incorrectly Concluded",
 		"vote_ic_description": "The recipient did not deliver — refund the payer.",
 		"vote_abstain_title": "Abstain",
-		"vote_abstain_description": "Decline to vote on this dispute (still counts toward your panel-assignment record).",
+		"vote_abstain_description": "Decline to take a side. If the round ends without a majority, you are taken off the panel and not drawn again for this dispute; only a Concluded Correctly or Incorrectly Concluded vote keeps your seat.",
 		"finalize_title": "Finalize",
 		"finalize_description": "The voting window has closed. A party or an arbitrator on the panel can finalize to tally the votes. With a majority the deal settles and the arbitrators are paid; without one a new voting round starts, with the arbitrators who did not vote or abstained replaced.",
 		"finalize_cta": "Finalize dispute",
