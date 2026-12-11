@@ -4,11 +4,12 @@ import * as ledgerApi from '$lib/api/icrc-ledger.api';
 import { ESCROW_CANISTER_ID } from '$lib/constants/canisters.constants';
 import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 import { ConsentStates } from '$lib/enums/deal-status';
+import type { ExpiryPolicyName } from '$lib/enums/expiry-policy';
 import { getIdentityOrAnonymous, safeGetIdentityOnce } from '$lib/services/identity.services';
 import { dealsStore } from '$lib/stores/deals.store';
-import type { Deal, FeeSchedule } from '$lib/types/deal';
+import type { Deal, ExpiryPolicy, FeeSchedule } from '$lib/types/deal';
 import type { TokenLedger } from '$lib/types/token';
-import { consentState, sideOf } from '$lib/utils/deal.utils';
+import { consentState, expiryPolicyFromName, sideOf } from '$lib/utils/deal.utils';
 import { emit } from '$lib/utils/events.utils';
 import { toNullable } from '@dfinity/utils';
 import type { IcrcAccount } from '@icp-sdk/canisters/ledger/icrc';
@@ -29,9 +30,21 @@ interface CreateDealRequest {
 	token?: TokenLedger;
 	/** Pinned at create time; canister rejects values outside its configured range. */
 	panelSize?: number;
+	/** Unset keeps the canister default; dropped for a tip, which has no policy. */
+	expiryPolicy?: ExpiryPolicyName;
 }
 
 const opt = <T>(value: T | undefined): [] | [T] => toNullable(value);
+
+// The canister refuses any policy on a tip with `ValidationError`.
+const expiryPolicyArg = ({
+	role,
+	expiryPolicy
+}: {
+	role: CreateRole;
+	expiryPolicy?: ExpiryPolicyName;
+}): [] | [ExpiryPolicy] =>
+	role === 'tip-create' || expiryPolicy === undefined ? [] : [expiryPolicyFromName(expiryPolicy)];
 
 /**
  * Every create needs a pre-approval because `create_deal` pulls the
@@ -76,8 +89,7 @@ export const createAndFundDeal = async (
 			payer: opt(request.payer),
 			asset: { Icrc: ledger },
 			panel_size: opt(request.panelSize),
-			// None keeps the canister default, release to the recipient on silence.
-			expiry_policy: []
+			expiry_policy: expiryPolicyArg({ role, expiryPolicy: request.expiryPolicy })
 		}
 	});
 

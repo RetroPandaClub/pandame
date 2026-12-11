@@ -1,6 +1,16 @@
+import { EXPIRY_POLICIES } from '$lib/enums/expiry-policy';
 import en from '$lib/i18n/en.json';
 import type { Deal } from '$lib/types/deal';
-import { closedAtNs, dealTitle, isClaimableTip, signedAmount } from '$lib/utils/deal.utils';
+import {
+	closedAtNs,
+	dealTitle,
+	expiryPolicyApplies,
+	expiryPolicyCopy,
+	expiryPolicyFromName,
+	expiryPolicyName,
+	isClaimableTip,
+	signedAmount
+} from '$lib/utils/deal.utils';
 import { Principal } from '@icp-sdk/core/principal';
 import { describe, expect, it } from 'vitest';
 
@@ -97,6 +107,49 @@ describe('deal.utils', () => {
 
 		it('should name a deal by its id before it loads', () => {
 			expect(dealTitle({ id: 4n }, t)).toBe('Deal 4');
+		});
+	});
+
+	describe('expiry policy', () => {
+		it('should round-trip every policy between its name and its Candid variant', () => {
+			for (const name of EXPIRY_POLICIES) {
+				expect(expiryPolicyName(expiryPolicyFromName(name))).toBe(name);
+			}
+		});
+
+		it('should build the Candid variant the canister expects', () => {
+			expect(expiryPolicyFromName('RefundToPayer')).toEqual({ RefundToPayer: null });
+		});
+
+		it('should give each policy its own title and explanation', () => {
+			const copies = EXPIRY_POLICIES.map((name) => expiryPolicyCopy(name, t));
+
+			expect(new Set(copies.map(({ title }) => title)).size).toBe(EXPIRY_POLICIES.length);
+			expect(new Set(copies.map(({ description }) => description)).size).toBe(
+				EXPIRY_POLICIES.length
+			);
+			expect(expiryPolicyCopy('OpenDispute', t).title).toBe(en.expiry_policy.dispute_title);
+		});
+
+		it('should apply to an open two-party deal', () => {
+			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Created: null } })).toBe(true);
+			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Funded: null } })).toBe(true);
+		});
+
+		it('should not apply to a tip, which refunds the payer at expiry', () => {
+			expect(expiryPolicyApplies({ recipient: [], status: { Funded: null } })).toBe(false);
+		});
+
+		it('should not apply once a dispute decides the deal', () => {
+			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Disputed: null } })).toBe(
+				false
+			);
+		});
+
+		it('should not apply once the deal is closed', () => {
+			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Settled: null } })).toBe(
+				false
+			);
 		});
 	});
 });

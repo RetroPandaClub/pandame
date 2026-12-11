@@ -8,6 +8,7 @@
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import ExpiryPolicyPicker from '$lib/components/ExpiryPolicyPicker.svelte';
 	import FormField from '$lib/components/FormField.svelte';
 	import InfoLink from '$lib/components/InfoLink.svelte';
 	import PanelSizePicker from '$lib/components/PanelSizePicker.svelte';
@@ -21,6 +22,7 @@
 	import { DEAL_ROUTE } from '$lib/constants/routes.constants';
 	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 	import { settlementToken } from '$lib/derived/tokens.derived';
+	import { EXPIRY_POLICY_DEFAULT, type ExpiryPolicyName } from '$lib/enums/expiry-policy';
 	import { ledgerFee } from '$lib/services/balance.services';
 	import {
 		createAndFundDeal,
@@ -49,6 +51,7 @@
 	// flip to Fast (3) or Less fast (11). The canister default
 	// max_panel_size = 11 accepts the full triplet.
 	let panelSize = $state<number>(PANEL_SIZE_DEFAULT);
+	let expiryPolicy = $state<ExpiryPolicyName>(EXPIRY_POLICY_DEFAULT);
 
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
@@ -134,6 +137,7 @@
 				title: titleDeal.trim() || undefined,
 				note: agreement.trim() || undefined,
 				panelSize,
+				expiryPolicy,
 				token: SETTLEMENT_LEDGER
 			});
 
@@ -252,6 +256,10 @@
 			<PanelSizePicker bind:value={panelSize} disabled={progress} />
 			<small class="text-muted text-body2">{$i18n.create.votes_panel_hint}</small>
 		</div>
+
+		{#if isBound}
+			<ExpiryPolicyPicker bind:value={expiryPolicy} disabled={progress} />
+		{/if}
 
 		<section class="flex flex-col gap-[8px]">
 			<h3 class="text-default text-label font-sans font-medium tracking-[-0.32px]">

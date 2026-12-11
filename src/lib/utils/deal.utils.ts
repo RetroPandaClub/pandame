@@ -6,12 +6,14 @@ import {
 	type DealStatusName,
 	type SignatureState
 } from '$lib/enums/deal-status';
+import { ExpiryPolicies, type ExpiryPolicyName } from '$lib/enums/expiry-policy';
 import type {
 	ClaimableDeal,
 	ConsentKey,
 	Deal,
 	DealSide,
 	DealStatusKey,
+	ExpiryPolicy,
 	SignatureKey
 } from '$lib/types/deal';
 import { variantKey } from '$lib/utils/variant.utils';
@@ -96,3 +98,43 @@ export const isFullyConsented = (
 // From the caller's point of view: + when funds flow in, - when out.
 export const signedAmount = (deal: Pick<Deal, 'amount'>, side: DealSide): bigint =>
 	side === 'payer' ? -deal.amount : deal.amount;
+
+export const expiryPolicyName = (policy: ExpiryPolicy): ExpiryPolicyName =>
+	variantKey<ExpiryPolicyName>(policy as Record<ExpiryPolicyName, unknown>);
+
+const EXPIRY_POLICY_BY_NAME: Record<ExpiryPolicyName, ExpiryPolicy> = {
+	ReleaseToRecipient: { ReleaseToRecipient: null },
+	RefundToPayer: { RefundToPayer: null },
+	OpenDispute: { OpenDispute: null }
+};
+
+export const expiryPolicyFromName = (name: ExpiryPolicyName): ExpiryPolicy =>
+	EXPIRY_POLICY_BY_NAME[name];
+
+export const expiryPolicyCopy = (
+	name: ExpiryPolicyName,
+	t: I18n
+): { title: string; description: string } =>
+	({
+		[ExpiryPolicies.ReleaseToRecipient]: {
+			title: t.expiry_policy.release_title,
+			description: t.expiry_policy.release_description
+		},
+		[ExpiryPolicies.RefundToPayer]: {
+			title: t.expiry_policy.refund_title,
+			description: t.expiry_policy.refund_description
+		},
+		[ExpiryPolicies.OpenDispute]: {
+			title: t.expiry_policy.dispute_title,
+			description: t.expiry_policy.dispute_description
+		}
+	})[name];
+
+// Only a two-party deal before any dispute: a tip has no policy, and once disputed or closed the expiry no longer decides.
+export const expiryPolicyApplies = (deal: Pick<Deal, 'recipient' | 'status'>): boolean => {
+	const status = dealStatus(deal);
+	return (
+		fromNullable(deal.recipient) !== undefined &&
+		(status === DealStatuses.Created || status === DealStatuses.Funded)
+	);
+};
