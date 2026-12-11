@@ -38,6 +38,14 @@ export interface AdminAllowedLedgerArgs {
 	ledger: Principal;
 }
 /**
+ * Arguments for `admin_collect_escrow_fees`: how many concluded deals
+ * to check in this call, at most `services::admin::MAX_FEE_COLLECTION_BATCH`.
+ */
+export interface AdminCollectEscrowFeesArgs {
+	limit: number;
+}
+export type AdminCollectEscrowFeesResult = { Ok: EscrowFeeCollection } | { Err: EscrowError };
+/**
  * Arguments for `admin_register_arbitrator`.
  *
  * Idempotent — calling for an already-registered principal returns
@@ -266,6 +274,28 @@ export interface ClaimableDealView {
 	 * Whether a recipient principal has already been bound to this deal.
 	 */
 	is_recipient_bound: boolean;
+}
+/**
+ * One deal whose leftover `admin_collect_escrow_fees` moved to the
+ * treasury subaccount.
+ */
+export interface CollectedEscrowFee {
+	/**
+	 * Ledger block index of the transfer.
+	 */
+	block_index: bigint;
+	/**
+	 * The deal's asset: the transfer went to the treasury subaccount
+	 * on this asset's ledger, so `admin_treasury_balance` and
+	 * `admin_treasury_withdraw` take it as is.
+	 */
+	asset: Asset;
+	deal_id: bigint;
+	/**
+	 * What the treasury received, in the ledger's base units: the
+	 * subaccount balance minus the ledger fee of the transfer.
+	 */
+	amount: bigint;
 }
 /**
  * Global configuration for the Escrow canister.
@@ -776,7 +806,8 @@ export interface DisputeTally {
 /**
  * Full dispute view returned to authorised callers (parties of the
  * parent deal + arbitrators on the panel). Mirrors the shape of
- * [`crate::types::dispute::Dispute`] one-to-one for simplicity.
+ * [`crate::types::dispute::Dispute`], built for the caller: see
+ * `panel` for which votes they see.
  */
 export interface DisputeView {
 	id: bigint;
@@ -787,6 +818,12 @@ export interface DisputeView {
 	evidence: Array<Evidence>;
 	replaced_arbitrators: Array<Principal>;
 	arbitration_fee: bigint;
+	/**
+	 * Every seat of the panel. Until the dispute is `Resolved`, through
+	 * every voting round, the vote of each seat is `None` for everyone
+	 * but the arbitrator who cast it: the parties see no vote at all.
+	 * Once `Resolved`, everyone sees every vote.
+	 */
 	panel: Array<PanelMember>;
 	phase: DisputePhase;
 	deal_id: bigint;
@@ -1108,6 +1145,32 @@ export type EscrowError =
 			AmountTooSmallForArbitration: { min: bigint };
 	  };
 /**
+ * What one `admin_collect_escrow_fees` call did.
+ */
+export interface EscrowFeeCollection {
+	/**
+	 * How many concluded deals the call looked at. Fewer than the
+	 * `limit` (once capped) means every concluded deal was looked at.
+	 */
+	checked: number;
+	/**
+	 * The deals whose leftover went to the treasury.
+	 */
+	collected: Array<CollectedEscrowFee>;
+	/**
+	 * The deals the call could not finish, with the reason. Nothing
+	 * was moved for them; a later call tries them again.
+	 */
+	failed: Array<EscrowFeeCollectionError>;
+}
+/**
+ * A deal `admin_collect_escrow_fees` could not collect from.
+ */
+export interface EscrowFeeCollectionError {
+	error: EscrowError;
+	deal_id: bigint;
+}
+/**
  * A piece of evidence attached to a dispute.
  *
  * Artefacts are stored **off-canister**: the canister only
@@ -1332,6 +1395,8 @@ export interface PanelMember {
 	principal: Principal;
 	/**
 	 * `None` until the arbitrator calls `cast_vote` during the Voting phase.
+	 * In a `DisputeView` it is also `None` for a vote the caller may not
+	 * see yet (see `DisputeView.panel`).
 	 */
 	vote: [] | [Vote];
 	/**
@@ -1400,7 +1465,9 @@ export interface PublicDisputeView {
  */
 export interface ReliabilityView {
 	/**
-	 * Total concluded deals (positive + counterparty rejections).
+	 * Concluded deals, as payer or recipient, that count for the
+	 * principal: `positive` plus lost disputes and invitations the
+	 * counterparty rejected.
 	 */
 	concluded: number;
 	/**
@@ -1409,7 +1476,8 @@ export interface ReliabilityView {
 	 */
 	score: [] | [number];
 	/**
-	 * Deals that ended positively (Settled or Refunded).
+	 * Concluded deals, as payer or recipient, that count in the
+	 * principal's favour.
 	 */
 	positive: number;
 }
@@ -1565,6 +1633,23 @@ export interface _SERVICE {
 	 */
 	admin_add_allowed_ledger: ActorMethod<[AdminAllowedLedgerArgs], UpdateConfigResult>;
 	/**
+	 * Moves the `escrow_fee` that concluded deals leave in their own
+	 * subaccounts to the treasury subaccount, on each deal's own ledger.
+	 *
+	 * Checks up to `limit` concluded deals (capped by
+	 * `MAX_FEE_COLLECTION_BATCH` in the admin service); each call starts
+	 * after the last deal of the previous one, so repeated calls cover every
+	 * concluded deal. A deal holding no more than the ledger fee is skipped,
+	 * so calling again moves nothing twice. Deals still open, disputed,
+	 * cancelled or rejected are never touched.
+	 *
+	 * This method is gated to canister controllers.
+	 */
+	admin_collect_escrow_fees: ActorMethod<
+		[AdminCollectEscrowFeesArgs],
+		AdminCollectEscrowFeesResult
+	>;
+	/**
 	 * Registers `args.principal` as an arbitrator. Curated registration —
 	 * only canister controllers can add arbitrators to the pool.
 	 *
@@ -1599,8 +1684,9 @@ export interface _SERVICE {
 	/**
 	 * Returns the live `icrc1_balance_of` of the canister-owned
 	 * treasury subaccount for the requested asset. Every bound deal's
-	 * `creation_fee` accumulates here and stays until a controller
-	 * drains it via `admin_treasury_withdraw`.
+	 * `creation_fee` accumulates here, and so does the `escrow_fee` of
+	 * concluded deals once `admin_collect_escrow_fees` moves it; both
+	 * stay until a controller drains them via `admin_treasury_withdraw`.
 	 *
 	 * This method is gated to canister controllers — the treasury
 	 * balance is operationally sensitive (it reveals total accumulated
@@ -1688,8 +1774,10 @@ export interface _SERVICE {
 	 */
 	deregister_arbitrator: ActorMethod<[], AdminRegisterArbitratorResult>;
 	/**
-	 * Force-finalises a dispute past its `voting_deadline_ns`. Anyone
-	 * (non-anonymous) can call. Idempotent — replays after a successful
+	 * Force-finalises a dispute past its `voting_deadline_ns`. Only a
+	 * party of the deal or an arbitrator on the panel may call it (else
+	 * `NotAuthorised`); the housekeeping sweep finalizes every due
+	 * dispute anyway. Idempotent: replays after a successful
 	 * finalize return the resolved view; partial replays (some
 	 * arbitrator transfers succeeded, others trapped) skip already-paid
 	 * panel members. Triggers tally + outcome propagation + ledger
@@ -1720,7 +1808,9 @@ export interface _SERVICE {
 	get_deal: ActorMethod<[bigint], GetDealResult>;
 	/**
 	 * Returns the full dispute view. Caller must be a party of the parent
-	 * deal or an arbitrator on the panel.
+	 * deal or an arbitrator on the panel. Until the dispute is `Resolved`
+	 * an arbitrator sees only their own vote and a party sees none; every
+	 * endpoint that returns a `DisputeView` follows the same rule.
 	 */
 	get_dispute: ActorMethod<[bigint], CastVoteResult>;
 	/**
@@ -1848,8 +1938,11 @@ export interface _SERVICE {
 	 * Open to any caller, so each deal's metadata holds only what a wallet
 	 * needs to show the token: `icrc7:name`, `escrow:status`,
 	 * `escrow:asset_kind`, `escrow:asset`, `escrow:token_symbol` and, for
-	 * ICRC deals, the legacy `escrow:token_ledger` key. Parties, amount,
-	 * title and note are served only by `get_deal` / `list_my_deals`.
+	 * ICRC deals, the legacy `escrow:token_ledger` key. The full deal,
+	 * parties included, is served by `get_deal` / `list_my_deals` to its
+	 * creator and parties (and `get_deal` to its dispute panel). The
+	 * share-link preview `get_claimable_deal` also shows amount, title and
+	 * note, to those same callers or to anyone holding the claim code.
 	 * Unknown IDs produce `None` in the result vector.
 	 */
 	icrc7_token_metadata: ActorMethod<[Array<bigint>], Array<[] | [Array<[string, Value]>]>>;
@@ -1965,10 +2058,10 @@ export interface _SERVICE {
 	 * (`recipient = None`) reject with `DisputeRequiresBoundRecipient`
 	 * — use `accept_deal` (with the claim code) to claim a tip.
 	 * While the deal is still `Funded`, re-signing overwrites the
-	 * previous vote (latest-wins). At expiry the auto-YES rule (run by
-	 * the housekeeping sweep) upgrades any unsigned party to `Yes`
-	 * automatically; calling `sign_yes` after expiry returns `Expired`
-	 * to make the transition explicit.
+	 * previous vote (latest-wins). At expiry the housekeeping sweep
+	 * fills in any unsigned party as the deal's `expiry_policy` says
+	 * (`Yes` under the default `ReleaseToRecipient`); calling `sign_yes`
+	 * after expiry returns `Expired` to make the transition explicit.
 	 *
 	 * Paired with [`sign_no`] — split into two endpoints (instead of
 	 * a single `sign_deal(vote)`) to match the canister's

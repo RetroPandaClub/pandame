@@ -150,6 +150,26 @@ export const idlFactory = ({ IDL }) => {
 		Ok: IDL.Null,
 		Err: EscrowError
 	});
+	const AdminCollectEscrowFeesArgs = IDL.Record({ limit: IDL.Nat32 });
+	const CollectedEscrowFee = IDL.Record({
+		block_index: IDL.Nat,
+		asset: Asset,
+		deal_id: IDL.Nat64,
+		amount: IDL.Nat
+	});
+	const EscrowFeeCollectionError = IDL.Record({
+		error: EscrowError,
+		deal_id: IDL.Nat64
+	});
+	const EscrowFeeCollection = IDL.Record({
+		checked: IDL.Nat32,
+		collected: IDL.Vec(CollectedEscrowFee),
+		failed: IDL.Vec(EscrowFeeCollectionError)
+	});
+	const AdminCollectEscrowFeesResult = IDL.Variant({
+		Ok: EscrowFeeCollection,
+		Err: EscrowError
+	});
 	const AdminRegisterArbitratorArgs = IDL.Record({
 		principal: IDL.Principal
 	});
@@ -409,6 +429,11 @@ export const idlFactory = ({ IDL }) => {
 	return IDL.Service({
 		accept_deal: IDL.Func([AcceptDealArgs], [AcceptDealResult], []),
 		admin_add_allowed_ledger: IDL.Func([AdminAllowedLedgerArgs], [UpdateConfigResult], []),
+		admin_collect_escrow_fees: IDL.Func(
+			[AdminCollectEscrowFeesArgs],
+			[AdminCollectEscrowFeesResult],
+			[]
+		),
 		admin_register_arbitrator: IDL.Func(
 			[AdminRegisterArbitratorArgs],
 			[AdminRegisterArbitratorResult],
