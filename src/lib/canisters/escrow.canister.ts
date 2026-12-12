@@ -116,7 +116,12 @@ export class EscrowCanister extends Canister<EscrowService> {
 	} & QueryParams): Promise<bigint> => {
 		const { admin_treasury_withdraw } = this.caller(queryParams);
 
-		return unwrap(await admin_treasury_withdraw({ asset, amount, to }), 'withdraw from treasury');
+		// No `created_at_time_ns`: the canister stamps its own time, as before, so
+		// a resend is a new withdrawal rather than a recognised retry.
+		return unwrap(
+			await admin_treasury_withdraw({ asset, amount, to, created_at_time_ns: [] }),
+			'withdraw from treasury'
+		);
 	};
 
 	consentDeal = async ({

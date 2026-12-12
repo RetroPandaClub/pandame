@@ -138,9 +138,10 @@ describe('dispute.utils', () => {
 					principal: PRINCIPAL_A,
 					vote: [{ ConcludedCorrectly: null }],
 					paid_at_ns: [],
-					payout_tx: []
+					payout_tx: [],
+					payout_ledger_fee: []
 				},
-				{ principal: PRINCIPAL_B, vote: [], paid_at_ns: [], payout_tx: [] }
+				{ principal: PRINCIPAL_B, vote: [], paid_at_ns: [], payout_tx: [], payout_ledger_fee: [] }
 			]
 		});
 

@@ -113,6 +113,16 @@ export interface AdminTreasuryWithdrawArgs {
 	to: Account;
 	asset: Asset;
 	/**
+	 * The ledger `created_at_time` of the transfer, in nanoseconds
+	 * since the epoch. To retry a withdrawal whose outcome is
+	 * unknown, send it again with the same arguments and the same
+	 * time: within the ledger's transaction window it recognises
+	 * it and the call returns the first transfer's block instead of
+	 * paying again. Left out, it is the canister's current time, so
+	 * such a call is never recognised as a retry.
+	 */
+	created_at_time_ns: [] | [bigint];
+	/**
 	 * Amount to transfer in `asset`'s base units. Must be
 	 * `> ledger_fee` (the ledger burns one fee per transfer).
 	 */
@@ -303,7 +313,8 @@ export interface CollectedEscrowFee {
 export interface Config {
 	/**
 	 * Per-deal escrow service fee, as a multiple of the deal ledger's
-	 * transfer fee. Charged on every terminal state. Defaults to
+	 * transfer fee. Charged when a funded deal ends without arbitration
+	 * (see `DealFees::escrow_fee`). Defaults to
 	 * [`DEFAULT_ESCROW_FEE_MULTIPLIER`]. The fee in tokens is
 	 * snapshotted into each `Deal.fees.escrow_fee` at `create_deal`
 	 * time; subsequent changes do not retroactively alter in-flight
@@ -417,12 +428,16 @@ export interface CreateDealArgs {
  */
 export interface DealFees {
 	/**
-	 * Escrow service fee in the deal's token. Charged on every
-	 * terminal state (`Settled`, `Refunded`, `Cancelled` with a
-	 * committed reserve, `Rejected` with a committed reserve,
-	 * `ArbitratedSettled`, `ArbitratedRefunded`). Snapshot, in tokens,
-	 * of `Config.escrow_fee_multiplier` times the ledger's transfer fee
-	 * at `create_deal` time.
+	 * Escrow service fee in the deal's token. Charged on the terminal
+	 * states reached after funding without arbitration (`Settled`,
+	 * `Refunded`, `Aborted`): the payout leaves it in the deal
+	 * subaccount until `admin_collect_escrow_fees` moves it to the
+	 * treasury. Not charged before funding (`Cancelled`, `Rejected`),
+	 * nor on an arbitrated outcome (`ArbitratedSettled`,
+	 * `ArbitratedRefunded`), where the parties already pay the panel
+	 * out of their dispute reserves. Snapshot, in tokens, of
+	 * `Config.escrow_fee_multiplier` times the ledger's transfer fee at
+	 * `create_deal` time.
 	 */
 	escrow_fee: bigint;
 	/**
@@ -491,8 +506,8 @@ export type DealStatus =
 	| {
 			/**
 			 * Dispute panel voted majority IC, OR both parties agreed
-			 * out-of-band on an IC outcome, OR the panel reached no quorum.
-			 * Funds refunded to payer. Distinct from `Refunded`. Terminal.
+			 * out-of-band on an IC outcome. Funds refunded to payer. Distinct
+			 * from `Refunded`. Terminal.
 			 */
 			ArbitratedRefunded: null;
 	  }
@@ -552,8 +567,10 @@ export interface DealView {
 	/**
 	 * A payout stopped after its first transfer; see
 	 * [`Deal::pending_payout`]. A client shows it as "payout in
-	 * progress": any retry of `accept_deal`, `reclaim_deal` or the
-	 * expiry sweep finishes it.
+	 * progress": on a `Funded` deal any retry of `accept_deal`,
+	 * `reclaim_deal` or the expiry sweep finishes it; on a `Created`
+	 * deal (target `Cancelled` or `Rejected`) a retry of the same
+	 * `cancel_deal` or `reject_deal` does.
 	 */
 	pending_payout: [] | [PendingPayout];
 	/**
@@ -626,6 +643,12 @@ export interface DealView {
 	 * participants; never exposed in the public claimable view.
 	 */
 	claim_code: [] | [string];
+	/**
+	 * A transfer that was sent and whose outcome is not stored yet;
+	 * see [`Deal::pending_transfer`]. The next attempt of the same
+	 * step resends exactly this transaction, so it cannot pay twice.
+	 */
+	pending_transfer: [] | [PendingTransfer];
 	/**
 	 * Payer's settlement signature on a `Funded` bound deal —
 	 * `Empty` until the payer calls `sign_yes` / `sign_no`. Tip
@@ -1243,7 +1266,8 @@ export type ExpiryPolicy =
 export interface FeesView {
 	/**
 	 * Per-deal escrow service fee, as a multiple of the deal ledger's
-	 * `icrc1_fee`. Charged on every terminal state. Mirrors
+	 * `icrc1_fee`. Charged when a funded deal ends without
+	 * arbitration (see `DealFees::escrow_fee`). Mirrors
 	 * [`Config::escrow_fee_multiplier`].
 	 */
 	escrow_fee_multiplier: number;
@@ -1404,6 +1428,14 @@ export interface PanelMember {
 	 */
 	payout_tx: [] | [bigint];
 	/**
+	 * Ledger fee the payout transfer cost, recorded with `payout_tx`.
+	 * The ledger fee can change before a half-done payout is retried,
+	 * and the prevailing party's payout must deduct what each panel
+	 * transfer actually cost. `None` until paid, and on payouts
+	 * recorded before this field existed (#101).
+	 */
+	payout_ledger_fee: [] | [bigint];
+	/**
 	 * `None` until the arbitrator's slice of the arbitration fee has been
 	 * successfully transferred via the ICRC-1 ledger at finalize.
 	 */
@@ -1416,14 +1448,54 @@ export interface PanelMember {
 export interface PendingPayout {
 	/**
 	 * The status the payout ends in: `Settled`, `Refunded` or
-	 * `Aborted`.
+	 * `Aborted` on a `Funded` deal, `Cancelled` or `Rejected` on a
+	 * `Created` one.
 	 */
 	target_status: DealStatus;
 	/**
 	 * Ledger block index of the first transfer: the recipient's
-	 * payout for a settlement, the payer's refund otherwise.
+	 * payout for a settlement, the payer's refund otherwise (on a
+	 * cancel or reject, the return of the payer's deposit).
 	 */
 	first_tx: bigint;
+}
+/**
+ * A transfer of a deal that was sent but whose outcome the canister
+ * has not stored yet: everything that makes a resend the same ledger
+ * transaction, so the ledger answers `Duplicate` if it landed. See
+ * `ledger::send_deal_transfer`.
+ */
+export interface PendingTransfer {
+	to: Account;
+	leg: TransferLeg;
+	/**
+	 * The account pulled from with `icrc2_transfer_from`, into the
+	 * deal subaccount. `None` for a transfer out of the deal
+	 * subaccount.
+	 */
+	from: [] | [Account];
+	/**
+	 * The deal subaccount balance read right before the first
+	 * attempt. Once the ledger can no longer answer `Duplicate`, it
+	 * tells whether that attempt landed
+	 * (`ledger::recorded_transfer_landed`).
+	 */
+	deal_balance_before: bigint;
+	/**
+	 * The ledger fee read for the first attempt, kept for a leg whose
+	 * flow accounts for the fee each transfer paid (the panel
+	 * payouts of a dispute): a resend that the ledger answers with
+	 * `Duplicate` paid the fee of that attempt, not the one read
+	 * for the resend. `None` for the other legs, and for a record
+	 * written before the field existed.
+	 */
+	ledger_fee: [] | [bigint];
+	/**
+	 * Taken when the leg was first attempted, in nanoseconds since
+	 * the epoch.
+	 */
+	created_at_time: bigint;
+	amount: bigint;
 }
 export type ProcessExpiredDealsResult = { Ok: BigUint64Array } | { Err: EscrowError };
 /**
@@ -1545,6 +1617,113 @@ export interface TokenSnapshot {
 	name: string;
 	symbol: string;
 }
+/**
+ * Which transfer of the canister a ledger transaction is.
+ *
+ * Its code opens the memo of the transaction, so whoever reads the
+ * ledger sees the deal and the step a transaction belongs to. The
+ * same economic leg keeps the same code whichever flow sends it (a
+ * tip refunded by the expiry sweep or by `reclaim_deal`), so a retry
+ * from either flow resends the same recorded transaction
+ * (`Deal.pending_transfer`).
+ */
+export type TransferLeg =
+	| {
+			/**
+			 * The creator's deposit into the deal subaccount at `create_deal`.
+			 */
+			CreatorDeposit: null;
+	  }
+	| {
+			/**
+			 * What a concluded deal left in its subaccount, moved to the
+			 * treasury.
+			 */
+			EscrowFeeCollection: null;
+	  }
+	| {
+			/**
+			 * The recipient's reserve sent back when the deal is refunded or
+			 * aborted.
+			 */
+			RefundReserveReturn: null;
+	  }
+	| {
+			/**
+			 * The counterparty's deposit at `consent_deal`.
+			 */
+			CounterpartyDeposit: null;
+	  }
+	| {
+			/**
+			 * The recipient's reserve sent back when a `Created` deal is
+			 * cancelled or rejected.
+			 */
+			RecipientDepositReturn: null;
+	  }
+	| {
+			/**
+			 * The creation fee pulled into the treasury at `create_deal`.
+			 */
+			CreationFee: null;
+	  }
+	| {
+			/**
+			 * The payer's reserve sent back when the deal settles.
+			 */
+			SettlementReserveReturn: null;
+	  }
+	| {
+			/**
+			 * What the prevailing party receives when a dispute resolves.
+			 */
+			DisputePayout: null;
+	  }
+	| {
+			/**
+			 * What the recipient receives when the deal settles.
+			 */
+			SettlementPayout: null;
+	  }
+	| {
+			/**
+			 * A controller's withdrawal from the treasury.
+			 */
+			TreasuryWithdrawal: null;
+	  }
+	| {
+			/**
+			 * The payer's deposit sent back when a `Created` deal is
+			 * cancelled or rejected.
+			 */
+			PayerDepositReturn: null;
+	  }
+	| {
+			/**
+			 * One panel member's share of the arbitration fee.
+			 */
+			ArbitratorFee: null;
+	  }
+	| {
+			/**
+			 * The non-prevailing party's share of the reserve the panel was
+			 * not paid.
+			 */
+			UnusedReserveReturn: null;
+	  }
+	| {
+			/**
+			 * What the payer receives when the deal is refunded or aborted.
+			 */
+			RefundPayout: null;
+	  }
+	| {
+			/**
+			 * The creator's deposit sent back when the creation fee could not
+			 * be pulled.
+			 */
+			CreatorDepositReturn: null;
+	  };
 /**
  * Outcome of `update_config`. `Ok` on successful validation +
  * persistence; `Err` carries the validation failure.
@@ -1700,7 +1879,9 @@ export interface _SERVICE {
 	 *
 	 * Caller is responsible for sizing `amount` against the live
 	 * treasury balance — under-funded withdrawals surface as
-	 * `EscrowError::TransferFailed` from the ledger.
+	 * `EscrowError::TransferFailed` from the ledger. A retry with the
+	 * same arguments, `created_at_time_ns` included, within the ledger's
+	 * window returns the block of the withdrawal that already landed.
 	 *
 	 * This method is gated to canister controllers.
 	 */

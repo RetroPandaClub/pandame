@@ -52,6 +52,36 @@ export const idlFactory = ({ IDL }) => {
 		Yes: IDL.Null,
 		Empty: IDL.Null
 	});
+	const Account = IDL.Record({
+		owner: IDL.Principal,
+		subaccount: IDL.Opt(IDL.Vec(IDL.Nat8))
+	});
+	const TransferLeg = IDL.Variant({
+		CreatorDeposit: IDL.Null,
+		EscrowFeeCollection: IDL.Null,
+		RefundReserveReturn: IDL.Null,
+		CounterpartyDeposit: IDL.Null,
+		RecipientDepositReturn: IDL.Null,
+		CreationFee: IDL.Null,
+		SettlementReserveReturn: IDL.Null,
+		DisputePayout: IDL.Null,
+		SettlementPayout: IDL.Null,
+		TreasuryWithdrawal: IDL.Null,
+		PayerDepositReturn: IDL.Null,
+		ArbitratorFee: IDL.Null,
+		UnusedReserveReturn: IDL.Null,
+		RefundPayout: IDL.Null,
+		CreatorDepositReturn: IDL.Null
+	});
+	const PendingTransfer = IDL.Record({
+		to: Account,
+		leg: TransferLeg,
+		from: IDL.Opt(Account),
+		deal_balance_before: IDL.Nat,
+		ledger_fee: IDL.Opt(IDL.Nat),
+		created_at_time: IDL.Nat64,
+		amount: IDL.Nat
+	});
 	const ExpiryPolicy = IDL.Variant({
 		ReleaseToRecipient: IDL.Null,
 		OpenDispute: IDL.Null,
@@ -80,6 +110,7 @@ export const idlFactory = ({ IDL }) => {
 		created_at_ns: IDL.Nat64,
 		awaiting_arbitrators_since_ns: IDL.Opt(IDL.Nat64),
 		claim_code: IDL.Opt(IDL.Text),
+		pending_transfer: IDL.Opt(PendingTransfer),
 		payer_signature: Signature,
 		dispute: IDL.Opt(IDL.Nat64),
 		settled_at_ns: IDL.Opt(IDL.Nat64),
@@ -201,13 +232,10 @@ export const idlFactory = ({ IDL }) => {
 		Ok: IDL.Nat,
 		Err: EscrowError
 	});
-	const Account = IDL.Record({
-		owner: IDL.Principal,
-		subaccount: IDL.Opt(IDL.Vec(IDL.Nat8))
-	});
 	const AdminTreasuryWithdrawArgs = IDL.Record({
 		to: Account,
 		asset: Asset,
+		created_at_time_ns: IDL.Opt(IDL.Nat64),
 		amount: IDL.Nat
 	});
 	const CancelDealArgs = IDL.Record({ deal_id: IDL.Nat64 });
@@ -228,6 +256,7 @@ export const idlFactory = ({ IDL }) => {
 		principal: IDL.Principal,
 		vote: IDL.Opt(Vote),
 		payout_tx: IDL.Opt(IDL.Nat),
+		payout_ledger_fee: IDL.Opt(IDL.Nat),
 		paid_at_ns: IDL.Opt(IDL.Nat64)
 	});
 	const DisputePhase = IDL.Variant({
