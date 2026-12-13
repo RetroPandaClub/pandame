@@ -1432,7 +1432,7 @@ export interface PanelMember {
 	 * The ledger fee can change before a half-done payout is retried,
 	 * and the prevailing party's payout must deduct what each panel
 	 * transfer actually cost. `None` until paid, and on payouts
-	 * recorded before this field existed (#101).
+	 * recorded before this field existed.
 	 */
 	payout_ledger_fee: [] | [bigint];
 	/**

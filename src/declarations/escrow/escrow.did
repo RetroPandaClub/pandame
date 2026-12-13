@@ -1,4 +1,4 @@
-// Generated from AntonioVentilii/escrow commit 84438e375203b8708063e0a797bd51f0897ef1e2 for file 'src/escrow/escrow.did'
+// Generated from AntonioVentilii/escrow commit 91f93ddf0cf6fed30a6efd0fce5568e7b98cde60 for file 'src/escrow/escrow.did'
 
 // Arguments for accepting (claiming) a funded deal.
 type AcceptDealArgs = record {
@@ -915,7 +915,7 @@ type PanelMember = record {
 	// The ledger fee can change before a half-done payout is retried,
 	// and the prevailing party's payout must deduct what each panel
 	// transfer actually cost. `None` until paid, and on payouts
-	// recorded before this field existed (#101).
+	// recorded before this field existed.
 	payout_ledger_fee : opt nat;
 	// `None` until the arbitrator's slice of the arbitration fee has been
 	// successfully transferred via the ICRC-1 ledger at finalize.
