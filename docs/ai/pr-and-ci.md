@@ -146,6 +146,10 @@ what a branch wrote and fills the repository's 10 GB cache quota with a copy
 per ref. `deploy.yml` restores no cache at all: the wasm it builds goes to
 mainnet, so it builds from scratch.
 
+A tool a job needs that has a release binary is downloaded at a pinned version
+and checked against a pinned sha256 (`candid-extractor` in `canister`), never
+built with `cargo install` on every run.
+
 When a job fails:
 
 - **`format` pushed a commit:** pull it. Run `npm run format` locally next time.
