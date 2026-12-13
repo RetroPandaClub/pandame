@@ -47,18 +47,21 @@
 	</ul>
 
 	{#if dispute.replaced_arbitrators.length > 0}
-		<div class="motion-safe:animate-pop flex flex-col gap-2">
-			<h3 class="text-body2 text-default mt-2 font-bold">
-				{$i18n.dispute.panel_replaced_title} ({dispute.replaced_arbitrators.length})
-			</h3>
-			<p class="text-body2 text-muted">{$i18n.dispute.panel_replaced_description}</p>
-			<ul class="flex flex-col gap-2">
-				{#each dispute.replaced_arbitrators as replaced (replaced.toText())}
-					<li class="text-body2 text-muted font-mono">
-						<CopyablePrincipal principal={replaced} />
-					</li>
-				{/each}
-			</ul>
-		</div>
+		<!-- Each no-quorum round appends to the list: replay the pop when it grows. -->
+		{#key dispute.replaced_arbitrators.length}
+			<div class="motion-safe:animate-pop flex flex-col gap-2">
+				<h3 class="text-body2 text-default mt-2 font-bold">
+					{$i18n.dispute.panel_replaced_title} ({dispute.replaced_arbitrators.length})
+				</h3>
+				<p class="text-body2 text-muted">{$i18n.dispute.panel_replaced_description}</p>
+				<ul class="flex flex-col gap-2">
+					{#each dispute.replaced_arbitrators as replaced (replaced.toText())}
+						<li class="text-body2 text-muted font-mono">
+							<CopyablePrincipal principal={replaced} />
+						</li>
+					{/each}
+				</ul>
+			</div>
+		{/key}
 	{/if}
 </div>
