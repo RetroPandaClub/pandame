@@ -53,10 +53,12 @@
 
 <div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-xl border p-4">
 	{#if countdown !== undefined}
-		<div class="flex items-baseline justify-between">
-			<dt class="text-body2 text-muted">{countdown.label}</dt>
-			<dd><Countdown expiresAtNs={countdown.deadlineNs} /></dd>
-		</div>
+		{#key countdown.label}
+			<div class="motion-safe:animate-pop flex items-baseline justify-between">
+				<dt class="text-body2 text-muted">{countdown.label}</dt>
+				<dd><Countdown expiresAtNs={countdown.deadlineNs} /></dd>
+			</div>
+		{/key}
 	{/if}
 	<div class="flex items-baseline justify-between">
 		<dt class="text-body2 text-muted">{$i18n.detail.created_at}</dt>

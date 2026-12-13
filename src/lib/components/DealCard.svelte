@@ -86,10 +86,14 @@
 	{#if !closed}
 		<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">
 			{#if countdown !== undefined}
-				<span class="text-default font-sans text-[14px] font-normal">
-					{countdown.label}
-				</span>
-				<Countdown expiresAtNs={countdown.deadlineNs} />
+				{#key countdown.label}
+					<span class="text-default motion-safe:animate-pop font-sans text-[14px] font-normal">
+						{countdown.label}
+					</span>
+					<span class="motion-safe:animate-pop">
+						<Countdown expiresAtNs={countdown.deadlineNs} />
+					</span>
+				{/key}
 			{/if}
 		</div>
 	{:else}
