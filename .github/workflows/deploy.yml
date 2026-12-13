@@ -26,19 +26,11 @@ jobs:
       - name: Prepare
         uses: ./.github/actions/prepare
 
-      # Needed only for the profiles canister.
+      # Needed only for the profiles canister. No cargo cache: the wasm this
+      # job builds goes to mainnet, so it is built from a clean `target`,
+      # never from one another run restored.
       - name: Install the Rust wasm target
         run: rustup target add wasm32-unknown-unknown
-
-      - name: Cache cargo
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: cargo-${{ runner.os }}-
 
       # The identity is a controller of the profiles canister — upgrading a
       # canister's wasm is controller-only — and holds only the `Commit`

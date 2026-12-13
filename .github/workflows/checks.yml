@@ -169,8 +169,12 @@ jobs:
       - name: Install the Rust wasm target
         run: rustup target add wasm32-unknown-unknown
 
-      - name: Cache cargo
-        uses: actions/cache@v6
+      # Restore here, save only from a push to main (below): a plain
+      # actions/cache would also save from PR, merge-queue and tag runs, and a
+      # tag run could then restore what a branch wrote.
+      - name: Restore the cargo cache
+        id: cache-cargo
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry
@@ -206,6 +210,16 @@ jobs:
           candid-extractor target/wasm32-unknown-unknown/release/profiles.wasm \
             > src/declarations/profiles/profiles.did
           ./scripts/compile-idl-js.sh --staging
+
+      - name: Save the cargo cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cache-cargo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ steps.cache-cargo.outputs.cache-primary-key }}
 
       - name: Check for Changes
         id: check_changes
