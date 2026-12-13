@@ -8,3 +8,6 @@ export const PANEL_SIZE_SLOW = 11;
 // Overrides the canister's `cfg.panel_size = 3` default because we
 // want to recommend a 7-arbitrator panel to end-users.
 export const PANEL_SIZE_DEFAULT = PANEL_SIZE_FAIR;
+
+// The most disputes `list_my_disputes` returns in one call.
+export const DISPUTES_PAGE_SIZE = 100n;

@@ -1,5 +1,6 @@
 import type { EscrowDid } from '$declarations';
 import * as escrowApi from '$lib/api/escrow.api';
+import { DISPUTES_PAGE_SIZE } from '$lib/constants/dispute.constants';
 import { safeGetIdentityOnce } from '$lib/services/identity.services';
 import { disputesStore } from '$lib/stores/disputes.store';
 import { emit } from '$lib/utils/events.utils';
@@ -58,6 +59,21 @@ export const listMyDisputes = async ({
 	const identity = await safeGetIdentityOnce();
 
 	return await escrowApi.listMyDisputes({ identity, offset, limit, phase });
+};
+
+// The canister answers one page at a time; a missing page would leave a deal
+// without its dispute, so read pages until one comes back short.
+export const listAllMyDisputes = async (): Promise<EscrowDid.DisputeView[]> => {
+	const disputes: EscrowDid.DisputeView[] = [];
+
+	for (let offset = 0n; ; offset += DISPUTES_PAGE_SIZE) {
+		const page = await listMyDisputes({ offset, limit: DISPUTES_PAGE_SIZE });
+		disputes.push(...page);
+
+		if (BigInt(page.length) < DISPUTES_PAGE_SIZE) {
+			return disputes;
+		}
+	}
 };
 
 export const submitEvidence = async ({

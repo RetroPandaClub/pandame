@@ -1,8 +1,11 @@
 import { EXPIRY_POLICIES } from '$lib/enums/expiry-policy';
 import en from '$lib/i18n/en.json';
 import type { Deal } from '$lib/types/deal';
+import type { Dispute } from '$lib/types/dispute';
 import {
 	closedAtNs,
+	dealCountdown,
+	dealDispute,
 	dealTitle,
 	dealToken,
 	expiryPolicyApplies,
@@ -23,6 +26,24 @@ const tip = (overrides: Partial<Pick<Deal, 'recipient' | 'status' | 'expires_at_
 	recipient: [] as Deal['recipient'],
 	status: { Funded: null } as Deal['status'],
 	expires_at_ns: NOW_NS + 1n,
+	...overrides
+});
+
+const dispute = (overrides: Partial<Dispute> = {}): Dispute => ({
+	id: 1n,
+	deal_id: 7n,
+	opened_by: RECIPIENT,
+	opened_at_ns: 0n,
+	evidence_deadline_ns: 100n,
+	voting_deadline_ns: 200n,
+	arbitration_fee: 0n,
+	phase: { Evidence: null },
+	evidence: [],
+	panel: [],
+	replaced_arbitrators: [],
+	payer_withdraw_proposal: [],
+	recipient_withdraw_proposal: [],
+	outcome: [],
 	...overrides
 });
 
@@ -171,6 +192,61 @@ describe('deal.utils', () => {
 			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Settled: null } })).toBe(
 				false
 			);
+		});
+	});
+	describe('dealDispute', () => {
+		const disputes = [dispute({ id: 1n }), dispute({ id: 2n })];
+
+		it('should find the dispute the deal points to', () => {
+			expect(dealDispute({ dispute: [2n] }, disputes)?.id).toBe(2n);
+		});
+
+		it('should be undefined for a deal without a dispute', () => {
+			expect(dealDispute({ dispute: [] }, disputes)).toBeUndefined();
+		});
+
+		it('should be undefined while the disputes are not loaded', () => {
+			expect(dealDispute({ dispute: [1n] }, undefined)).toBeUndefined();
+		});
+	});
+
+	describe('dealCountdown', () => {
+		const deal = (status: Deal['status']) => ({ status, expires_at_ns: 500n });
+
+		it('should count down to the deal deadline while the deal is open', () => {
+			expect(dealCountdown({ deal: deal({ Funded: null }), dispute: undefined, t })).toEqual({
+				label: en.deals.row.expires,
+				deadlineNs: 500n
+			});
+		});
+
+		it('should count down to the evidence deadline on a disputed deal', () => {
+			expect(dealCountdown({ deal: deal({ Disputed: null }), dispute: dispute(), t })).toEqual({
+				label: en.dispute.field_evidence_deadline,
+				deadlineNs: 100n
+			});
+		});
+
+		it('should count down to the voting deadline once the dispute is voting', () => {
+			expect(
+				dealCountdown({
+					deal: deal({ Disputed: null }),
+					dispute: dispute({ phase: { Voting: null } }),
+					t
+				})
+			).toEqual({ label: en.dispute.field_voting_deadline, deadlineNs: 200n });
+		});
+
+		it('should not fall back to the deal deadline while the dispute is not loaded', () => {
+			expect(
+				dealCountdown({ deal: deal({ Disputed: null }), dispute: undefined, t })
+			).toBeUndefined();
+		});
+
+		it('should count down nothing on a closed deal', () => {
+			expect(
+				dealCountdown({ deal: deal({ Settled: null }), dispute: undefined, t })
+			).toBeUndefined();
 		});
 	});
 });
