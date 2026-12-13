@@ -134,7 +134,8 @@ reads on its own. An entry is a count per file and rule, not a specific line:
 
 The two committing jobs push with the org `BOT_CREATE_PR_PAT`, which must
 exist as an Actions secret and as a Dependabot secret (Dependabot runs only
-see Dependabot secrets); without it they fail and print the diff.
+see Dependabot secrets); without it they fail and print the diff. Since the
+push never uses `github.token`, both jobs run with `contents: read`.
 
 Caches (cargo in `canister`, Playwright browsers in
 [`playwright-install`](../../.github/actions/playwright-install/action.yml))
