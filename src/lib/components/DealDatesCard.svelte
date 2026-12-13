@@ -68,7 +68,7 @@
 		</dd>
 	</div>
 	{#if fundedAt !== undefined}
-		<div class="flex items-baseline justify-between">
+		<div class="motion-safe:animate-pop flex items-baseline justify-between">
 			<dt class="text-body2 text-muted">{$i18n.detail.funded_at}</dt>
 			<dd class="text-body2 text-default">
 				<time datetime={fundedAt.toISOString()}>{fundedAt.toLocaleString()}</time>
@@ -76,7 +76,7 @@
 		</div>
 	{/if}
 	{#if closed}
-		<div class="flex items-baseline justify-between">
+		<div class="motion-safe:animate-pop flex items-baseline justify-between">
 			<dt class="text-body2 text-muted">{$i18n.detail.deadline_at}</dt>
 			<dd class="text-body2 text-default">
 				<time datetime={deadline.toISOString()}>{deadline.toLocaleString()}</time>
@@ -84,7 +84,7 @@
 		</div>
 	{/if}
 	{#if closedAt !== undefined}
-		<div class="flex items-baseline justify-between">
+		<div class="motion-safe:animate-pop flex items-baseline justify-between">
 			<dt class="text-body2 text-muted">{$i18n.detail.closed_at}</dt>
 			<dd class="text-body2 text-default">
 				<time datetime={closedAt.toISOString()}>{closedAt.toLocaleString()}</time>

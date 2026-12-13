@@ -84,7 +84,9 @@
 			<Countdown expiresAtNs={deal.expires_at_ns} />
 		</div>
 	{:else}
-		<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">
+		<div
+			class="motion-safe:animate-pop flex items-center justify-between px-[18px] pt-[4px] pb-[14px]"
+		>
 			<span class="text-default font-sans text-[14px] font-normal">
 				{$i18n.detail.closed_at}
 			</span>

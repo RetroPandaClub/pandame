@@ -34,7 +34,7 @@
 	</header>
 
 	{#if amount !== undefined}
-		<div class="flex items-baseline justify-between px-[18px] pt-[14px]">
+		<div class="motion-safe:animate-pop flex items-baseline justify-between px-[18px] pt-[14px]">
 			<span class="text-default font-sans text-[16px] font-medium">
 				{(token ?? $settlementToken)?.name ?? ''}
 			</span>

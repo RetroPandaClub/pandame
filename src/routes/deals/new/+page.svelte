@@ -258,7 +258,9 @@
 		</div>
 
 		{#if isBound}
-			<ExpiryPolicyPicker bind:value={expiryPolicy} disabled={progress} />
+			<div class="motion-safe:animate-pop">
+				<ExpiryPolicyPicker bind:value={expiryPolicy} disabled={progress} />
+			</div>
 		{/if}
 
 		<section class="flex flex-col gap-[8px]">
@@ -277,12 +279,12 @@
 					{shown(deposit?.ledgerFees) ?? $i18n.deals.row.none}
 				</dd>
 				{#if isBound}
-					<dt>{$i18n.create.summary_dispute_reserve}</dt>
-					<dd class="text-right">
+					<dt class="motion-safe:animate-pop">{$i18n.create.summary_dispute_reserve}</dt>
+					<dd class="motion-safe:animate-pop text-right">
 						{shown(deposit?.disputeReserve) ?? $i18n.deals.row.none}
 					</dd>
-					<dt>{$i18n.create.summary_creation_fee}</dt>
-					<dd class="text-right">
+					<dt class="motion-safe:animate-pop">{$i18n.create.summary_creation_fee}</dt>
+					<dd class="motion-safe:animate-pop text-right">
 						{shown(deposit?.creationFee) ?? $i18n.deals.row.none}
 					</dd>
 				{/if}

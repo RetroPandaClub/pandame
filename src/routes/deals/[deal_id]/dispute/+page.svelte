@@ -393,7 +393,7 @@
 
 		{#if newRound}
 			<div
-				class="border-warning/40 bg-warning/10 flex flex-col gap-2 rounded-md border p-4"
+				class="border-warning/40 bg-warning/10 motion-safe:animate-pop flex flex-col gap-2 rounded-md border p-4"
 				role="status"
 			>
 				<h2 class="text-body1 text-default font-bold">{$i18n.dispute.new_round_title}</h2>
