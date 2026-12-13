@@ -1,4 +1,4 @@
-// The most `list_my_deals` and `list_my_disputes` return in one call.
+// The most items a single `list_my_deals` or `list_my_disputes` call can return.
 export const ESCROW_LIST_PAGE_SIZE = 100n;
 
 // The escrow answers a list one page at a time; read pages until one comes

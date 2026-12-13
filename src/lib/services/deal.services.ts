@@ -205,7 +205,14 @@ export const listMyDeals = async ({
 	return await escrowApi.listMyDeals({ identity, offset, limit });
 };
 
-export const listAllMyDeals = (): Promise<EscrowDid.DealView[]> => readAllPages(listMyDeals);
+// One identity for every page, so a sign-in change mid-load cannot mix two accounts.
+export const listAllMyDeals = async (): Promise<EscrowDid.DealView[]> => {
+	const identity = await safeGetIdentityOnce();
+
+	return await readAllPages(({ offset, limit }) =>
+		escrowApi.listMyDeals({ identity, offset, limit })
+	);
+};
 
 export const getDeal = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.DealView> => {
 	const identity = await safeGetIdentityOnce();
