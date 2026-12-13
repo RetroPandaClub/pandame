@@ -136,6 +136,15 @@ The two committing jobs push with the org `BOT_CREATE_PR_PAT`, which must
 exist as an Actions secret and as a Dependabot secret (Dependabot runs only
 see Dependabot secrets); without it they fail and print the diff.
 
+Caches (cargo in `canister`, Playwright browsers in
+[`playwright-install`](../../.github/actions/playwright-install/action.yml))
+are restored on every run and saved only from a push to `main`, with
+`actions/cache/restore` and `actions/cache/save`. Never plain `actions/cache`:
+it also saves from PR, merge-queue and tag runs, which lets a tag run restore
+what a branch wrote and fills the repository's 10 GB cache quota with a copy
+per ref. `deploy.yml` restores no cache at all: the wasm it builds goes to
+mainnet, so it builds from scratch.
+
 When a job fails:
 
 - **`format` pushed a commit:** pull it. Run `npm run format` locally next time.
