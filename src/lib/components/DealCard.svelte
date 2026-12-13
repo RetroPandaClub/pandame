@@ -5,11 +5,14 @@
 	import Countdown from '$lib/components/Countdown.svelte';
 	import DealStatusIcon from '$lib/components/DealStatusIcon.svelte';
 	import Money from '$lib/components/Money.svelte';
+	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import { userStore } from '$lib/stores/user.store';
 	import type { Deal } from '$lib/types/deal';
 	import {
 		closedAtNs,
+		dealCountdown,
+		dealDispute,
 		dealStatus,
 		dealTitle,
 		dealToken,
@@ -38,6 +41,10 @@
 
 	let title = $derived(dealTitle(deal, $i18n));
 	let closed = $derived(isTerminal(status));
+	// The list poll loads disputes with deals, so a card reads the store and never fetches.
+	let countdown = $derived(
+		dealCountdown({ deal, dispute: dealDispute(deal, $disputesStore), t: $i18n })
+	);
 	let closedAt = $derived.by(() => {
 		const ns = closedAtNs(deal);
 
@@ -78,10 +85,12 @@
 
 	{#if !closed}
 		<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">
-			<span class="text-default font-sans text-[14px] font-normal">
-				{$i18n.deals.row.expires}
-			</span>
-			<Countdown expiresAtNs={deal.expires_at_ns} />
+			{#if countdown !== undefined}
+				<span class="text-default font-sans text-[14px] font-normal">
+					{countdown.label}
+				</span>
+				<Countdown expiresAtNs={countdown.deadlineNs} />
+			{/if}
 		</div>
 	{:else}
 		<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">

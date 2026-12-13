@@ -16,7 +16,9 @@ import type {
 	ExpiryPolicy,
 	SignatureKey
 } from '$lib/types/deal';
+import type { Dispute } from '$lib/types/dispute';
 import type { Token } from '$lib/types/token';
+import { disputeDeadline } from '$lib/utils/dispute.utils';
 import { variantKey } from '$lib/utils/variant.utils';
 import { fromNullable } from '@dfinity/utils';
 import type { Principal } from '@icp-sdk/core/principal';
@@ -47,6 +49,39 @@ export const closedAtNs = (
 		fromNullable(deal.refunded_at_ns) ??
 		fromNullable(deal.updated_at_ns)
 	);
+};
+
+export const dealDispute = (
+	deal: Pick<Deal, 'dispute'>,
+	disputes: Dispute[] | undefined
+): Dispute | undefined => {
+	const disputeId = fromNullable(deal.dispute);
+
+	return disputes?.find(({ id }) => id === disputeId);
+};
+
+// On a disputed deal the dispute's deadlines decide, not the deal's expiry;
+// `undefined` while that dispute is not loaded, and for a closed deal.
+export const dealCountdown = ({
+	deal,
+	dispute,
+	t
+}: {
+	deal: Pick<Deal, 'status' | 'expires_at_ns'>;
+	dispute: Dispute | undefined;
+	t: I18n;
+}): ReturnType<typeof disputeDeadline> | undefined => {
+	const status = dealStatus(deal);
+
+	if (isTerminal(status)) {
+		return undefined;
+	}
+
+	if (status !== DealStatuses.Disputed) {
+		return { label: t.deals.row.expires, deadlineNs: deal.expires_at_ns };
+	}
+
+	return dispute === undefined ? undefined : disputeDeadline(dispute, t);
 };
 
 // Before the deal loads only its id is known, so `title` is optional.
