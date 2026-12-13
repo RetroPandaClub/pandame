@@ -38,6 +38,3 @@ Related docs kept where tools expect them:
 
 These pages adapt with the code: see the
 [meta-update rule](./governance.md#meta-update-rule).
-
-
-
