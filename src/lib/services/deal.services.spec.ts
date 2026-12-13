@@ -8,9 +8,11 @@ import {
 	creationFee,
 	getClaimableDeal,
 	inferCreateRole,
+	listAllMyDeals,
 	preApprovalAmount
 } from '$lib/services/deal.services';
 import type { FeeSchedule } from '$lib/types/deal';
+import { ESCROW_LIST_PAGE_SIZE } from '$lib/utils/pagination.utils';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
 import { Principal } from '@icp-sdk/core/principal';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -36,6 +38,18 @@ const fees: FeeSchedule = {
 };
 
 describe('deal.services', () => {
+	describe('listAllMyDeals', () => {
+		it('should ask the escrow for full pages from the start', async () => {
+			vi.mocked(escrowApi.listMyDeals).mockResolvedValueOnce([]);
+
+			await listAllMyDeals();
+
+			expect(escrowApi.listMyDeals).toHaveBeenCalledWith(
+				expect.objectContaining({ offset: 0n, limit: ESCROW_LIST_PAGE_SIZE })
+			);
+		});
+	});
+
 	describe('preApprovalAmount', () => {
 		it('should cover a tip amount and the transfer_from fee', () => {
 			expect(preApprovalAmount({ role: 'tip-create', amount, ledgerFee })).toBe(
