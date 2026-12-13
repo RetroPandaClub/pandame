@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.0.9](https://github.com/RetroPandaClub/pandame/compare/v0.0.8...v0.0.9) (2026-12-13)
+
+
+### Features
+
+* **deals:** show each deal in the token it was created in ([#329](https://github.com/RetroPandaClub/pandame/issues/329)) ([e140bdc](https://github.com/RetroPandaClub/pandame/commit/e140bdc5b1ce27769235ad13d27893d4551063a9))
+
+
+### Bug Fixes
+
+* **a11y:** read accessibility labels from the translations ([#328](https://github.com/RetroPandaClub/pandame/issues/328)) ([750961c](https://github.com/RetroPandaClub/pandame/commit/750961cd4720a6cbe338b452d6f354d6538f80e5))
+* **copy:** replace long dashes with plain punctuation ([#327](https://github.com/RetroPandaClub/pandame/issues/327)) ([7b949d2](https://github.com/RetroPandaClub/pandame/commit/7b949d254b5033cb04aa6a56287cfd89dad44951))
+* **disputes:** say that abstaining can get an arbitrator replaced ([#326](https://github.com/RetroPandaClub/pandame/issues/326)) ([07e48e4](https://github.com/RetroPandaClub/pandame/commit/07e48e4e0781eaaee7e0b53b97f2abcd5ddc754b))
+* **history:** count down to the dispute deadline on a disputed deal card ([#333](https://github.com/RetroPandaClub/pandame/issues/333)) ([e9f10da](https://github.com/RetroPandaClub/pandame/commit/e9f10da74393bff476eb7ad2750da6bf8bef91be))
+* **ui:** pop in what appears or changes state on the deal, dispute and create pages ([#334](https://github.com/RetroPandaClub/pandame/issues/334)) ([bee1381](https://github.com/RetroPandaClub/pandame/commit/bee13818a8dfa44c09f055e99b42f6bd3e6ead5f))
+
+
+### Miscellaneous Chores
+
+* **declarations:** import the escrow interface of v0.0.13 ([#331](https://github.com/RetroPandaClub/pandame/issues/331)) ([b99d6bc](https://github.com/RetroPandaClub/pandame/commit/b99d6bce95d5776770e8d9063c8a8195f9eca713))
+* **declarations:** import the escrow interface of v0.0.14 ([#332](https://github.com/RetroPandaClub/pandame/issues/332)) ([fac7d6e](https://github.com/RetroPandaClub/pandame/commit/fac7d6e6b8a2829dbddcfc381cd5daf35ecbcfb5))
+
 ## [0.0.8](https://github.com/RetroPandaClub/pandame/compare/v0.0.7...v0.0.8) (2026-12-11)
 
 
