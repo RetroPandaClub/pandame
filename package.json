@@ -1,6 +1,6 @@
 {
 	"name": "pandame",
-	"version": "0.0.9",
+	"version": "0.0.10",
 	"juno": {
 		"functions": {
 			"version": "0.0.2"

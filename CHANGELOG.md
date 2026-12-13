@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.10](https://github.com/RetroPandaClub/pandame/compare/v0.0.9...v0.0.10) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deals:** read every page of the caller's deals ([#335](https://github.com/RetroPandaClub/pandame/issues/335)) ([b2ac203](https://github.com/RetroPandaClub/pandame/commit/b2ac2037728b3d5ddac4880ab5ffe90a7471299e))
+
 ## [0.0.9](https://github.com/RetroPandaClub/pandame/compare/v0.0.8...v0.0.9) (2026-12-13)
 
 
