@@ -21,7 +21,7 @@
 
 {#if awaitingSince !== undefined}
 	<div
-		class="border-warning bg-warning/10 text-default flex flex-col gap-2 rounded-xl border px-4 py-3"
+		class="border-warning bg-warning/10 text-default motion-safe:animate-pop flex flex-col gap-2 rounded-xl border px-4 py-3"
 		role="status"
 	>
 		<h2 class="text-body1 font-bold">{$i18n.expiry_policy.awaiting_title}</h2>

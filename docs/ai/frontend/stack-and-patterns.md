@@ -270,7 +270,8 @@ route / component
   motion), not `transition-colors` / `transition-opacity`. Something that
   appears or changes state pops with `motion-safe:animate-pop`; wrap it in
   `{#key value}` to replay the pop when the value changes, as `DealStatusIcon`
-  and the nav badge do. `Tabs` slides one pill between equal-width tabs.
+  and the nav badge do. An inline element needs `inline-block`, or the scale
+  does not show. `Tabs` slides one pill between equal-width tabs.
 - Class order is sorted by `prettier-plugin-tailwindcss`.
 - Mobile-first: design at 375 × 812, add `md:` / `tall:` variants for larger
   screens.
