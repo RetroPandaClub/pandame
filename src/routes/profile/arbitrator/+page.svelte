@@ -15,7 +15,7 @@
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { ArbitratorStatuses } from '$lib/enums/arbitrator';
 	import { deregisterArbitrator, ensureArbitrator } from '$lib/services/arbitrator.services';
-	import { listMyDisputes } from '$lib/services/dispute.services';
+	import { listAllMyDisputes } from '$lib/services/dispute.services';
 	import { arbitratorStore } from '$lib/stores/arbitrator.store';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
@@ -76,7 +76,7 @@
 		}
 
 		try {
-			const disputes = await listMyDisputes();
+			const disputes = await listAllMyDisputes();
 			disputesStore.set(disputes);
 		} catch (err) {
 			console.error('Failed to refresh disputes:', err);

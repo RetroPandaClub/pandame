@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { userSignedIn } from '$lib/derived/user.derived';
 	import { listMyDeals } from '$lib/services/deal.services';
-	import { listMyDisputes } from '$lib/services/dispute.services';
+	import { listAllMyDisputes } from '$lib/services/dispute.services';
 	import { dealsStore } from '$lib/stores/deals.store';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { emit } from '$lib/utils/events.utils';
@@ -15,7 +15,7 @@
 				console.error('Failed to refresh deals:', err);
 				return undefined;
 			}),
-			listMyDisputes().catch((err) => {
+			listAllMyDisputes().catch((err) => {
 				console.error('Failed to refresh disputes:', err);
 				return undefined;
 			})
