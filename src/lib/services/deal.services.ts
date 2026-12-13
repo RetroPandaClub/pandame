@@ -11,6 +11,7 @@ import type { Deal, ExpiryPolicy, FeeSchedule } from '$lib/types/deal';
 import type { TokenLedger } from '$lib/types/token';
 import { consentState, expiryPolicyFromName, sideOf } from '$lib/utils/deal.utils';
 import { emit } from '$lib/utils/events.utils';
+import { readAllPages } from '$lib/utils/pagination.utils';
 import { toNullable } from '@dfinity/utils';
 import type { IcrcAccount } from '@icp-sdk/canisters/ledger/icrc';
 import { Principal } from '@icp-sdk/core/principal';
@@ -202,6 +203,15 @@ export const listMyDeals = async ({
 	const identity = await safeGetIdentityOnce();
 
 	return await escrowApi.listMyDeals({ identity, offset, limit });
+};
+
+// One identity for every page, so a sign-in change mid-load cannot mix two accounts.
+export const listAllMyDeals = async (): Promise<EscrowDid.DealView[]> => {
+	const identity = await safeGetIdentityOnce();
+
+	return await readAllPages(({ offset, limit }) =>
+		escrowApi.listMyDeals({ identity, offset, limit })
+	);
 };
 
 export const getDeal = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.DealView> => {

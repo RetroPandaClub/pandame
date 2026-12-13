@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { userSignedIn } from '$lib/derived/user.derived';
-	import { listMyDeals } from '$lib/services/deal.services';
+	import { listAllMyDeals } from '$lib/services/deal.services';
 	import { listAllMyDisputes } from '$lib/services/dispute.services';
 	import { dealsStore } from '$lib/stores/deals.store';
 	import { disputesStore } from '$lib/stores/disputes.store';
@@ -11,7 +11,7 @@
 	// One canister failing doesn't poison the other store.
 	const reloadDealsAndDisputes = async () => {
 		const [deals, disputes] = await Promise.all([
-			listMyDeals().catch((err) => {
+			listAllMyDeals().catch((err) => {
 				console.error('Failed to refresh deals:', err);
 				return undefined;
 			}),
