@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.11](https://github.com/RetroPandaClub/pandame/compare/v0.0.10...v0.0.11) (2026-12-13)
+
+
+### Continuous Integration
+
+* **checks:** install the prebuilt candid-extractor instead of building it ([#340](https://github.com/RetroPandaClub/pandame/issues/340)) ([d82f21a](https://github.com/RetroPandaClub/pandame/commit/d82f21a63d024cdafd97415d75627e28f725e5e0))
+* **checks:** restore caches everywhere, save them only from main ([#337](https://github.com/RetroPandaClub/pandame/issues/337)) ([f4048d8](https://github.com/RetroPandaClub/pandame/commit/f4048d82d45b7f403c2067c995cf86e601ffa7d6))
+* **checks:** run the format job with a read-only token ([#338](https://github.com/RetroPandaClub/pandame/issues/338)) ([8ad55eb](https://github.com/RetroPandaClub/pandame/commit/8ad55eb6298212d927db4fa63c4ff8892295a88c))
+
 ## [0.0.10](https://github.com/RetroPandaClub/pandame/compare/v0.0.9...v0.0.10) (2026-12-13)
 
 
