@@ -28,8 +28,10 @@ describe('routes.constants', () => {
 
 	it('should read back the side of a new deal from its link', () => {
 		for (const mode of Object.values(DealModes)) {
-			expect(dealModeOf(new URL(NEW_DEAL_MODE_ROUTE(mode), 'https://x.test'))).toBe(mode);
+			const { searchParams } = new URL(NEW_DEAL_MODE_ROUTE(mode), 'https://x.test');
+
+			expect(dealModeOf(searchParams.get('side'))).toBe(mode);
 		}
-		expect(dealModeOf(new URL('https://x.test/deals/new'))).toBe('pay');
+		expect(dealModeOf(null)).toBe('pay');
 	});
 });

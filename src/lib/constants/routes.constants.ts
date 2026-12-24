@@ -39,5 +39,5 @@ export const SHARE_URL = (deal_id: bigint, claim_code: string): string => {
 export const NEW_DEAL_MODE_ROUTE = (mode: DealMode): string => `${NEW_DEAL_ROUTE}?side=${mode}`;
 
 /** To pay is the default: a link without a side, or with an unknown one, opens on it. */
-export const dealModeOf = (url: URL): DealMode =>
-	url.searchParams.get('side') === DealModes.Receive ? DealModes.Receive : DealModes.Pay;
+export const dealModeOf = (side: string | null): DealMode =>
+	side === DealModes.Receive ? DealModes.Receive : DealModes.Pay;

@@ -40,7 +40,7 @@
 
 	// Initial tab is taken from the `side` query param so the home
 	// chatbot's Pay / Receive pick lands on the matching variant.
-	let mode: DealMode = $state(dealModeOf(page.url));
+	let mode: DealMode = $state(dealModeOf(page.url.searchParams.get('side')));
 	let counterpartyText = $state('');
 	let amountText = $state('');
 	let expiryLocal = $state(defaultExpiry());
