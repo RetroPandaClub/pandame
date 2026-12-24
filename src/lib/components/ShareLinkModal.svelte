@@ -33,6 +33,7 @@
 		QRCode.toDataURL(shareUrl, { errorCorrectionLevel: 'M', margin: 1, scale: 6 })
 			.then((url) => (qrDataUrl = url))
 			.catch((err) => {
+				// The link next to it is enough without the image.
 				console.error('Failed to render share QR:', err);
 				qrDataUrl = undefined;
 			});
