@@ -56,7 +56,7 @@
 
 <!--
   41 px tall, full-width, `rounded-input` (8 px), 10 px inset.
-  Placeholder + value rendered in Poppins Regular 14 px Blu Night
+  The value is rendered in Poppins Regular 14 px Blu Night
   with the resting / active border defined by `VARIANT`.
 -->
 <input

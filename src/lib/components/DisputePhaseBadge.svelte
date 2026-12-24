@@ -9,7 +9,7 @@
 
 	let { phase, ariaLabel }: Props = $props();
 
-	// 24 px circular phase chip; colour conveys urgency:
+	// 24 px phase pill; colour conveys urgency:
 	//   Evidence  = warning amber  (still gathering proofs)
 	//   Voting    = primary purple (panel deliberating)
 	//   Resolved  = success green  (terminal, outcome propagated)

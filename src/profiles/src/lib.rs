@@ -1,10 +1,9 @@
 //! User profiles for PandaMe.
 //!
-//! Profiles are **publicly readable** (any caller can resolve a profile from a
-//! principal, which is how counterparties are rendered on a deal) and
-//! **writable only by their owner**. The owner is `msg_caller()`, never a key
-//! the caller supplies, so nobody can write into someone else's profile by
-//! passing their principal.
+//! Profiles are **publicly readable** (any caller can resolve one from a
+//! principal) and **writable only by their owner**. The owner is
+//! `msg_caller()`, never a key the caller supplies, so nobody can write into
+//! someone else's profile by passing their principal.
 
 use candid::{CandidType, Decode, Encode, Principal};
 use ic_cdk::api::msg_caller;

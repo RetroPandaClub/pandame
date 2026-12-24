@@ -24,8 +24,8 @@
 	let remainingMs = $derived(Math.max(0, target - nowMs));
 	let expired = $derived(remainingMs === 0);
 
-	// Urgency tiers (right-open intervals): >1d default, ≤1d orange,
-	// ≤1h red, ≤10m red + pulse. `motion-safe:` so users with reduced
+	// Urgency tiers: a day or more default, less than a day orange, less than an
+	// hour red, less than ten minutes red + pulse. `motion-safe:` so users with reduced
 	// motion still get the colour cue without the animation.
 	const TEN_MINUTES_MS = 600_000;
 	const ONE_HOUR_MS = 3_600_000;

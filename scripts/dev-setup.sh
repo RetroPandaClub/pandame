@@ -50,7 +50,7 @@ write_env_var() {
 	local file="$3"
 
 	if [[ -f "$file" ]] && grep -q "^${key}=" "$file"; then
-		# Replace existing line in-place (BSD/GNU sed compatible).
+		# Replace the line that is there.
 		local tmp
 		tmp="$(mktemp)"
 		awk -v k="$key" -v v="$value" -F= '
