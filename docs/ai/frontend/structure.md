@@ -85,7 +85,7 @@ question first.
 | Playwright spec   | `e2e/<flow>.test.ts`                                     | `homepage.test.ts`                    |
 | Test id           | `data-tid="kebab-case"`                                  | `data-tid="deal-card"`                |
 | Project DOM event | `pandame*`                                               | `pandameReloadDeals`                  |
-| Time value        | `_ms` in app logic, `_ns` at the canister boundary       | `expires_at_ns`                       |
+| Time value        | `Ms` / `Ns` in app names, `_ns` in canister fields       | `remainingMs`, `expires_at_ns`        |
 | Boolean           | Affirmative                                              | `isOpen`, `hasFooter`, `userSignedIn` |
 
 Cross units with `nsToDate` / `msToNs` from

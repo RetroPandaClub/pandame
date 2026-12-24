@@ -82,8 +82,8 @@ Read it. What PandaMe adds on top:
 5. **a11y.** Real `<button>` / `<a>`, labelled inputs, `aria-hidden` on
    decorative icons. See [`a11y.md`](./docs/ai/frontend/a11y.md).
 6. **Terminology.** `deal`, `payer`, `recipient`, `claim`, `consent`, `dispute`,
-   `arbitrator`, `profile`. Time values end in `_ms` (app logic) or `_ns`
-   (canister fields).
+   `arbitrator`, `profile`. Time values end in `Ms` / `Ns` (app names) or
+   `_ns` (canister fields).
 7. **Aliases only.** No relative parent imports under `src/**` (`$lib`,
    `$routes`, `$declarations`, `$root`); eslint enforces it.
 8. **No transient references in `src/**`.** No design-tool node ids, release
