@@ -100,6 +100,34 @@ describe('auth.services', () => {
 		});
 	});
 
+	describe('a read of the session still out', () => {
+		let answer: (identity: Ed25519KeyIdentity | undefined) => void;
+
+		beforeEach(() => {
+			vi.mocked(provider.loadIdentity).mockImplementationOnce(
+				() => new Promise((resolve) => (answer = resolve))
+			);
+		});
+
+		it('should not undo a sign-in', async () => {
+			const late = syncAuth();
+			await signIn();
+			answer(undefined);
+			await late;
+
+			expect(get(userStore)?.key).toBe(key);
+		});
+
+		it('should not undo a sign-out', async () => {
+			const late = syncAuth();
+			await signOut();
+			answer(identity);
+			await late;
+
+			expect(get(userStore)).toBeNull();
+		});
+	});
+
 	describe('watchAuth', () => {
 		it('should read the session again on focus until it is stopped', async () => {
 			const stop = watchAuth();

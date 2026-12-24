@@ -45,6 +45,10 @@ const toUser = (identity: Identity): User => {
  */
 let signOutTimer: ReturnType<typeof setTimeout> | undefined;
 
+// Raised by every sign-in, sign-out and read of the session: a read that started
+// before one of them must not undo it.
+let latestChange = 0;
+
 const clearScheduledSignOut = () => {
 	if (nonNullish(signOutTimer)) {
 		clearTimeout(signOutTimer);
@@ -60,6 +64,9 @@ const scheduleSignOut = async () => {
 	if (isNullish(expiration)) {
 		return;
 	}
+
+	// Another call may have set its own while this one read the expiry.
+	clearScheduledSignOut();
 
 	// Reads the session again rather than signing out: another tab may have renewed it.
 	signOutTimer = setTimeout(syncAuth, expiration - Date.now());
@@ -77,6 +84,7 @@ export const signIn = async ({
 
 	const identity = await authClient.signIn({ maxTimeToLive: II_MAX_TIME_TO_LIVE_NS });
 
+	latestChange++;
 	userStore.set(toUser(identity));
 
 	await scheduleSignOut();
@@ -87,6 +95,7 @@ export const signOut = async (): Promise<void> => {
 
 	await AuthClientProvider.getInstance().createAuthClient().logout();
 
+	latestChange++;
 	userStore.set(null);
 };
 
@@ -107,8 +116,14 @@ export const signOut = async (): Promise<void> => {
  * cannot prove the user is signed in, so the safe answer is `null`.
  */
 export const syncAuth = async (): Promise<void> => {
+	const read = ++latestChange;
+
 	try {
 		const identity = await AuthClientProvider.getInstance().loadIdentity();
+
+		if (read !== latestChange) {
+			return;
+		}
 
 		userStore.set(isNullish(identity) ? null : toUser(identity));
 
@@ -118,7 +133,9 @@ export const syncAuth = async (): Promise<void> => {
 	} catch (err) {
 		console.error('Failed to restore the session:', err);
 
-		userStore.set(null);
+		if (read === latestChange) {
+			userStore.set(null);
+		}
 	}
 };
 
