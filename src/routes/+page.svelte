@@ -56,16 +56,9 @@
 		mode = 'receive';
 	};
 	const newDealRoute = (expert: boolean): string => {
-		const params = new URLSearchParams();
+		const params = [mode === 'receive' && 'side=receive', expert && 'mode=expert'].filter(Boolean);
 
-		if (mode === 'receive') {
-			params.set('side', 'receive');
-		}
-		if (expert) {
-			params.set('mode', 'expert');
-		}
-
-		return params.size === 0 ? NEW_DEAL_ROUTE : `${NEW_DEAL_ROUTE}?${params}`;
+		return params.length === 0 ? NEW_DEAL_ROUTE : `${NEW_DEAL_ROUTE}?${params.join('&')}`;
 	};
 </script>
 

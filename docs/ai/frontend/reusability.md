@@ -22,7 +22,7 @@ do not write a second one.
 | `BrandHeaderBackButton`   | The back button for `BrandHeader.leading` (not `IconButton`, whose colour is wrong on tint)         |
 | `Button`                  | CTA: `primary` / `secondary` / `ghost`, `xs` to `lg`, `loading`, `fullWidth`, icon snippets         |
 | `ChatBubble`              | `side="bot" \| "user"` speech bubble for the home wizard                                            |
-| `ChatChoiceRow`           | Row of reply pills from `choices: { id, label, variant?, onclick }[]`                               |
+| `ChatChoiceRow`           | Row of reply pills: a choice with an `href` is a link, one with `onclick` a toggle with `pressed`   |
 | `Chip` **(unused)**       | Small badge or filter pill; `<button>` when `onclick` is set                                        |
 | `CopyablePrincipal`       | Short principal as a button that copies the full one; check plus "Copied!", optional `trailing`     |
 | `Countdown`               | Live `<time>` to a deadline, `expiredLabel` when it passes                                          |
