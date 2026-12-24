@@ -1,5 +1,5 @@
 // Asset canister configuration. `static/` is copied verbatim into `build/` by
-// adapter-static, which is how this file reaches the canister at deploy time —
+// adapter-static, which is how this file reaches the canister at deploy time:
 // icp-cli only reads it from the directory it uploads, not from the project root.
 [
   {
@@ -12,12 +12,12 @@
 
       // Overrides the standard policy's CSP for one reason: SvelteKit boots
       // the app from a single inline <script> in index.html, which
-      // `script-src 'self'` blocks outright — the page renders but never
+      // `script-src 'self'` blocks outright: the page renders but never
       // hydrates. Everything else is kept from the standard policy.
       //
       // connect-src covers the hosts this app calls: the IC API, Internet
       // Identity, and the local gateway, so a build deployed to a local
-      // network can reach it — dfx's own standard policy allows localhost for
+      // network can reach it: dfx's own standard policy allows localhost for
       // the same reason.
       //
       // This is still stricter than what the Juno satellite served, which set
@@ -27,7 +27,7 @@
     },
     // Serve only over the certified domains. On raw.icp0.io the gateway does
     // not verify responses, so a boundary node could tamper with them
-    // undetected — there is no reason to offer that for this app.
+    // undetected: there is no reason to offer that for this app.
     "allow_raw_access": false
   },
   {

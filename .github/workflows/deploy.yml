@@ -32,8 +32,8 @@ jobs:
       - name: Install the Rust wasm target
         run: rustup target add wasm32-unknown-unknown
 
-      # The identity is a controller of the profiles canister — upgrading a
-      # canister's wasm is controller-only — and holds only the `Commit`
+      # The identity is a controller of the profiles canister (upgrading a
+      # canister's wasm is controller-only) and holds only the `Commit`
       # permission on the frontend asset canister, which is all publishing
       # assets needs. It is deliberately not a controller of the frontend.
       - name: Import deploy identity

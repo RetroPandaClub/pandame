@@ -31,7 +31,7 @@ export const kit: Config = {
  * The canister IDs `icp` records when it deploys, so a build carries the real
  * ones instead of a hard-coded guess.
  *
- * `.env.local` still wins — a fresh local network assigns new IDs every time —
+ * `.env.local` still wins (a fresh local network assigns new IDs every time),
  * which is why this only fills in what is not already set.
  */
 const canisterIdsFromMapping = (mode: string): Record<string, string> => {

@@ -11,7 +11,7 @@ runs:
   using: composite
   steps:
     # Both `playwright` and `@playwright/test` are declared as deps and
-    # the upstream project releases them in lockstep — whichever ends up
+    # the upstream project releases them in lockstep: whichever ends up
     # owning the `playwright` bin shim under `node_modules/.bin/`
     # (depends on hoisting), it loads `playwright-core` and the browser
     # revision is fixed by that single version. We assert the two match
@@ -37,7 +37,7 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/ms-playwright
-        # Browser binaries are arch-specific — keep `runner.arch` in the
+        # Browser binaries are arch-specific: keep `runner.arch` in the
         # key so a future move to e.g. `ubuntu-24.04-arm` doesn't restore
         # an incompatible bundle.
         key: playwright-browsers-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.version }}

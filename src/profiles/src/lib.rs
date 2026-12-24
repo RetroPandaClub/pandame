@@ -29,7 +29,7 @@ const PRINCIPAL_MAX_LEN: u32 = 29;
 const MAX_TEXT_LEN: usize = 64;
 
 /// Mirrors `MAX_AVATAR_DATA_URL_BYTES` in `src/lib/utils/image.utils.ts`.
-/// The frontend checks this too, but that check is advisory — a canister has to
+/// The frontend checks this too, but that check is advisory: a canister has to
 /// assume any caller, so the limit is enforced here as well. Without a cap,
 /// anyone could fill stable memory and brick the canister.
 const MAX_AVATAR_URL_LEN: usize = 340_000;
@@ -61,8 +61,8 @@ pub struct SetProfile {
     pub avatar_url: Option<String>,
     /// The `version` last read, or `None` when creating the profile.
     ///
-    /// Every write submits a whole profile, so without this two tabs — or an
-    /// avatar upload racing a text edit — would each overwrite the other's
+    /// Every write submits a whole profile, so without this two tabs, or an
+    /// avatar upload racing a text edit, would each overwrite the other's
     /// fields with whatever they last saw. This is the optimistic-concurrency
     /// check the Datastore used to provide.
     pub version: Option<u64>,
