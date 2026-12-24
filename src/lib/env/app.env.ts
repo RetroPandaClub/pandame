@@ -16,3 +16,9 @@ export const isSkylab = (): boolean => viteEnv()?.MODE === 'skylab';
 export const isDev = (): boolean => viteEnv()?.DEV === true || isSkylab();
 
 export const isProd = (): boolean => viteEnv()?.PROD === true;
+
+/** `?dev=1` in `npm run dev`: a mock user takes the place of the session. */
+export const isDevBypass = (): boolean =>
+	import.meta.env.DEV &&
+	typeof window !== 'undefined' &&
+	new URLSearchParams(window.location.search).has('dev');

@@ -1,22 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { browser, dev } from '$app/env';
 	import { userPrincipalText } from '$lib/derived/user.derived';
+	import { isDevBypass } from '$lib/env/app.env';
 	import { initAuth, watchAuth } from '$lib/services/auth.services';
 	import { ensureProfile } from '$lib/services/profile.services';
 	import { profileStore } from '$lib/stores/profile.store';
 
-	// Skip the session restore under `?dev=1`: it would resolve to "signed
-	// out" and clobber the mock user `DevAuth` injected.
-	const isDevBypass = (): boolean => {
-		if (!dev || !browser) {
-			return false;
-		}
-
-		return new URLSearchParams(window.location.search).has('dev');
-	};
-
 	onMount(() => {
+		// The restore would answer "signed out" and drop the user `DevAuth` put in.
 		if (isDevBypass()) {
 			return;
 		}

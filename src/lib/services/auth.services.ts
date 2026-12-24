@@ -3,6 +3,7 @@ import { AuthClientProvider } from '$lib/providers/auth-client.providers';
 import { userStore } from '$lib/stores/user.store';
 import type { User } from '$lib/types/user';
 import { isNullish, nonNullish } from '@dfinity/utils';
+import type { OpenIdProvider } from '@icp-sdk/auth/client';
 import type { Identity } from '@icp-sdk/core/agent';
 
 /**
@@ -17,16 +18,6 @@ import type { Identity } from '@icp-sdk/core/agent';
  * The identity provider is left at the SDK default, `https://id.ai` (Internet
  * Identity 2.0), which is also what the Juno SDK defaulted to.
  */
-
-/**
- * One-Click sign-in providers supported by Internet Identity 2.0.
- *
- * Passing one makes the SDK add an `openid` search param to the II URL; II
- * runs the OIDC flow against that provider and returns a delegation
- * indistinguishable from a passkey-based II sign-in. This is what replaces
- * Juno's own Google sign-in.
- */
-export type OpenIdProvider = 'google' | 'apple' | 'microsoft';
 
 const toUser = (identity: Identity): User => {
 	const key = identity.getPrincipal().toText();

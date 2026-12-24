@@ -17,6 +17,7 @@ interface I18nCore {
 		back_to_dashboard: string;
 		open_dashboard: string;
 		ended: string;
+		help: string;
 	};
 }
 
@@ -62,7 +63,6 @@ interface I18nHome {
 	choice_see_active: string;
 	choice_see_disputed: string;
 	choice_see_history: string;
-	help_label: string;
 }
 
 interface I18nHistory {
@@ -299,7 +299,6 @@ interface I18nProfile {
 interface I18nWallet {
 	title: string;
 	subtitle: string;
-	loading: string;
 	error: string;
 }
 
@@ -379,7 +378,6 @@ interface I18nCreate {
 	add_documents_label: string;
 	upload_cta: string;
 	upload_caption: string;
-	help_label: string;
 }
 
 interface I18nShare {

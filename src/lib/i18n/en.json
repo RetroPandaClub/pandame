@@ -13,7 +13,8 @@
 			"try_again": "Try again",
 			"back_to_dashboard": "← Back to your dashboard",
 			"open_dashboard": "Open your dashboard",
-			"ended": "Ended"
+			"ended": "Ended",
+			"help": "Do you need help?"
 		}
 	},
 	"layout": {
@@ -54,8 +55,7 @@
 		"choice_see_pending": "Pending",
 		"choice_see_active": "Active",
 		"choice_see_disputed": "Disputed",
-		"choice_see_history": "History",
-		"help_label": "Do you need help?"
+		"choice_see_history": "History"
 	},
 	"history": {
 		"title": "History",
@@ -283,7 +283,6 @@
 	"wallet": {
 		"title": "Wallet",
 		"subtitle": "Your balances",
-		"loading": "Loading…",
 		"error": "Unavailable"
 	},
 	"logout_confirm": {
@@ -359,8 +358,7 @@
 		"agreement_placeholder": "Describe what's being exchanged.",
 		"add_documents_label": "Add Documents",
 		"upload_cta": "Choose files to upload",
-		"upload_caption": "Zip, Jpg or Pdf. Maximum files 10 MB",
-		"help_label": "Do you need help?"
+		"upload_caption": "Zip, Jpg or Pdf. Maximum files 10 MB"
 	},
 	"share": {
 		"title": "Share your deal",

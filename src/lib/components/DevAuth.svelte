@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { browser, dev } from '$app/env';
+	import { dev } from '$app/env';
+	import { isDevBypass } from '$lib/env/app.env';
 	import { userStore } from '$lib/stores/user.store';
 	import type { User } from '$lib/types/user';
 
@@ -12,10 +13,7 @@
 		owner: 'aaaaa-aa'
 	};
 
-	if (dev && browser) {
-		const params = new URLSearchParams(window.location.search);
-		if (params.has('dev')) {
-			userStore.set(MOCK_USER);
-		}
+	if (dev && isDevBypass()) {
+		userStore.set(MOCK_USER);
 	}
 </script>
