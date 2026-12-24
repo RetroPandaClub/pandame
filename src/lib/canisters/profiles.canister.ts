@@ -8,10 +8,7 @@ import type { CreateCanisterOptions } from '$lib/types/canister';
 import { Canister, createServices, type QueryParams } from '@dfinity/utils';
 import type { Principal } from '@icp-sdk/core/principal';
 
-/**
- * The profiles canister: what used to be the satellite's `profiles` Datastore
- * collection. Same access model: publicly readable, writable only by the owner.
- */
+// Anyone can read a profile, only its owner can write it.
 export class ProfilesCanister extends Canister<ProfilesService> {
 	static create(options: CreateCanisterOptions<ProfilesService>) {
 		const { service, certifiedService, canisterId } = createServices<ProfilesService>({

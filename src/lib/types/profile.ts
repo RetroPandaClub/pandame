@@ -1,9 +1,8 @@
 import type { CanisterIdText } from '$lib/types/canister';
 
-// Doc key is the owner's principal text so any caller can resolve a
-// profile from just a principal. `avatar_url` is stored inline (either
-// a DiceBear default URL or a small JPEG data URL) to avoid a second
-// Juno collection; `fileToAvatarDataUrl` enforces the 2 MB doc limit.
+// `avatar_url` holds the image itself (a small JPEG data URL) or a DiceBear
+// address, so showing a profile takes one read; `fileToAvatarDataUrl` keeps
+// it under the size the canister accepts.
 export interface UserProfile {
 	owner: CanisterIdText;
 	username: string;

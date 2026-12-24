@@ -19,10 +19,10 @@ export const TESTICP_LEDGER: TokenLedger = { ledgerCanisterId: TESTICP_LEDGER_CA
 
 /**
  * Default settlement ledger for v1 escrow deals. Resolves to
- * {@link ICP_LEDGER} under `vite dev` / `vitest` (the Juno emulator
- * pre-installs the mainnet ICP ledger under its real id locally, so
- * dev + tests exercise real ICP shapes) and to {@link TESTICP_LEDGER}
- * in any built artifact, so deployed satellites can't move real ICP.
+ * {@link ICP_LEDGER} under `vite dev` / `vitest` (a local network has the
+ * ICP ledger under its mainnet id, so dev and tests see real ICP shapes)
+ * and to {@link TESTICP_LEDGER} in any built artifact, so a deployed app
+ * can't move real ICP.
  */
 export const SETTLEMENT_LEDGER: TokenLedger = import.meta.env.DEV ? ICP_LEDGER : TESTICP_LEDGER;
 
