@@ -3,6 +3,7 @@ import en from '$lib/i18n/en.json';
 import type { Deal } from '$lib/types/deal';
 import type { Dispute } from '$lib/types/dispute';
 import {
+	canSign,
 	closedAtNs,
 	consentOf,
 	dealCountdown,
@@ -129,6 +130,28 @@ describe('deal.utils', () => {
 		it('should give nothing for someone who is not a party', () => {
 			expect(consentOf(deal, 'unknown')).toBeUndefined();
 			expect(signatureOf(deal, 'unknown')).toBeUndefined();
+		});
+	});
+
+	describe('canSign', () => {
+		const deal = {
+			recipient: [RECIPIENT] as Deal['recipient'],
+			status: { Funded: null } as Deal['status'],
+			expires_at_ns: NOW_NS + 1n,
+			payer_signature: { Empty: null } as Deal['payer_signature'],
+			recipient_signature: { Yes: null } as Deal['recipient_signature']
+		};
+
+		it('should let a party sign once, before the expiry', () => {
+			expect(canSign(deal, 'payer', NOW_NS)).toBe(true);
+			expect(canSign(deal, 'recipient', NOW_NS)).toBe(false);
+			expect(canSign(deal, 'payer', NOW_NS + 1n)).toBe(false);
+		});
+
+		it('should refuse a tip, a deal in another state and a stranger', () => {
+			expect(canSign({ ...deal, recipient: [] }, 'payer', NOW_NS)).toBe(false);
+			expect(canSign({ ...deal, status: { Created: null } }, 'payer', NOW_NS)).toBe(false);
+			expect(canSign(deal, 'unknown', NOW_NS)).toBe(false);
 		});
 	});
 

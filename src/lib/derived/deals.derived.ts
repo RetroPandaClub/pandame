@@ -1,8 +1,9 @@
 import { userPrincipal } from '$lib/derived/user.derived';
-import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
+import { ConsentStates, DealStatuses } from '$lib/enums/deal-status';
+import { clockStore } from '$lib/stores/clock.store';
 import { dealsStore } from '$lib/stores/deals.store';
 import type { Deal } from '$lib/types/deal';
-import { consentOf, dealStatus, isTerminal, sideOf, signatureOf } from '$lib/utils/deal.utils';
+import { canSign, consentOf, dealStatus, isTerminal, sideOf } from '$lib/utils/deal.utils';
 import type { Principal } from '@icp-sdk/core/principal';
 import { derived } from 'svelte/store';
 
@@ -35,21 +36,19 @@ export const cancelledDeals = derived(
 		}) ?? []
 );
 
-const needsMyAction = (deal: Deal, principal: Principal): boolean => {
+const needsMyAction = (deal: Deal, principal: Principal, nowNs: bigint): boolean => {
 	const side = sideOf(deal, principal);
 
-	switch (dealStatus(deal)) {
-		case DealStatuses.Created:
-			return consentOf(deal, side) === ConsentStates.Pending;
-		case DealStatuses.Funded:
-			return signatureOf(deal, side) === SignatureStates.Empty;
-		default:
-			return false;
-	}
+	return (
+		canSign(deal, side, nowNs) ||
+		(dealStatus(deal) === DealStatuses.Created && consentOf(deal, side) === ConsentStates.Pending)
+	);
 };
 
-export const dealsAttentionCount = derived([dealsStore, userPrincipal], ([deals, principal]) =>
-	deals === undefined || principal === undefined
-		? 0
-		: deals.filter((deal) => needsMyAction(deal, principal)).length
+export const dealsAttentionCount = derived(
+	[dealsStore, userPrincipal, clockStore],
+	([deals, principal, nowNs]) =>
+		deals === undefined || principal === undefined
+			? 0
+			: deals.filter((deal) => needsMyAction(deal, principal, nowNs)).length
 );

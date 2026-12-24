@@ -5,7 +5,7 @@
 	import Button from '$lib/components/Button.svelte';
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userPrincipal } from '$lib/derived/user.derived';
-	import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
+	import { ConsentStates, DealStatuses } from '$lib/enums/deal-status';
 	import {
 		cancelDeal,
 		consentDeal,
@@ -17,7 +17,7 @@
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, DealSide } from '$lib/types/deal';
-	import { consentOf, dealStatus, isExpired, sideOf, signatureOf } from '$lib/utils/deal.utils';
+	import { canSign, consentOf, dealStatus, isExpired, sideOf } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 
 	interface Props {
@@ -34,7 +34,6 @@
 	let mySide: DealSide = $derived(sideOf(deal, $userPrincipal));
 	let status = $derived(dealStatus(deal));
 	let myConsent = $derived(consentOf(deal, mySide));
-	let mySignature = $derived(signatureOf(deal, mySide));
 	let isBound = $derived(fromNullable(deal.recipient) !== undefined);
 	let expired = $derived(isExpired(deal, $clockStore));
 	let disputeId = $derived(fromNullable(deal.dispute));
@@ -51,14 +50,7 @@
 		mySide !== 'unknown' && status === DealStatuses.Created && myConsent !== ConsentStates.Rejected
 	);
 	const canCancel = $derived(mySide !== 'unknown' && status === DealStatuses.Created);
-	// Hidden after signing: re-signing is legal but latest-wins UX is confusing.
-	const canSign = $derived(
-		isBound &&
-			mySide !== 'unknown' &&
-			status === DealStatuses.Funded &&
-			mySignature === SignatureStates.Empty &&
-			!expired
-	);
+	const canSignNow = $derived(canSign(deal, mySide, $clockStore));
 	const canReclaim = $derived(mySide === 'payer' && status === DealStatuses.Funded && expired);
 	const canViewDispute = $derived(disputeId !== undefined);
 
@@ -99,7 +91,7 @@
 	{#if canCancel}
 		<Button onclick={onCancel} disabled={progress}>{$i18n.deals.actions.cancel}</Button>
 	{/if}
-	{#if canSign}
+	{#if canSignNow}
 		<Button onclick={onSignYes} disabled={progress}>
 			{$i18n.deals.actions.confirm_completion}
 		</Button>
