@@ -74,6 +74,10 @@
 	};
 </script>
 
+<svelte:head>
+	<title>{$i18n.layout.title}</title>
+</svelte:head>
+
 {#if !$userSignedIn}
 	<WelcomeScreen />
 {:else}

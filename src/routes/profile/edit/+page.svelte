@@ -122,14 +122,14 @@
 </script>
 
 <svelte:head>
-	<title>{$i18n.profile.title} · {$i18n.layout.title}</title>
+	<title>{$i18n.profile.section_edit} · {$i18n.layout.title}</title>
 </svelte:head>
 
 <AuthGuard />
 
 <BrandHeader title={$i18n.profile.section_edit} tone="success">
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={() => goto('/profile')} />
+		<BrandHeaderBackButton ariaLabel={$i18n.profile.back_aria} onclick={() => goto('/profile')} />
 	{/snippet}
 
 	{#snippet trailing()}

@@ -34,9 +34,9 @@
      the page taller than the viewport on iOS, which is where the
      few-pixel scroll on the home screen was coming from. -->
 <div class="bg-bg-soft flex min-h-[100dvh] justify-center">
-	<div class="bg-bg shadow-primary/10 flex min-h-[100dvh] w-full max-w-[420px] flex-col shadow-xl">
+	<main class="bg-bg shadow-primary/10 flex min-h-[100dvh] w-full max-w-[420px] flex-col shadow-xl">
 		{@render children()}
-	</div>
+	</main>
 </div>
 
 <Auth />

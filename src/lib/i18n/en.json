@@ -11,7 +11,7 @@
 			"sign_in": "Sign in",
 			"sign_out": "Sign out",
 			"try_again": "Try again",
-			"back_to_dashboard": "← Back to your dashboard",
+			"back_to_dashboard": "Back to your dashboard",
 			"open_dashboard": "Open your dashboard",
 			"ended": "Ended"
 		}
@@ -29,7 +29,7 @@
 		"aria_label": "Primary navigation",
 		"home": "Home",
 		"transactions": "Transactions",
-		"transactions_attention": "Transactions, {count} need your attention",
+		"transactions_attention": "Transactions, waiting for you: {count}",
 		"profile": "Profile"
 	},
 	"home": {
@@ -65,7 +65,7 @@
 		"filter_refunded": "Refunded",
 		"filter_disputed": "Disputed",
 		"filter_cancelled": "Cancelled",
-		"filter_cycle_aria": "Cycle history filter",
+		"filter_cycle_aria": "{filter} Filter. Show the next one",
 		"filter_label": "{filter} Filter"
 	},
 	"transactions": {
@@ -281,7 +281,8 @@
 		"edit_save_error": "Couldn't save the profile. Please try again.",
 		"username_placeholder": "Pick a public nickname",
 		"name_placeholder": "Your first name",
-		"surname_placeholder": "Your last name"
+		"surname_placeholder": "Your last name",
+		"back_aria": "Back to your profile"
 	},
 	"wallet": {
 		"title": "Wallet",

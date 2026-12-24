@@ -264,9 +264,9 @@
 		{/if}
 
 		<section class="flex flex-col gap-[8px]">
-			<h3 class="text-default text-label font-sans font-medium tracking-[-0.32px]">
+			<h2 class="text-default text-label font-sans font-medium tracking-[-0.32px]">
 				{$i18n.create.summary_label}
-			</h3>
+			</h2>
 			<dl
 				class="text-default grid grid-cols-[1fr_auto] gap-y-[6px] font-sans text-[14px] font-medium tracking-[-0.28px]"
 			>
@@ -308,7 +308,7 @@
 				id="agreement-details"
 				bind:value={agreement}
 				placeholder={$i18n.create.agreement_placeholder}
-				class="bg-bg-elevated text-default placeholder:text-subtle border-border rounded-input focus:border-primary-stroke focus:ring-primary-stroke/20 min-h-[154px] w-full resize-none border-[1.5px] px-[10px] py-[10px] font-sans text-[14px] focus:ring-2 focus:outline-none"
+				class="bg-bg-elevated text-default placeholder:text-subtle border-border rounded-input focus:border-primary-stroke focus:ring-primary-stroke/20 min-h-[154px] w-full resize-none border-[1.5px] px-[10px] py-[10px] font-sans text-[14px] focus:ring-2"
 			></textarea>
 		</FormField>
 

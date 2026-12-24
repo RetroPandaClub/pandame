@@ -72,7 +72,7 @@
 	aria-describedby={ariaDescribedby}
 	aria-label={ariaLabel}
 	aria-invalid={invalid || undefined}
-	class="bg-bg-elevated text-default placeholder:text-subtle rounded-input focus:ring-primary/20 h-[41px] w-full px-[10px] text-[14px] leading-none focus:ring-2 focus:outline-none {invalid
+	class="bg-bg-elevated text-default placeholder:text-subtle rounded-input focus:ring-primary/20 h-[41px] w-full px-[10px] text-[14px] leading-none focus:ring-2 {invalid
 		? 'border-danger focus:border-danger focus:ring-danger/30 border-[1.5px]'
 		: VARIANT[variant]} {mono ? 'font-mono' : 'font-sans'} {disabled
 		? 'cursor-not-allowed opacity-60'

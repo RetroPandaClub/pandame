@@ -51,7 +51,7 @@
 	});
 </script>
 
-<div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-xl border p-4">
+<dl class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-xl border p-4">
 	{#if countdown !== undefined}
 		{#key countdown.label}
 			<div class="motion-safe:animate-pop flex items-baseline justify-between">
@@ -90,4 +90,4 @@
 			</dd>
 		</div>
 	{/if}
-</div>
+</dl>

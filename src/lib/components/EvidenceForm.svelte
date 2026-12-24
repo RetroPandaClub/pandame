@@ -39,7 +39,7 @@
 			bind:value={note}
 			placeholder={$i18n.dispute.evidence_note_placeholder}
 			rows={3}
-			class="bg-bg text-default placeholder:text-subtle border-border-soft rounded-input focus:border-primary-stroke focus:ring-primary-stroke/20 w-full resize-none border-[1.5px] px-[10px] py-[10px] font-sans text-[14px] focus:ring-2 focus:outline-none"
+			class="bg-bg text-default placeholder:text-subtle border-border-soft rounded-input focus:border-primary-stroke focus:ring-primary-stroke/20 w-full resize-none border-[1.5px] px-[10px] py-[10px] font-sans text-[14px] focus:ring-2"
 		></textarea>
 	</FormField>
 
