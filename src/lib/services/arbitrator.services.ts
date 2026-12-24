@@ -2,6 +2,7 @@ import type { EscrowDid } from '$declarations';
 import * as escrowApi from '$lib/api/escrow.api';
 import { safeGetIdentityOnce } from '$lib/services/identity.services';
 import { arbitratorStore } from '$lib/stores/arbitrator.store';
+import { readAllPages } from '$lib/utils/pagination.utils';
 import type { Principal } from '@icp-sdk/core/principal';
 
 export const getArbitrator = async ({
@@ -33,20 +34,13 @@ export const ensureArbitrator = async ({
 	return profile;
 };
 
-export const listArbitrators = async ({
-	offset,
-	limit,
-	status,
-	minScore
-}: {
-	offset?: bigint;
-	limit?: bigint;
-	status?: EscrowDid.ArbitratorStatus;
-	minScore?: number;
-} = {}): Promise<EscrowDid.ArbitratorProfile[]> => {
+// One identity for every page, so a sign-in change mid-load cannot mix two accounts.
+export const listAllArbitrators = async (): Promise<EscrowDid.ArbitratorProfile[]> => {
 	const identity = await safeGetIdentityOnce();
 
-	return await escrowApi.listArbitrators({ identity, offset, limit, status, minScore });
+	return await readAllPages(({ offset, limit }) =>
+		escrowApi.listArbitrators({ identity, offset, limit })
+	);
 };
 
 export const deregisterArbitrator = async (): Promise<EscrowDid.ArbitratorProfile> => {
