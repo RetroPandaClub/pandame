@@ -60,6 +60,13 @@
 
 	onDestroy(stopCamera);
 
+	const cameraErrorText = (err: unknown): string => {
+		const denied =
+			err instanceof DOMException && ['NotAllowedError', 'SecurityError'].includes(err.name);
+
+		return denied ? $i18n.profile.avatar_camera_denied : $i18n.profile.avatar_camera_unavailable;
+	};
+
 	const startCamera = async () => {
 		if (busy) {
 			return;
@@ -98,11 +105,7 @@
 				return;
 			}
 
-			const name = (err as DOMException | undefined)?.name;
-			cameraError =
-				name === 'NotAllowedError' || name === 'SecurityError'
-					? $i18n.profile.avatar_camera_denied
-					: $i18n.profile.avatar_camera_unavailable;
+			cameraError = cameraErrorText(err);
 			mode = 'error';
 		}
 	};
