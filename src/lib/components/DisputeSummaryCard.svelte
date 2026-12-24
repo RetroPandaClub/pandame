@@ -22,7 +22,7 @@
 	);
 </script>
 
-<div class="border-border-soft bg-bg-elevated flex flex-col gap-2 rounded-md border p-4">
+<dl class="border-border-soft bg-bg-elevated flex flex-col gap-2 rounded-md border p-4">
 	<div class="flex items-baseline justify-between">
 		<dt class="text-body2 text-muted">{$i18n.dispute.field_id}</dt>
 		<dd class="text-body2 text-default font-mono">#{dispute.id.toString()}</dd>
@@ -55,7 +55,7 @@
 			<CopyablePrincipal principal={dispute.opened_by} />
 		</dd>
 	</div>
-</div>
+</dl>
 
 {#if newRound}
 	<div
