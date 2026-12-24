@@ -4,6 +4,7 @@
 	import { userSignedIn } from '$lib/derived/user.derived';
 	import { myBalance } from '$lib/services/balance.services';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { tokenFailedStore } from '$lib/stores/token-failed.store';
 	import { tokensStore } from '$lib/stores/tokens.store';
 	import type { TokenLedger } from '$lib/types/token';
 
@@ -78,7 +79,7 @@
 			<span class="text-default font-sans text-[18px] font-normal">{described?.name ?? ''}</span>
 			{#if state === undefined || state.status === 'loading'}
 				<span class="text-muted text-body2" aria-live="polite">{$i18n.wallet.loading}</span>
-			{:else if state.status === 'error'}
+			{:else if state.status === 'error' || (described === undefined && $tokenFailedStore)}
 				<span class="text-danger text-body2">{$i18n.wallet.error}</span>
 			{:else if described === undefined}
 				<!-- Until its ledger has described it, a balance has no decimals or

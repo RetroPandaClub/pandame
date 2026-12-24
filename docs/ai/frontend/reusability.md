@@ -125,6 +125,7 @@ icon library.
 | `arbitrator.store`   | `arbitratorStore`: `set`, `reset` (`null` means not an arbitrator)                                                               |
 | `balance.store`      | `balanceStore` **(unused)**                                                                                                      |
 | `tokens.store`       | `tokensStore`: tokens as their ledgers describe them, keyed by ledger id; `upsert`                                               |
+| `token-failed.store` | `tokenFailedStore`: whether the last read of a token from its ledger failed                                                      |
 | `user.derived`       | `userSignedIn`, `userNotSignedIn`, `userPrincipalText`, `userPrincipalShort`                                                     |
 | `deals.derived`      | `dealsLoaded`, `dealsCount`, `activeDeals`, `settledDeals`, `refundedDeals`, `cancelledDeals`, `dealsAttentionCount` (nav badge) |
 | `disputes.derived`   | `disputesLoaded`, `disputesCount`, `openDisputes`, `resolvedDisputes`                                                            |

@@ -32,6 +32,7 @@
 	} from '$lib/services/deal.services';
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { tokenFailedStore } from '$lib/stores/token-failed.store';
 	import type { Deal, FeeSchedule } from '$lib/types/deal';
 	import { isClaimableTip } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
@@ -251,6 +252,9 @@
 					{token?.symbol ?? ''}
 				</span>
 			</div>
+			{#if token === undefined && $tokenFailedStore}
+				<p class="text-danger text-body2" role="alert">{$i18n.create.currency_error}</p>
+			{/if}
 		</div>
 
 		<FormField label={$i18n.create.expiry_label} htmlFor="expiry">
