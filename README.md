@@ -143,7 +143,9 @@ npm run dev                # the app on http://localhost:5173
 
 `dev:setup` writes the escrow canister ID to `.env.local`. The ID of the
 profiles canister is printed by `deploy:local`: add it there as
-`VITE_PROFILES_CANISTER_ID`. The full runbook, test tokens and
+`VITE_PROFILES_CANISTER_ID`. The dev server reads it from there; the copy
+deployed on the local network was built without it, so run `deploy:local`
+again if you want to use that one. The full runbook, test tokens and
 troubleshooting included, is
 [`.agents/workflows/deployment.md`](./.agents/workflows/deployment.md).
 
