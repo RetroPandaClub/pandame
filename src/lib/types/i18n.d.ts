@@ -420,7 +420,7 @@ interface I18nErrors {
 }
 
 interface I18n {
-	lang: Languages;
+	lang: import('$lib/types/languages').Languages;
 	core: I18nCore;
 	layout: I18nLayout;
 	welcome: I18nWelcome;

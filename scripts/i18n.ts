@@ -49,7 +49,8 @@ const generateTypes = async (): Promise<void> => {
 		values: mapValues(values as TranslationValues)
 	}));
 
-	const lang = `lang: Languages;`;
+	// An import() keeps the file global, so `I18n` needs no import where it is used.
+	const lang = `lang: import('$lib/types/languages').Languages;`;
 
 	const main = `\n\ninterface I18n {${lang}${data.map(({ key, name }) => `${key}: ${name};`).join('')}}`;
 	const interfaces: string = data
