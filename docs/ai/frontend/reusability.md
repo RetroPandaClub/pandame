@@ -136,7 +136,7 @@ icon library.
 
 | Module                | Exports                                                                                                                                                                                         |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app.constants`       | `REPLICA_HOST`, `ZERO`, `*_IN_MS` and `*_IN_NANOSECONDS` scales, `II_MAX_TIME_TO_LIVE_NS`, `II_WINDOW_FEATURES`                                                                                 |
+| `app.constants`       | `REPLICA_HOST`, `ZERO`, `NAT64_MAX`, `*_IN_MS` and `*_IN_NANOSECONDS` scales, `II_MAX_TIME_TO_LIVE_NS`, `II_WINDOW_FEATURES`                                                                    |
 | `canisters.constants` | `ESCROW_CANISTER_ID` (env override `VITE_ESCROW_CANISTER_ID`), `profilesCanisterId()` (from the mapping or `VITE_PROFILES_CANISTER_ID`), `ICP_LEDGER_CANISTER_ID`, `TESTICP_LEDGER_CANISTER_ID` |
 | `tokens.constants`    | `ICP_LEDGER`, `TESTICP_LEDGER`, `SETTLEMENT_LEDGER`, `SUPPORTED_LEDGERS`: ledger canister ids only                                                                                              |
 | `routes.constants`    | `DEAL_ROUTE`, `CLAIM_ROUTE`, `SHARE_URL`                                                                                                                                                        |
