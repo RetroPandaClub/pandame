@@ -74,7 +74,7 @@
 				.replace('{votes}', String(option.votes))}
 			{disabled}
 			onclick={select(option.votes)}
-			class="font-numeric relative flex shrink-0 items-center justify-center transition-opacity {disabled
+			class="font-numeric press-spring relative flex shrink-0 items-center justify-center {disabled
 				? 'cursor-not-allowed opacity-60'
 				: ''}"
 			style="width: {outer}px; height: {outer}px;"

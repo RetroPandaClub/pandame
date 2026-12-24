@@ -36,7 +36,7 @@
 			aria-checked={active}
 			{disabled}
 			onclick={select(option.id)}
-			class="flex flex-col items-start gap-1 rounded-md border-[1.5px] px-4 py-3 text-left transition-colors {active
+			class="press-spring flex flex-col items-start gap-1 rounded-md border-[1.5px] px-4 py-3 text-left {active
 				? 'border-primary-stroke bg-primary/10 text-default'
 				: 'border-border-soft bg-bg-elevated text-default hover:border-primary-stroke/60'} {disabled
 				? 'cursor-not-allowed opacity-60'
