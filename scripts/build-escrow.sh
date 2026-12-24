@@ -11,12 +11,12 @@ SCRIPTS_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib"
 # shellcheck source=scripts/lib/utils.sh
 source "$SCRIPTS_LIB/utils.sh"
 
-ESCROW_DIR="${ESCROW_DIR:-$PROJECT_ROOT/../escrow}"
+# dfx.json reads the wasm and the candid file from this path, so it is not a choice.
+ESCROW_DIR="$PROJECT_ROOT/../escrow"
 
 if [[ ! -d "$ESCROW_DIR" ]]; then
 	echo "error: escrow repo not found at $ESCROW_DIR" >&2
-	echo "       clone https://github.com/AntonioVentilii/escrow as a sibling, or set" >&2
-	echo "       ESCROW_DIR to the absolute path of your local checkout." >&2
+	echo "       clone https://github.com/AntonioVentilii/escrow as a sibling." >&2
 	exit 1
 fi
 
