@@ -115,9 +115,9 @@ describe('profile.services', () => {
 
 		it('should not bring back the version from before a change', async () => {
 			let answer = (_: ProfilesDid.Profile) => {};
-			vi.mocked(profilesApi.getProfile).mockReturnValue(
-				new Promise((resolve) => (answer = resolve))
-			);
+			vi.mocked(profilesApi.getProfile)
+				.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+				.mockResolvedValueOnce(stored());
 
 			const pending = loadProfile(principal);
 			await updateProfile({ name: 'Grace' });
