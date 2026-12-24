@@ -59,9 +59,9 @@ const clearScheduledSignOut = () => {
 const scheduleSignOut = async () => {
 	clearScheduledSignOut();
 
-	const expiration = await AuthClientProvider.getInstance().delegationExpiration();
+	const expirationMs = await AuthClientProvider.getInstance().delegationExpirationMs();
 
-	if (isNullish(expiration)) {
+	if (isNullish(expirationMs)) {
 		return;
 	}
 
@@ -69,7 +69,7 @@ const scheduleSignOut = async () => {
 	clearScheduledSignOut();
 
 	// Reads the session again rather than signing out: another tab may have renewed it.
-	signOutTimer = setTimeout(syncAuth, expiration - Date.now());
+	signOutTimer = setTimeout(syncAuth, expirationMs - Date.now());
 };
 
 export const signIn = async ({
@@ -91,10 +91,10 @@ export const signIn = async ({
 };
 
 export const signOut = async (): Promise<void> => {
-	clearScheduledSignOut();
-
 	await AuthClientProvider.getInstance().createAuthClient().logout();
 
+	// Only now: after a failed sign-out the session still has to end at its expiry.
+	clearScheduledSignOut();
 	latestChange++;
 	userStore.set(null);
 };

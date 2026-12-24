@@ -27,7 +27,7 @@ describe('auth.services', () => {
 			authClient as Partial<AuthClient> as AuthClient
 		);
 		vi.spyOn(provider, 'loadIdentity').mockResolvedValue(identity);
-		vi.spyOn(provider, 'delegationExpiration').mockImplementation(() =>
+		vi.spyOn(provider, 'delegationExpirationMs').mockImplementation(() =>
 			Promise.resolve(Date.now() + HOUR_MS)
 		);
 	});
@@ -59,6 +59,19 @@ describe('auth.services', () => {
 			await signOut();
 
 			expect(authClient.logout).toHaveBeenCalledOnce();
+			expect(get(userStore)).toBeNull();
+		});
+	});
+
+	describe('a sign-out that fails', () => {
+		it('should still sign the user out when the session expires', async () => {
+			await signIn();
+			authClient.logout.mockRejectedValueOnce(new Error('blocked'));
+			await expect(signOut()).rejects.toThrow('blocked');
+
+			vi.mocked(provider.loadIdentity).mockResolvedValue(undefined);
+			await vi.advanceTimersByTimeAsync(HOUR_MS);
+
 			expect(get(userStore)).toBeNull();
 		});
 	});
