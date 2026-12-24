@@ -92,9 +92,8 @@
 	<Sheet paddingClass="px-[19px] pt-[28px] pb-[24px]" class="gap-[20px]">
 		<ChatBubble side="bot">
 			<span>
-				{$i18n.home.bot_greeting_prefix}<span class="font-medium">
-					{$i18n.home.bot_greeting_brand}
-				</span>{$i18n.home.bot_greeting_suffix}
+				<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own copy -->
+				<span class="[&_b]:font-medium">{@html $i18n.home.bot_greeting_html}</span>
 			</span>
 		</ChatBubble>
 
