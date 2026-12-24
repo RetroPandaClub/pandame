@@ -1,8 +1,8 @@
 canisters:
   # The app's static frontend.
   #
-  # It runs in the canister that previously held Juno's satellite —
-  # wqhtf-fqaaa-aaaal-amssq-cai, recorded in .icp/data/mappings/ic.ids.json —
+  # It runs in the canister that previously held Juno's satellite,
+  # wqhtf-fqaaa-aaaal-amssq-cai, recorded in .icp/data/mappings/ic.ids.json,
   # so the app keeps its URL. Switching the wasm is what removes the last piece
   # of Juno, and it is why `icp` can deploy the assets at all: the satellite
   # spoke Juno's own upload API, not the standard asset canister one.
