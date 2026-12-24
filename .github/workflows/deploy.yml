@@ -8,9 +8,15 @@ on:
   release:
     types: [released]
 
+# One deploy at a time: a manual run and a release could otherwise overlap and
+# publish the older version last. A running one is never cut short.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
