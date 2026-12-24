@@ -155,7 +155,7 @@ Canister IDs for deployed canisters are in
 | `deal-status`      | `DealStatuses`, `DealStatusName`, `TERMINAL_DEAL_STATUSES`, `SETTLED_DEAL_STATUSES`, `REFUNDED_DEAL_STATUSES`, `ConsentStates`, `SignatureStates` |
 | `expiry-policy`    | `ExpiryPolicies`, `ExpiryPolicyName`, `EXPIRY_POLICY_DEFAULT` (the canister's default), `EXPIRY_POLICIES` (display order)                         |
 | `dispute`          | `DisputePhases`, `Votes`, `WITHDRAW_VOTES` **(unused)**, `DisputeOutcomes` and their `*Name` types                                                |
-| `arbitrator`       | `ArbitratorStatuses`, `ArbitratorStatusName`, `ELIGIBLE_ARBITRATOR_STATUSES`                                                                      |
+| `arbitrator`       | `ArbitratorStatuses`, `ArbitratorStatusName`, `ARBITRATOR_STATUSES`, `ELIGIBLE_ARBITRATOR_STATUSES`                                               |
 | `transactions-tab` | `TransactionsTabs`, `TransactionsTabName`, `TRANSACTIONS_TABS` (display order)                                                                    |
 
 ## Utils (`$lib/utils/`)
