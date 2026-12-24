@@ -16,8 +16,8 @@
 2. **Name:** `<concept>.store.ts` exporting `<concept>Store`.
 3. **Shape:** for loaded data, a factory over `writable<T | undefined>` that
    exposes intent methods, as
-   [`deals.store.ts`](../../../../src/lib/stores/deals.store.ts) does
-   (`set`, `upsert`, `remove`, `reset`). `undefined` means not loaded; a
+   [`list.store.ts`](../../../../src/lib/stores/list.store.ts) does
+   (`set`, `upsert`, `reset`). `undefined` means not loaded; a
    loaded empty collection is `[]`. Use `T | null | undefined` only when
    absence is a real state, as in `userStore` (signed out) or
    `arbitratorStore` (not an arbitrator).

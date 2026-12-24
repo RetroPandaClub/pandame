@@ -116,8 +116,8 @@ route / component
 
 ## State
 
-- **Store factory:** [`deals.store.ts:11`](../../../src/lib/stores/deals.store.ts)
-  wraps a `writable` and exposes intent methods (`set`, `upsert`, `remove`,
+- **Store factory:** [`list.store.ts`](../../../src/lib/stores/list.store.ts)
+  wraps a `writable` and exposes intent methods (`set`, `upsert`,
   `reset`). `undefined` means not loaded; a loaded empty collection is `[]`.
   `null` appears only where absence is itself a state: `userStore` (signed
   out) and `arbitratorStore` (not an arbitrator).
