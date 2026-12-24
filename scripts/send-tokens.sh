@@ -20,15 +20,9 @@ SCRIPTS_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib"
 # shellcheck source=scripts/lib/utils.sh
 source "$SCRIPTS_LIB/utils.sh"
 
-if [[ "$NETWORK" != "local" ]]; then
-	echo "error: send-tokens.sh only supports --local. Got --$NETWORK." >&2
-	exit 1
-fi
-
 # Mirrors $lib/constants/canisters.constants.ts (ICP_LEDGER_CANISTER_ID).
 DEFAULT_LEDGER_ID="ryjl3-tyaaa-aaaaa-aaaba-cai"
 DEFAULT_AMOUNT_ICP="10"
-ICP_DECIMALS=8
 
 LEDGER_ID="$DEFAULT_LEDGER_ID"
 AMOUNT_ICP=""
@@ -52,8 +46,8 @@ while [[ $# -gt 0 ]]; do
 			fi
 			shift 2
 			;;
-		--local | --staging | local | staging)
-			# Already consumed by utils.sh; ignore here.
+		--local | local)
+			# The only network there is; accepted so it can be named.
 			shift
 			;;
 		--*)
@@ -85,12 +79,8 @@ if [[ -z "$AMOUNT_ICP" ]]; then
 	AMOUNT_ICP="$DEFAULT_AMOUNT_ICP"
 fi
 
-# Whole tokens -> e8s. Use awk so fractional inputs (e.g. 0.5) work even
-# without bc, and so we don't depend on $((…)) integer-only math.
-AMOUNT_E8S=$(awk -v amt="$AMOUNT_ICP" -v dec="$ICP_DECIMALS" \
-	'BEGIN { printf("%.0f", amt * (10 ^ dec)) }')
-
-if [[ -z "$AMOUNT_E8S" || "$AMOUNT_E8S" == "0" ]]; then
+# awk, so fractional amounts (e.g. 0.5) work without bc.
+if ! awk -v amt="$AMOUNT_ICP" 'BEGIN { exit !(amt > 0) }'; then
 	echo "error: refusing to send a 0-token transfer (amount=$AMOUNT_ICP)" >&2
 	exit 1
 fi
@@ -101,12 +91,11 @@ if ! npx icp network status -n local >/dev/null 2>&1; then
 	exit 1
 fi
 
-echo "Sending $AMOUNT_ICP token(s) ($AMOUNT_E8S base units) from ledger $LEDGER_ID..."
+echo "Sending $AMOUNT_ICP token(s) from ledger $LEDGER_ID..."
 
 for PRINCIPAL in "${PRINCIPALS[@]}"; do
 	echo "  -> $PRINCIPAL"
-	# The amount is passed in base units; `icp token transfer` takes whole
-	# tokens, so hand it the value the caller asked for rather than the e8s.
+	# `icp token transfer` takes whole tokens and reads the decimals from the ledger.
 	if ! npx icp token "$LEDGER_ID" transfer "$AMOUNT_ICP" "$PRINCIPAL" -n local --quiet; then
 		echo "error: transfer to $PRINCIPAL failed" >&2
 		exit 1

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-source "$(dirname "$0")/lib/utils.sh" "$@"
+source "$(dirname "$0")/lib/utils.sh"
 
 # Compiles candid .did files to .idl.js and .d.ts via @icp-sdk/bindgen.
 
@@ -74,7 +74,7 @@ generate_did_factory_ts() {
 }
 
 # Move to root of the repo
-cd "$SCRIPT_DIR/.."
+cd "$SCRIPTS_ROOT/.."
 
 # First generate default certified versions of normal did files.
 # Where there are custom certified did files the normal compilation will override the default.

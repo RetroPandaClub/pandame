@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-source "$(dirname "$0")/lib/utils.sh" "$@"
+source "$(dirname "$0")/lib/utils.sh"
 
 download_did() {
   local raw_url="$1"
@@ -32,7 +32,7 @@ download_did() {
 }
 
 # Move to root of the repo
-cd "$SCRIPT_DIR/.."
+cd "$SCRIPTS_ROOT/.."
 
 # Pin the upstream escrow canister contract here. Bump ESCROW_REF (tag,
 # branch, or commit on AntonioVentilii/escrow) when consuming a newer
