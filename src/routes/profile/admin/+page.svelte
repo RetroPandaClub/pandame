@@ -19,7 +19,7 @@
 	import {
 		adminRegisterArbitrator,
 		adminSetArbitratorStatus,
-		listArbitrators
+		listAllArbitrators
 	} from '$lib/services/arbitrator.services';
 	import { treasuryBalance, treasuryWithdraw } from '$lib/services/treasury.services';
 	import { i18n } from '$lib/stores/i18n.store';
@@ -124,8 +124,7 @@
 		loading = true;
 		error = undefined;
 		try {
-			const list = await listArbitrators({ limit: 100n });
-			arbitrators = list;
+			arbitrators = await listAllArbitrators();
 		} catch (err) {
 			error = err instanceof Error ? err.message : String(err);
 			console.error('Failed to load arbitrators:', err);
