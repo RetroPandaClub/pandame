@@ -5,7 +5,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import FormField from '$lib/components/FormField.svelte';
 	import TextInput from '$lib/components/TextInput.svelte';
-	import { ArbitratorStatuses, type ArbitratorStatusName } from '$lib/enums/arbitrator';
+	import { ARBITRATOR_STATUSES, type ArbitratorStatusName } from '$lib/enums/arbitrator';
 	import {
 		adminRegisterArbitrator,
 		adminSetArbitratorStatus,
@@ -23,12 +23,6 @@
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
 	let registerInput = $state('');
-
-	const STATUS_ORDER: readonly ArbitratorStatusName[] = [
-		ArbitratorStatuses.Active,
-		ArbitratorStatuses.Suspended,
-		ArbitratorStatuses.Deregistered
-	];
 
 	const reload = async () => {
 		loading = true;
@@ -89,15 +83,10 @@
 		}
 	};
 
-	const statusBadgeClass = (s: ArbitratorStatusName): string => {
-		switch (s) {
-			case ArbitratorStatuses.Active:
-				return 'bg-success/15 text-success';
-			case ArbitratorStatuses.Suspended:
-				return 'bg-warning/15 text-warning';
-			case ArbitratorStatuses.Deregistered:
-				return 'bg-muted/15 text-muted';
-		}
+	const STATUS_BADGE: Record<ArbitratorStatusName, string> = {
+		Active: 'bg-success/15 text-success',
+		Suspended: 'bg-warning/15 text-warning',
+		Deregistered: 'bg-muted/15 text-muted'
 	};
 </script>
 
@@ -141,9 +130,9 @@
 							<CopyablePrincipal principal={arbitrator.principal} />
 						</span>
 						<span
-							class="rounded-full px-3 py-1 font-sans text-[10px] font-semibold tracking-[0.4px] capitalize {statusBadgeClass(
+							class="rounded-full px-3 py-1 font-sans text-[10px] font-semibold tracking-[0.4px] capitalize {STATUS_BADGE[
 								s
-							)}"
+							]}"
 						>
 							{s}
 						</span>
@@ -167,7 +156,7 @@
 						</dd>
 					</dl>
 					<div class="flex flex-wrap gap-2">
-						{#each STATUS_ORDER as next (next)}
+						{#each ARBITRATOR_STATUSES as next (next)}
 							<button
 								type="button"
 								onclick={onChangeStatus(arbitrator, next)}
