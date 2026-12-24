@@ -13,7 +13,14 @@
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal } from '$lib/types/deal';
-	import { consentOf, dealStatus, isExpired, sideOf, signatureOf } from '$lib/utils/deal.utils';
+	import {
+		canSign,
+		consentOf,
+		dealStatus,
+		isExpired,
+		sideOf,
+		signatureOf
+	} from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 
 	interface Props {
@@ -28,6 +35,9 @@
 	let side = $derived(sideOf(deal, $userPrincipal));
 	let status = $derived(dealStatus(deal));
 	let expired = $derived(isExpired(deal, $clockStore));
+	let hasSigned = $derived(
+		[SignatureStates.Yes, SignatureStates.No].some((state) => state === signatureOf(deal, side))
+	);
 
 	const run = (action: () => Promise<Deal>) => async () => {
 		progress = true;
@@ -71,15 +81,15 @@
 				cancelDeal({ dealId: deal.id })
 			)}
 		{/if}
-	{:else if signatureOf(deal, side) !== SignatureStates.Empty}
-		<UploadCTA label={$i18n.create.upload_cta} caption={$i18n.create.upload_caption} />
-	{:else if !expired}
+	{:else if canSign(deal, side, $clockStore)}
 		{@render button($i18n.deals.actions.confirm_completion, 'bg-success flex-1 px-[12px]', () =>
 			signYes({ dealId: deal.id })
 		)}
 		{@render button($i18n.deals.actions.reject_completion, 'bg-danger flex-1 px-[12px]', () =>
 			signNo({ dealId: deal.id })
 		)}
+	{:else if hasSigned}
+		<UploadCTA label={$i18n.create.upload_cta} caption={$i18n.create.upload_caption} />
 	{/if}
 
 	{#if error !== undefined}

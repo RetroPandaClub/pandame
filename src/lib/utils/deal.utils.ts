@@ -1,6 +1,7 @@
 import {
 	ConsentStates,
 	DealStatuses,
+	SignatureStates,
 	TERMINAL_DEAL_STATUSES,
 	type ConsentState,
 	type DealStatusName,
@@ -147,6 +148,22 @@ export const signatureOf = (
 
 	return signatureState(side === 'payer' ? deal.payer_signature : deal.recipient_signature);
 };
+
+// Only a two-party deal is signed: a tip is claimed, and the canister refuses to
+// sign it. Once signed the buttons go: signing again is allowed, but the last
+// one wins, which is confusing. From the expiry on, the expiry rules decide.
+export const canSign = (
+	deal: Pick<
+		Deal,
+		'payer_signature' | 'recipient_signature' | 'recipient' | 'status' | 'expires_at_ns'
+	>,
+	side: DealSide,
+	nowNs: bigint
+): boolean =>
+	fromNullable(deal.recipient) !== undefined &&
+	dealStatus(deal) === DealStatuses.Funded &&
+	signatureOf(deal, side) === SignatureStates.Empty &&
+	!isExpired(deal, nowNs);
 
 export const isFullyConsented = (
 	deal: Pick<Deal, 'payer_consent' | 'recipient_consent'>
