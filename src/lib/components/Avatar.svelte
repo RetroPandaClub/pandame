@@ -32,11 +32,10 @@
 	class="border-border-soft bg-primary-light text-primary inline-flex items-center justify-center overflow-hidden rounded-full border font-bold {SIZE[
 		size
 	]}"
-	aria-label={alt}
 >
 	{#if src}
 		<img {src} {alt} class="h-full w-full object-cover" />
 	{:else}
-		<span aria-hidden="true">{initials || '·'}</span>
+		<span role="img" aria-label={alt}>{initials || '·'}</span>
 	{/if}
 </span>
