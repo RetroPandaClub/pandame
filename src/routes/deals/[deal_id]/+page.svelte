@@ -107,7 +107,6 @@
 	// `DisputeConfig.panel_size` is current at `open_dispute`". We
 	// surface both shapes so the counterparty sees the committed term
 	// before consenting.
-	// A tip reserves nothing for a dispute, because it cannot have one.
 	let panelSize = $derived.by(() =>
 		deal === undefined ? undefined : fromNullable(deal.panel_size)
 	);
@@ -253,6 +252,7 @@
 				<dt class="text-body2 text-muted">{$i18n.deals.row.your_role}</dt>
 				<dd class="text-body2 text-default capitalize">{mySide}</dd>
 			</div>
+			<!-- A tip reserves nothing for a dispute, because it cannot have one. -->
 			{#if deal.fees.dispute_reserve_per_party > 0n}
 				<div class="flex items-baseline justify-between">
 					<dt class="text-body2 text-muted">{$i18n.detail.panel_size}</dt>
