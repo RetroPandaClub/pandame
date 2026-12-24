@@ -1,5 +1,9 @@
 import en from '$lib/i18n/en.json';
-import { friendlyActionError, friendlyEscrowError } from '$lib/utils/escrow-error.utils';
+import {
+	EscrowCanisterError,
+	friendlyActionError,
+	friendlyEscrowError
+} from '$lib/utils/escrow-error.utils';
 import { describe, expect, it } from 'vitest';
 
 type EscrowError = Parameters<typeof friendlyEscrowError>[0];
@@ -39,6 +43,18 @@ describe('escrow-error.utils', () => {
 	});
 
 	describe('friendlyActionError', () => {
+		it('should explain an error of the escrow, with the token when it has one', () => {
+			const token = { ledgerCanisterId: 'aaaaa-aa', symbol: 'ICP', name: 'ICP', decimals: 8 };
+			const tooSmall = new EscrowCanisterError('create deal', {
+				AmountBelowMinimum: { min: 150_000_000n }
+			});
+
+			expect(friendlyActionError(new EscrowCanisterError('sign', { Expired: null }), t)).toBe(
+				en.errors.deal_expired
+			);
+			expect(friendlyActionError(tooSmall, t, token)).toContain('1.5 ICP');
+		});
+
 		it('should give the message of a plain error', () => {
 			expect(friendlyActionError(new Error('ledger unavailable'), t)).toBe('ledger unavailable');
 		});
