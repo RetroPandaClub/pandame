@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import ChatBubble from '$lib/components/ChatBubble.svelte';
@@ -10,76 +9,32 @@
 	import WelcomeScreen from '$lib/components/WelcomeScreen.svelte';
 	import {
 		HISTORY_ROUTE,
-		NEW_DEAL_ROUTE,
+		NEW_DEAL_MODE_ROUTE,
 		TRANSACTIONS_TAB_ROUTE
 	} from '$lib/constants/routes.constants';
 	import { userSignedIn } from '$lib/derived/user.derived';
-	import { TransactionsTabs, type TransactionsTabName } from '$lib/enums/transactions-tab';
+	import { DealModes, type DealMode } from '$lib/enums/deal-mode';
+	import { TransactionsTabs } from '$lib/enums/transactions-tab';
 	import { i18n } from '$lib/stores/i18n.store';
 
-	type Mode = 'pay' | 'receive';
-	type Path = 'guided' | 'expert';
-	type SeeDeal = TransactionsTabName | 'history';
+	// The first answer opens one of the two branches of the chat.
+	type Branch = 'create' | 'see-deals';
 
-	// The chatbot is a single decision tree with two branches: Create
-	// (multi-step wizard ending in `/deals/new`) and See Deal (one-step
-	// filter pick ending in `/transactions?tab=…` or `/history`). Each
-	// branch is gated by a separate `intent…` flag so the two are
-	// mutually exclusive and the user can't end up in a half-finished
-	// state.
-	let intentCreate = $state(false);
-	let intentSeeDeal = $state(false);
-	let mode: Mode | undefined = $state(undefined);
-	let path: Path | undefined = $state(undefined);
-	let seeDeal: SeeDeal | undefined = $state(undefined);
+	let branch: Branch | undefined = $state(undefined);
+	let mode: DealMode | undefined = $state(undefined);
 
 	// Header chip text mirrors the chatbot's current branch:
 	// "Hello!" → "New Deal" once the user commits to the create flow,
 	// → "See Deal" once they pick the see-deals branch.
 	let headerChip = $derived.by(() => {
-		if (intentCreate) {
+		if (branch === 'create') {
 			return $i18n.home.chip_new_deal;
 		}
-		if (intentSeeDeal) {
+		if (branch === 'see-deals') {
 			return $i18n.home.chip_see_deal;
 		}
 		return $i18n.home.chip_hello;
 	});
-
-	const startCreate = () => {
-		intentCreate = true;
-		intentSeeDeal = false;
-	};
-	const startSeeDeal = () => {
-		intentSeeDeal = true;
-		intentCreate = false;
-	};
-	const choosePay = () => {
-		mode = 'pay';
-	};
-	const chooseReceive = () => {
-		mode = 'receive';
-	};
-	const chooseGuided = async () => {
-		path = 'guided';
-		await goto(mode === 'receive' ? `${NEW_DEAL_ROUTE}?side=receive` : NEW_DEAL_ROUTE);
-	};
-	const chooseExpert = async () => {
-		path = 'expert';
-		await goto(
-			mode === 'receive'
-				? `${NEW_DEAL_ROUTE}?side=receive&mode=expert`
-				: `${NEW_DEAL_ROUTE}?mode=expert`
-		);
-	};
-	const chooseSeeDeal = (next: SeeDeal) => async () => {
-		seeDeal = next;
-		if (next === 'history') {
-			await goto(HISTORY_ROUTE);
-			return;
-		}
-		await goto(TRANSACTIONS_TAB_ROUTE(next));
-	};
 </script>
 
 {#if !$userSignedIn}
@@ -111,19 +66,19 @@
 				{
 					id: 'create',
 					label: $i18n.home.choice_create,
-					variant: intentCreate ? 'primary' : 'secondary',
-					onclick: startCreate
+					pressed: branch === 'create',
+					onclick: () => (branch = 'create')
 				},
 				{
 					id: 'history',
 					label: $i18n.home.choice_history,
-					variant: intentSeeDeal ? 'primary' : 'secondary',
-					onclick: startSeeDeal
+					pressed: branch === 'see-deals',
+					onclick: () => (branch = 'see-deals')
 				}
 			]}
 		/>
 
-		{#if intentSeeDeal}
+		{#if branch === 'see-deals'}
 			<ChatBubble side="bot">
 				{$i18n.home.bot_see_deal_filter}
 			</ChatBubble>
@@ -138,32 +93,28 @@
 					{
 						id: 'see-pending',
 						label: $i18n.home.choice_see_pending,
-						variant: seeDeal === TransactionsTabs.Pending ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal(TransactionsTabs.Pending)
+						href: TRANSACTIONS_TAB_ROUTE(TransactionsTabs.Pending)
 					},
 					{
 						id: 'see-active',
 						label: $i18n.home.choice_see_active,
-						variant: seeDeal === TransactionsTabs.Active ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal(TransactionsTabs.Active)
+						href: TRANSACTIONS_TAB_ROUTE(TransactionsTabs.Active)
 					},
 					{
 						id: 'see-disputed',
 						label: $i18n.home.choice_see_disputed,
-						variant: seeDeal === TransactionsTabs.Disputed ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal(TransactionsTabs.Disputed)
+						href: TRANSACTIONS_TAB_ROUTE(TransactionsTabs.Disputed)
 					},
 					{
 						id: 'see-history',
 						label: $i18n.home.choice_see_history,
-						variant: seeDeal === 'history' ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal('history')
+						href: HISTORY_ROUTE
 					}
 				]}
 			/>
 		{/if}
 
-		{#if intentCreate}
+		{#if branch === 'create'}
 			<ChatBubble side="bot">
 				{$i18n.home.bot_pay_or_receive}
 			</ChatBubble>
@@ -173,20 +124,20 @@
 					{
 						id: 'pay',
 						label: $i18n.home.choice_pay,
-						variant: mode === 'pay' ? 'primary' : 'secondary',
-						onclick: choosePay
+						pressed: mode === DealModes.Pay,
+						onclick: () => (mode = DealModes.Pay)
 					},
 					{
 						id: 'receive',
 						label: $i18n.home.choice_receive,
-						variant: mode === 'receive' ? 'primary' : 'secondary',
-						onclick: chooseReceive
+						pressed: mode === DealModes.Receive,
+						onclick: () => (mode = DealModes.Receive)
 					}
 				]}
 			/>
 		{/if}
 
-		{#if mode !== undefined}
+		{#if branch === 'create' && mode !== undefined}
 			<ChatBubble side="bot">
 				{$i18n.home.bot_wizard_or_expert}
 			</ChatBubble>
@@ -196,14 +147,12 @@
 					{
 						id: 'guided',
 						label: $i18n.home.choice_guided,
-						variant: path === 'guided' ? 'primary' : 'secondary',
-						onclick: chooseGuided
+						href: NEW_DEAL_MODE_ROUTE(mode)
 					},
 					{
 						id: 'expert',
 						label: $i18n.home.choice_expert,
-						variant: path === 'expert' ? 'primary' : 'secondary',
-						onclick: chooseExpert
+						href: `${NEW_DEAL_MODE_ROUTE(mode)}&mode=expert`
 					}
 				]}
 			/>

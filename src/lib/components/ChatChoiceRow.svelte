@@ -7,9 +7,12 @@
 	interface Choice {
 		id: string;
 		label: string;
-		variant?: Variant;
 		disabled?: boolean;
-		onclick?: () => void | Promise<void>;
+		onclick?: () => void;
+		/** Where it leads: renders a link. */
+		href?: string;
+		/** A choice that opens the next question, and whether it is the one taken. */
+		pressed?: boolean;
 	}
 
 	interface Props {
@@ -36,6 +39,14 @@
 		primary: 'bg-primary-stroke text-default-inverse border-primary-stroke shadow-pill-primary',
 		secondary: 'bg-transparent text-primary-stroke border-primary-stroke shadow-pill-stroke'
 	};
+
+	const pill = ({ pressed = false, disabled = false }: Choice): string =>
+		[
+			'press-spring motion-safe:animate-pop flex h-[38px] items-center justify-center rounded-tl-[50px] rounded-tr-[22px] rounded-br-[50px] rounded-bl-[22px] border px-[20px] font-sans text-[12px] font-medium',
+			wrap ? 'shrink-0 whitespace-nowrap' : 'min-w-0 shrink truncate',
+			VARIANT[pressed ? 'primary' : 'secondary'],
+			disabled ? 'cursor-not-allowed opacity-40' : 'hover:opacity-90 active:opacity-80'
+		].join(' ');
 </script>
 
 <!--
@@ -55,19 +66,22 @@
 	aria-label={ariaLabel ?? $i18n.home.reply_choices_aria}
 >
 	{#each choices as choice, i (choice.id)}
-		<button
-			type="button"
-			style:animation-delay="{i * POP_STAGGER_MS}ms"
-			disabled={choice.disabled}
-			onclick={choice.onclick}
-			class="press-spring motion-safe:animate-pop flex h-[38px] items-center justify-center rounded-tl-[50px] rounded-tr-[22px] rounded-br-[50px] rounded-bl-[22px] border px-[20px] font-sans text-[12px] font-medium {wrap
-				? 'shrink-0 whitespace-nowrap'
-				: 'min-w-0 shrink truncate'} {VARIANT[choice.variant ?? 'secondary']} {choice.disabled
-				? 'cursor-not-allowed opacity-40'
-				: 'hover:opacity-90 active:opacity-80'}"
-		>
-			{choice.label}
-		</button>
+		{#if choice.href !== undefined}
+			<a href={choice.href} style:animation-delay="{i * POP_STAGGER_MS}ms" class={pill(choice)}>
+				{choice.label}
+			</a>
+		{:else}
+			<button
+				type="button"
+				style:animation-delay="{i * POP_STAGGER_MS}ms"
+				disabled={choice.disabled}
+				aria-pressed={choice.pressed}
+				onclick={choice.onclick}
+				class={pill(choice)}
+			>
+				{choice.label}
+			</button>
+		{/if}
 	{/each}
 
 	{#if extra}
