@@ -1,5 +1,6 @@
 import type { EscrowDid, EscrowService } from '$declarations';
-import { EscrowCanister, EscrowCanisterError } from '$lib/canisters/escrow.canister';
+import { EscrowCanister } from '$lib/canisters/escrow.canister';
+import type { EscrowCanisterError } from '$lib/utils/escrow-error.utils';
 import type { ActorSubclass } from '@icp-sdk/core/agent';
 import { Principal } from '@icp-sdk/core/principal';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/lib/utils/escrow-error.utils.ts": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/routes/deals/[deal_id]/dispute/+page.svelte": {
     "max-lines": {
       "count": 1

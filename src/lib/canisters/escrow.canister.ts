@@ -5,22 +5,9 @@ import {
 	type EscrowService
 } from '$declarations';
 import type { CreateCanisterOptions } from '$lib/types/canister';
-import { Canister, createServices, jsonReplacer, type QueryParams } from '@dfinity/utils';
+import { EscrowCanisterError } from '$lib/utils/escrow-error.utils';
+import { Canister, createServices, type QueryParams } from '@dfinity/utils';
 import type { Principal } from '@icp-sdk/core/principal';
-
-// Preserves the original `EscrowError` payload so call sites can
-// branch on the variant tag instead of regex'ing the JSON message.
-export class EscrowCanisterError extends Error {
-	readonly variant: EscrowDid.EscrowError;
-	readonly op: string;
-
-	constructor(op: string, variant: EscrowDid.EscrowError) {
-		super(`Failed to ${op}: ${JSON.stringify(variant, jsonReplacer)}`);
-		this.name = 'EscrowCanisterError';
-		this.op = op;
-		this.variant = variant;
-	}
-}
 
 const unwrap = <T>(result: { Ok: T } | { Err: EscrowDid.EscrowError }, op: string): T => {
 	if ('Ok' in result) {
