@@ -11,7 +11,7 @@
 	import PencilIcon from '$lib/components/icons/PencilIcon.svelte';
 	import { isArbitrator } from '$lib/derived/arbitrator.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
-	import { ensureArbitrator, resetArbitrator } from '$lib/services/arbitrator.services';
+	import { ensureArbitrator } from '$lib/services/arbitrator.services';
 	import { loadProfile } from '$lib/services/profile.services';
 	import { i18n } from '$lib/stores/i18n.store';
 
@@ -25,7 +25,6 @@
 		const text = $userPrincipalText;
 
 		if (text === undefined) {
-			resetArbitrator();
 			return;
 		}
 

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { browser, dev } from '$app/env';
 	import { userPrincipalText } from '$lib/derived/user.derived';
+	import { resetArbitrator } from '$lib/services/arbitrator.services';
 	import { initAuth, watchAuth } from '$lib/services/auth.services';
 	import { loadProfile } from '$lib/services/profile.services';
 
@@ -23,6 +24,12 @@
 		initAuth();
 
 		return watchAuth();
+	});
+
+	$effect(() => {
+		if ($userPrincipalText === undefined) {
+			resetArbitrator();
+		}
 	});
 
 	// One central `loadProfile` so badges in shared chrome can render
