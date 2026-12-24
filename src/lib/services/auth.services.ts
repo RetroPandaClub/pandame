@@ -91,10 +91,10 @@ export const signIn = async ({
 };
 
 export const signOut = async (): Promise<void> => {
-	clearScheduledSignOut();
-
 	await AuthClientProvider.getInstance().createAuthClient().logout();
 
+	// Only now: after a failed sign-out the session still has to end at its expiry.
+	clearScheduledSignOut();
 	latestChange++;
 	userStore.set(null);
 };

@@ -63,6 +63,19 @@ describe('auth.services', () => {
 		});
 	});
 
+	describe('a sign-out that fails', () => {
+		it('should still sign the user out when the session expires', async () => {
+			await signIn();
+			authClient.logout.mockRejectedValueOnce(new Error('blocked'));
+			await expect(signOut()).rejects.toThrow('blocked');
+
+			vi.mocked(provider.loadIdentity).mockResolvedValue(undefined);
+			await vi.advanceTimersByTimeAsync(HOUR_MS);
+
+			expect(get(userStore)).toBeNull();
+		});
+	});
+
 	describe('syncAuth', () => {
 		it('should say signed out when there is no session', async () => {
 			vi.mocked(provider.loadIdentity).mockResolvedValue(undefined);
