@@ -122,7 +122,7 @@ route / component
   `null` appears only where absence is itself a state: `userStore` (signed
   out) and `arbitratorStore` (not an arbitrator).
 - **Derived:** [`deals.derived.ts`](../../../src/lib/derived/deals.derived.ts)
-  `dealsAttentionCount` combines `dealsStore` and `userStore`; pure, no I/O.
+  `dealsAttentionCount` combines `dealsStore` with the signed-in user; pure, no I/O.
 - **Loader component:** [`DealsLoader.svelte`](../../../src/lib/components/DealsLoader.svelte)
   is behaviour-only, mounted once in `+layout.svelte`: a 30 s `setInterval`
   emits `pandameReloadDeals` and the one `<svelte:window>` listener refreshes deals and disputes. A new "refresh on a cadence and after

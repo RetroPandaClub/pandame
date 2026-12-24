@@ -11,8 +11,8 @@
 
 ## A store
 
-1. **Search** the [catalog](../reusability.md): deals, disputes, profile,
-   arbitrator, user, i18n already exist. A related value extends one of them.
+1. **Search** the [catalog](../reusability.md). A value related to a store that
+   exists extends it.
 2. **Name:** `<concept>.store.ts` exporting `<concept>Store`.
 3. **Shape:** for loaded data, a factory over `writable<T | undefined>` that
    exposes intent methods, as

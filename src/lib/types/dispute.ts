@@ -1,8 +1,8 @@
 import type { EscrowDid } from '$declarations';
 
 /**
- * Re-exports of the canister's dispute types: keep app code free of
- * `$declarations` imports outside `$lib/{api,canisters}/`.
+ * Re-exports of the canister's dispute types: components and
+ * routes may not import `$declarations`.
  */
 export type Dispute = EscrowDid.DisputeView;
 export type PublicDispute = EscrowDid.PublicDisputeView;

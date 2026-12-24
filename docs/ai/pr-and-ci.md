@@ -145,7 +145,7 @@ are restored on every run and saved only from a push to `main`, with
 `actions/cache/restore` and `actions/cache/save`. Never plain `actions/cache`:
 it also saves from PR, merge-queue and tag runs, which lets a tag run restore
 what a branch wrote and fills the repository's 10 GB cache quota with a copy
-per ref. `deploy.yml` restores no cache at all: the wasm it builds goes to
+per ref. `deploy.yml` restores no cargo cache: the wasm it builds goes to
 mainnet, so it builds from scratch.
 
 A tool a job needs that has a release binary is downloaded at a pinned version

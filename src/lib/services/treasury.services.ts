@@ -27,7 +27,7 @@ export const treasuryBalance = async ({
 
 // Controller-gated. Returns the ledger block index for an audit trail.
 // Caller sizes `amount` against `treasuryBalance`; under-funded
-// withdrawals trap with `TransferFailed`.
+// withdrawals are refused with `TransferFailed`.
 export const treasuryWithdraw = async ({
 	to,
 	amount,

@@ -1,6 +1,6 @@
 import type { EscrowDid } from '$declarations';
 
-// Re-exports keep app code free of `$declarations` imports outside `$lib/{api,canisters}/`.
+// Re-exported because components and routes may not import `$declarations`.
 export type Deal = EscrowDid.DealView;
 export type ClaimableDeal = EscrowDid.ClaimableDealView;
 

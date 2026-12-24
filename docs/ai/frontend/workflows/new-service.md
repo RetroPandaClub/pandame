@@ -12,9 +12,8 @@ the upstream canister gains an endpoint and the app uses it.
 | Identity, orchestration, store writes, events | `$lib/services/<concern>.services.ts`                                              |
 | Another ICRC ledger                           | a token in `tokens.constants.ts`; `icrc-ledger.api.ts` already takes the ledger ID |
 
-Existing services: deal, dispute, arbitrator, treasury, balance, profile,
-auth, identity ([catalog](../reusability.md)). Extend the one that owns the
-concern before adding a file.
+The [catalog](../reusability.md) lists the services there are. Extend the one
+that owns the concern before adding a file.
 
 ## A new escrow endpoint
 

@@ -119,7 +119,7 @@ export const acceptDeal = async ({
 	return updated;
 };
 
-/** Bound-deal only; tips trap with `DisputeRequiresBoundRecipient`. */
+/** Bound-deal only; a tip is refused with `DisputeRequiresBoundRecipient`. */
 export const signYes = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.DealView> => {
 	const identity = await safeGetIdentityOnce();
 
@@ -128,7 +128,7 @@ export const signYes = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid
 	return updated;
 };
 
-/** Bound-deal only; tips trap with `DisputeRequiresBoundRecipient`. */
+/** Bound-deal only; a tip is refused with `DisputeRequiresBoundRecipient`. */
 export const signNo = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.DealView> => {
 	const identity = await safeGetIdentityOnce();
 
@@ -139,7 +139,7 @@ export const signNo = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.
 
 /**
  * Pre-approves only when the caller still owes a deposit; pure
- * state-flip consents (e.g. payer on a 3a deal) skip it. Amounts are
+ * state-flip consents (e.g. a payer who created the deal and paid then) skip it. Amounts are
  * exact because the deal snapshot already carries the fees.
  */
 export const consentDeal = async ({ deal }: { deal: Deal }): Promise<EscrowDid.DealView> => {

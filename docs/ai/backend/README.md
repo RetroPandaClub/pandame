@@ -19,17 +19,15 @@ deploys: [`deployment.md`](../../../.agents/workflows/deployment.md).
 
 ## Patterns
 
-- **State:** one `StableBTreeMap<PrincipalKey, Profile>` on `MemoryId 0`
-  (`lib.rs:117`). Stable memory, so upgrades need no `pre_upgrade` step.
+- **State:** one `StableBTreeMap<PrincipalKey, Profile>` on `MemoryId 0`. Stable memory, so upgrades need no `pre_upgrade` step.
   A new map takes the next `MemoryId`; never reuse one.
 - **Input type separate from the stored type:** `SetProfile` carries only what
-  a caller may set; `owner`, timestamps and `version` are derived
-  (`lib.rs:57`).
+  a caller may set; `owner`, timestamps and `version` are derived.
 - **Optimistic concurrency:** callers echo the `version` they read; a
   mismatch, a create over an existing profile or an update of a missing one
-  is rejected (`lib.rs:169`). The frontend keeps this contract in
+  is rejected by `set_profile`. The frontend keeps this contract in
   [`profile.services.ts`](../../../src/lib/services/profile.services.ts).
-- **Validation in the canister:** `validate` (`lib.rs:129`) caps text fields
+- **Validation in the canister:** `validate` caps text fields
   and the avatar size even though the frontend checks too, because any caller
   can reach the canister.
 - **Guards:** access control is an `ic_cdk` `guard`, not an `if` inside the
@@ -42,7 +40,7 @@ Known smells, fix in their own PR:
 
 - Errors are `Result<_, String>`; a typed error enum would let the frontend
   map them like `EscrowCanisterError`.
-- `MAX_AVATAR_URL_LEN` (`lib.rs:35`) and `MAX_AVATAR_DATA_URL_BYTES` in
+- `MAX_AVATAR_URL_LEN` in `lib.rs` and `MAX_AVATAR_DATA_URL_BYTES` in
   [`image.utils.ts`](../../../src/lib/utils/image.utils.ts) are the same value
   written twice across languages.
 - `expect()` in the `Storable` impls is the accepted exception (the trait

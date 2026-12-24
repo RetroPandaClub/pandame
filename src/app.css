@@ -17,7 +17,7 @@
  *  - Roboto: vote-quorum picker numbers + sub-labels (only).
  *
  * App code should always reach for the **semantic** tokens
- * (`bg-primary`, `text-default`, `border-soft`, `font-sans`,
+ * (`bg-primary`, `text-default`, `border-border-soft`, `font-sans`,
  * `font-serif-ui`, `font-numeric`, …) instead of hex / family
  * literals. Theming via `[data-theme]` is wired below.
  */
