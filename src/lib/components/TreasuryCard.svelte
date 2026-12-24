@@ -49,7 +49,10 @@
 			return;
 		}
 
-		if (treasuryParsedAmount === undefined || treasuryParsedAmount <= 0n) {
+		// The field can still change while the withdrawal runs; the notice says what was sent.
+		const amount = treasuryParsedAmount;
+
+		if (amount === undefined || amount <= 0n) {
 			error = $i18n.admin.treasury_invalid_amount.replace('{symbol}', treasuryToken?.symbol ?? '');
 			return;
 		}
@@ -61,15 +64,13 @@
 		try {
 			const block = await treasuryWithdraw({
 				to: { owner: treasuryDest, subaccount: undefined },
-				amount: treasuryParsedAmount,
+				amount,
 				token: SETTLEMENT_LEDGER
 			});
 			treasuryNotice = $i18n.admin.treasury_withdraw_success
 				.replace(
 					'{amount}',
-					treasuryToken === undefined
-						? String(treasuryParsedAmount)
-						: formatTokenAmount(treasuryParsedAmount, treasuryToken)
+					treasuryToken === undefined ? String(amount) : formatTokenAmount(amount, treasuryToken)
 				)
 				.replace('{block}', block.toString());
 			treasuryDestText = '';
