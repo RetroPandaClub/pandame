@@ -73,7 +73,7 @@ const BADGE_COUNT_MAX = 9;
 export const formatBadgeCount = (count: number): string =>
 	count > BADGE_COUNT_MAX ? `${BADGE_COUNT_MAX}+` : String(count);
 
-// The time left, in the two or three largest units that are not zero.
+// The time left, from its largest unit: "5d 03h 10m", "1m 05s", "9s".
 export const formatCountdown = (remainingMs: number, t: I18n): string => {
 	const days = Math.floor(remainingMs / DAY_IN_MS);
 	const hours = Math.floor((remainingMs % DAY_IN_MS) / HOUR_IN_MS);
