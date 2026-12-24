@@ -116,10 +116,9 @@
 	 * without a rebuild. */
 
 	/* Brand: purple. `primary` is the header / hero / hover purple;
-	 * `primary-stroke` is the purple of the
-	 * canonical CTA fill and as the active-input border on the
-	 * Create-Deal screen; `shape-primary` is a lighter variant
-	 * used (often at partial opacity, e.g. `/67`) to outline
+	 * `primary-stroke` is the canonical CTA fill and the border of
+	 * the active input on the Create-Deal screen; `shape-primary`
+	 * is a lighter variant used (often at partial opacity, e.g. `/67`) to outline
 	 * transparent pills on the purple header. */
 	--color-primary: #6200ee;
 	--color-primary-stroke: #632ae8;
