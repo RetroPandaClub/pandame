@@ -183,10 +183,9 @@ replica.
    npm run deploy:local
    ```
 
-   Copy the printed `profiles` canister ID into `.env.local` as
-   `VITE_PROFILES_CANISTER_ID` — a fresh network assigns a new one each time,
-   and the app refuses to start without it rather than calling the wrong
-   canister.
+   `icp` records the ID of the `profiles` canister, and Vite reads it when it
+   starts: a fresh network assigns a new one, so restart the dev server after
+   deploying to it.
 
 3. **First run only — deploy the escrow canister into the local
    network.** Pandame's [`dfx.json`](./dfx.json) points `dfx` at the same

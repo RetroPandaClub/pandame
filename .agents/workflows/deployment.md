@@ -58,12 +58,13 @@ Two flavours:
    ```
 
    It builds with `--mode skylab` (a production build that still targets the
-   local gateway) and deploys the frontend and profiles canisters. Put the
-   printed profiles ID in `.env.local` as `VITE_PROFILES_CANISTER_ID`.
+   local gateway) and deploys the frontend and profiles canisters. `icp`
+   keeps their IDs in `.icp/cache/mappings/local.ids.json`, and Vite reads
+   them from there when it starts or builds.
 
    The build runs before the canister exists, so on a fresh network the
-   deployed copy has no profiles ID. The dev server reads it from
-   `.env.local`; to use the deployed copy too, run `deploy:local` again.
+   deployed copy has no profiles ID. The dev server has it; to use the
+   deployed copy too, run `deploy:local` again.
 
 5. In a new terminal, start the dev server:
 
@@ -175,9 +176,9 @@ compatible one, for example
 
 ## Troubleshooting
 
-- **Profile reads or writes fail locally.** `VITE_PROFILES_CANISTER_ID` in
-  `.env.local` is unset or stale: a fresh local network assigns new IDs.
-  Re-run `npm run deploy:local` and copy the printed ID.
+- **Profile reads or writes fail locally.** A fresh
+  local network assigns new IDs. Re-run `npm run deploy:local`, then restart
+  the dev server, which reads them only when it starts.
 - **Sign-in silently fails locally.** `npx icp network start -d` is usually
   not running.
 - **`adapter-static` warns about `index.html`.** Someone re-enabled
