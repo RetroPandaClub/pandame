@@ -13,7 +13,7 @@
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { userPrincipalText } from '$lib/derived/user.derived';
-	import { ArbitratorStatuses } from '$lib/enums/arbitrator';
+	import { ArbitratorStatuses, type ArbitratorStatusName } from '$lib/enums/arbitrator';
 	import { deregisterArbitrator, ensureArbitrator } from '$lib/services/arbitrator.services';
 	import { listAllMyDisputes } from '$lib/services/dispute.services';
 	import { arbitratorStore } from '$lib/stores/arbitrator.store';
@@ -21,7 +21,11 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Arbitrator } from '$lib/types/arbitrator';
 	import type { Dispute } from '$lib/types/dispute';
-	import { arbitratorScore, arbitratorStatus } from '$lib/utils/arbitrator.utils';
+	import {
+		arbitratorScore,
+		arbitratorStatus,
+		arbitratorStatusCopy
+	} from '$lib/utils/arbitrator.utils';
 	import { isOnPanel } from '$lib/utils/dispute.utils';
 	import { nsToDate } from '$lib/utils/format.utils';
 	import { closeGap, fadeOut, riseIn } from '$lib/utils/motion.utils';
@@ -62,6 +66,12 @@
 			? undefined
 			: nsToDate(arbitrator.registered_at_ns)
 	);
+
+	const STATUS_TONE: Record<ArbitratorStatusName, string> = {
+		Active: 'text-success',
+		Suspended: 'text-warning',
+		Deregistered: 'text-muted'
+	};
 
 	const reload = async () => {
 		const p = principal;
@@ -144,12 +154,10 @@
 				<div class="flex items-baseline justify-between">
 					<dt class="text-muted">{$i18n.arbitrator.field_status}</dt>
 					<dd class="capitalize">
-						{#if status === ArbitratorStatuses.Active}
-							<span class="text-success font-bold">{$i18n.arbitrator.status_active}</span>
-						{:else if status === ArbitratorStatuses.Suspended}
-							<span class="text-warning font-bold">{$i18n.arbitrator.status_suspended}</span>
-						{:else}
-							<span class="text-muted font-bold">{$i18n.arbitrator.status_deregistered}</span>
+						{#if status !== undefined}
+							<span class="font-bold {STATUS_TONE[status]}">
+								{arbitratorStatusCopy(status, $i18n)}
+							</span>
 						{/if}
 					</dd>
 				</div>
