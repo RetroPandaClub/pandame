@@ -40,7 +40,10 @@ const NOT_MINE = deal({ id: 5n, status: { Created: null }, payer: OTHER, recipie
 
 const DEALS = [CREATED_AS_PAYER, CREATED_AS_RECIPIENT, FUNDED, SETTLED, NOT_MINE];
 
-const DISPUTES = [{ id: 1n } as Dispute, { id: 2n } as Dispute];
+const dispute = (id: bigint, phase: Dispute['phase']) =>
+	({ id, phase }) as Partial<Dispute> as Dispute;
+
+const DISPUTES = [dispute(1n, { Evidence: null }), dispute(2n, { Voting: null })];
 
 describe('transactions.utils', () => {
 	describe('isTransactionsTab', () => {
@@ -90,8 +93,10 @@ describe('transactions.utils', () => {
 	});
 
 	describe('disputesInTransactionsTab', () => {
-		it('lists every loaded dispute', () => {
-			expect(disputesInTransactionsTab(DISPUTES)).toEqual(DISPUTES);
+		it('lists the open disputes, not the resolved ones', () => {
+			const resolved = dispute(3n, { Resolved: null });
+
+			expect(disputesInTransactionsTab([...DISPUTES, resolved])).toEqual(DISPUTES);
 		});
 
 		it('lists nothing before disputes load', () => {
