@@ -30,7 +30,7 @@ do not write a second one.
 | `DealListSkeleton`        | Three pulsing card placeholders plus a screen-reader "Loading"; shown while a deal list loads       |
 | `EmptyState`              | Dashed "nothing here yet" placeholder                                                               |
 | `FilterChip`              | Dropdown-style filter pill (used by `/history`)                                                     |
-| `FormField`               | Label above a control, optional `hint` below                                                        | "serif-ui"` |
+| `FormField`               | Label above a control, optional `hint` below                                                        |
 | `IconButton` **(unused)** | Icon-only button with a required `ariaLabel`                                                        |
 | `InfoLink`                | Info icon plus link text ("Do you need help?") to an external page                                  |
 | `Modal`                   | Dialog shell: title, children, footer, Esc to close                                                 |
