@@ -244,9 +244,7 @@
 				fullWidth
 				variant="ghost"
 				disabled={busy}
-				onclick={() => {
-					mode = 'choose';
-				}}
+				onclick={resetState}
 				ariaLabel={$i18n.profile.avatar_camera_back}
 			>
 				{$i18n.profile.avatar_camera_back}
