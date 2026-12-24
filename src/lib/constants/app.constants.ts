@@ -34,3 +34,5 @@ export const II_MAX_TIME_TO_LIVE_NS = 4n * HOUR_IN_NANOSECONDS;
 
 // Popup dimensions II expects; the taller/narrower variant is what id.ai uses.
 export const II_WINDOW_FEATURES = 'width=424,height=576';
+
+export const HELP_URL = 'https://github.com/AntonioVentilii/escrow';

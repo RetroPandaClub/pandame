@@ -8,6 +8,7 @@
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import WelcomeScreen from '$lib/components/WelcomeScreen.svelte';
+	import { HELP_URL } from '$lib/constants/app.constants';
 	import { userSignedIn } from '$lib/derived/user.derived';
 	import { i18n } from '$lib/stores/i18n.store';
 
@@ -202,7 +203,7 @@
 		{/if}
 
 		<div class="mt-auto pt-[20px]">
-			<InfoLink label={$i18n.home.help_label} href="https://github.com/AntonioVentilii/escrow" />
+			<InfoLink label={$i18n.core.text.help} href={HELP_URL} />
 		</div>
 	</Sheet>
 

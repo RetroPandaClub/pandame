@@ -18,6 +18,7 @@
 	import TextInput from '$lib/components/TextInput.svelte';
 	import UploadCTA from '$lib/components/UploadCTA.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
+	import { HELP_URL } from '$lib/constants/app.constants';
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
 	import { DEAL_ROUTE } from '$lib/constants/routes.constants';
 	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
@@ -327,7 +328,7 @@
 			{progress ? $i18n.create.submitting : $i18n.create.submit}
 		</Button>
 
-		<InfoLink label={$i18n.create.help_label} href="https://github.com/AntonioVentilii/escrow" />
+		<InfoLink label={$i18n.core.text.help} href={HELP_URL} />
 	</form>
 </Sheet>
 

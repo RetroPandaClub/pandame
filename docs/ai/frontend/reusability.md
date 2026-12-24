@@ -136,7 +136,7 @@ icon library.
 
 | Module                | Exports                                                                                                                                                                                         |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app.constants`       | `REPLICA_HOST`, `ZERO`, `*_IN_MS` and `*_IN_NANOSECONDS` scales, `II_MAX_TIME_TO_LIVE_NS`, `II_WINDOW_FEATURES`                                                                                 |
+| `app.constants`       | `REPLICA_HOST`, `ZERO`, `*_IN_MS` and `*_IN_NANOSECONDS` scales, `II_MAX_TIME_TO_LIVE_NS`, `II_WINDOW_FEATURES`, `HELP_URL`                                                                     |
 | `canisters.constants` | `ESCROW_CANISTER_ID` (env override `VITE_ESCROW_CANISTER_ID`), `profilesCanisterId()` (from the mapping or `VITE_PROFILES_CANISTER_ID`), `ICP_LEDGER_CANISTER_ID`, `TESTICP_LEDGER_CANISTER_ID` |
 | `tokens.constants`    | `ICP_LEDGER`, `TESTICP_LEDGER`, `SETTLEMENT_LEDGER`, `SUPPORTED_LEDGERS`: ledger canister ids only                                                                                              |
 | `routes.constants`    | `DEAL_ROUTE`, `CLAIM_ROUTE`, `SHARE_URL`                                                                                                                                                        |
@@ -192,7 +192,7 @@ Canister IDs for deployed canisters are in
 
 ## Env and i18n
 
-- `$lib/env/app.env`: `isDev`, `isProd`, `isSkylab` (a production build
+- `$lib/env/app.env`: `isDev`, `isDevBypass` (`?dev=1`), `isProd`, `isSkylab` (a production build
   deployed to the local network via `--mode skylab`).
 - `$lib/i18n/en.json`: the only locale; recipe in
   [`workflows/i18n.md`](./workflows/i18n.md).
