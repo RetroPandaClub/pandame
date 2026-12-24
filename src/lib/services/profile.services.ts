@@ -116,6 +116,20 @@ export const loadProfile = async (principal: string | undefined): Promise<void> 
 
 type ProfileChanges = Partial<Pick<UserProfile, 'username' | 'name' | 'surname' | 'avatar_url'>>;
 
+// After a refused write: another tab may have saved first, or the reply was
+// lost. Without the new version every further try would be refused too.
+const refreshProfile = async (owner: string): Promise<void> => {
+	try {
+		const fresh = await getProfile(owner);
+
+		if (get(profileStore)?.owner === owner) {
+			profileStore.set(fresh);
+		}
+	} catch (err) {
+		console.error('Failed to read the profile again:', err);
+	}
+};
+
 const writeChanges = async ({
 	owner,
 	changes
@@ -133,7 +147,10 @@ const writeChanges = async ({
 		throw new Error('The signed-in user changed before the profile was saved');
 	}
 
-	const saved = await upsertProfile({ ...current, ...changes });
+	const saved = await upsertProfile({ ...current, ...changes }).catch(async (err: unknown) => {
+		await refreshProfile(owner);
+		throw err;
+	});
 
 	// Saved for a user who has left: the store belongs to the next one by now.
 	if ((loading?.principal ?? get(profileStore)?.owner ?? owner) !== owner) {
