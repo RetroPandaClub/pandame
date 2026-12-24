@@ -2,6 +2,7 @@
 	import Button from '$lib/components/Button.svelte';
 	import { signOut } from '$lib/services/auth.services';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { holdFocus } from '$lib/utils/focus.utils';
 
 	interface Props {
 		open: boolean;
@@ -38,6 +39,8 @@
 		class="bg-primary-stroke/32 animate-fade fixed inset-0 z-50 flex items-center justify-center p-6"
 		role="dialog"
 		aria-modal="true"
+		tabindex="-1"
+		{@attach holdFocus}
 		aria-label={$i18n.logout_confirm.title}
 	>
 		<div
