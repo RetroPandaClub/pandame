@@ -9,14 +9,15 @@
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import Button from '$lib/components/Button.svelte';
-	import CopyablePrincipal from '$lib/components/CopyablePrincipal.svelte';
-	import Countdown from '$lib/components/Countdown.svelte';
+	import DisputeOutcomeCard from '$lib/components/DisputeOutcomeCard.svelte';
 	import DisputePanelCard from '$lib/components/DisputePanelCard.svelte';
 	import DisputePhaseBadge from '$lib/components/DisputePhaseBadge.svelte';
+	import DisputeSummaryCard from '$lib/components/DisputeSummaryCard.svelte';
+	import DisputeVoteCard from '$lib/components/DisputeVoteCard.svelte';
+	import DisputeWithdrawCard from '$lib/components/DisputeWithdrawCard.svelte';
 	import EvidenceForm from '$lib/components/EvidenceForm.svelte';
 	import EvidenceList from '$lib/components/EvidenceList.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
-	import VotePicker from '$lib/components/VotePicker.svelte';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { DisputePhases, type VoteName } from '$lib/enums/dispute';
 	import { getDeal } from '$lib/services/deal.services';
@@ -28,23 +29,23 @@
 		submitEvidence,
 		withdrawDispute
 	} from '$lib/services/dispute.services';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { dealsStore } from '$lib/stores/deals.store';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, DealSide } from '$lib/types/deal';
-	import type { Dispute } from '$lib/types/dispute';
-	import { dealToken, sideOf } from '$lib/utils/deal.utils';
+	import type { Dispute, Vote } from '$lib/types/dispute';
+	import { sideOf } from '$lib/utils/deal.utils';
 	import {
 		disputePhase,
+		isEvidenceOpen,
+		isFinalizable,
 		isOnPanel,
+		isVotingOpen,
 		myVote,
-		outcomeName,
-		tallyOf,
-		voteFromName,
-		voteName,
-		withdrawnVote
+		voteFromName
 	} from '$lib/utils/dispute.utils';
-	import { formatTokenAmount } from '$lib/utils/format.utils';
+	import { parseSha256 } from '$lib/utils/hash.utils';
 
 	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
 
@@ -58,53 +59,13 @@
 	let evidenceUrl = $state('');
 	let evidenceHash = $state('');
 	let withdrawProposal: VoteName | undefined = $state(undefined);
-	let voteChoice: VoteName | undefined = $state(undefined);
-
-	let nowNs = $state(BigInt(Date.now()) * 1_000_000n);
-	$effect(() => {
-		const id = window.setInterval(() => {
-			nowNs = BigInt(Date.now()) * 1_000_000n;
-		}, 30_000);
-
-		return () => window.clearInterval(id);
-	});
 
 	let principal = $derived(parsePrincipal($userPrincipalText));
 	let mySide: DealSide = $derived(deal !== undefined ? sideOf(deal, principal) : 'unknown');
 	let phase = $derived(dispute === undefined ? undefined : disputePhase(dispute));
 	let onPanel = $derived(dispute !== undefined && isOnPanel(dispute, principal));
-	let myCastVote = $derived(dispute === undefined ? undefined : myVote(dispute, principal));
 
-	let evidenceOpen = $derived.by(() => {
-		if (dispute === undefined) {
-			return false;
-		}
-		if (phase !== DisputePhases.Evidence) {
-			return false;
-		}
-		return nowNs < dispute.evidence_deadline_ns;
-	});
-	let votingOpen = $derived.by(() => {
-		if (dispute === undefined) {
-			return false;
-		}
-		// Mirror the canister's lazy Evidence → Voting advance so the
-		// vote UI appears as soon as the deadline passes.
-		const phaseOk = phase === DisputePhases.Evidence || phase === DisputePhases.Voting;
-		if (!phaseOk) {
-			return false;
-		}
-		return nowNs >= dispute.evidence_deadline_ns && nowNs < dispute.voting_deadline_ns;
-	});
-	let canFinalize = $derived.by(() => {
-		if (dispute === undefined) {
-			return false;
-		}
-		if (phase === DisputePhases.Resolved) {
-			return false;
-		}
-		return nowNs >= dispute.voting_deadline_ns;
-	});
+	let evidenceOpen = $derived(dispute !== undefined && isEvidenceOpen(dispute, $clockStore));
 
 	const reload = async () => {
 		if (dealId === undefined) {
@@ -186,7 +147,7 @@
 			return;
 		}
 
-		const hashBytes = hashHex.length === 0 ? undefined : parseHashHex(hashHex);
+		const hashBytes = hashHex.length === 0 ? undefined : parseSha256(hashHex);
 		if (hashHex.length > 0 && hashBytes === undefined) {
 			error = $i18n.dispute.evidence_hash_invalid;
 			return;
@@ -228,12 +189,11 @@
 		);
 	};
 
-	const onCastVote = () => {
-		if (dispute === undefined || voteChoice === undefined) {
+	const onCastVote = (vote: Vote) => {
+		if (dispute === undefined) {
 			return;
 		}
 		const id = dispute.id;
-		const vote = voteFromName(voteChoice);
 		wrap('castVote', () => castVote({ disputeId: id, vote }));
 	};
 
@@ -266,52 +226,7 @@
 		}
 	}
 
-	// Returns `undefined` for anything that isn't exactly 64 hex chars.
-	function parseHashHex(hex: string): Uint8Array | undefined {
-		const normalized = hex.replace(/^0x/i, '').trim();
-		if (normalized.length !== 64 || !/^[0-9a-fA-F]+$/.test(normalized)) {
-			return undefined;
-		}
-		const bytes = new Uint8Array(32);
-		for (let i = 0; i < 32; i++) {
-			bytes[i] = parseInt(normalized.slice(i * 2, i * 2 + 2), 16);
-		}
-		return bytes;
-	}
-
-	let myWithdraw = $derived.by(() => {
-		if (dispute === undefined || mySide === 'unknown') {
-			return undefined;
-		}
-		return fromNullable(
-			mySide === 'payer' ? dispute.payer_withdraw_proposal : dispute.recipient_withdraw_proposal
-		);
-	});
-	let counterpartyWithdraw = $derived.by(() => {
-		if (dispute === undefined || mySide === 'unknown') {
-			return undefined;
-		}
-		return fromNullable(
-			mySide === 'payer' ? dispute.recipient_withdraw_proposal : dispute.payer_withdraw_proposal
-		);
-	});
-
-	let outcome = $derived.by(() => {
-		if (dispute === undefined) {
-			return undefined;
-		}
-		return fromNullable(dispute.outcome);
-	});
-	let tally = $derived.by(() => (outcome === undefined ? undefined : tallyOf(outcome)));
-	// Seats change hands only when a round ends without a majority.
-	let newRound = $derived.by(() => {
-		const replaced = dispute?.replaced_arbitrators ?? [];
-
-		return phase !== DisputePhases.Resolved && replaced.length > 0;
-	});
-	let withdrawnAgreed = $derived.by(() =>
-		outcome === undefined ? undefined : withdrawnVote(outcome)
-	);
+	let outcome = $derived(dispute === undefined ? undefined : fromNullable(dispute.outcome));
 </script>
 
 <svelte:head>
@@ -355,159 +270,29 @@
 			</Button>
 		</div>
 	{:else}
-		<!-- ── Top summary ───────────────────────────────────────────────── -->
-		<div class="border-border-soft bg-bg-elevated flex flex-col gap-2 rounded-md border p-4">
-			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.dispute.field_id}</dt>
-				<dd class="text-body2 text-default font-mono">#{dispute.id.toString()}</dd>
-			</div>
-			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.dispute.field_panel_size}</dt>
-				<dd class="text-body2 text-default">{dispute.panel.length}</dd>
-			</div>
-			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.dispute.field_arbitration_fee}</dt>
-				<dd class="text-body2 text-default">
-					{formatTokenAmount(dispute.arbitration_fee, dealToken(deal))}
-				</dd>
-			</div>
-			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.dispute.field_evidence_deadline}</dt>
-				<dd class="text-body2 text-default">
-					<Countdown expiresAtNs={dispute.evidence_deadline_ns} />
-				</dd>
-			</div>
-			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.dispute.field_voting_deadline}</dt>
-				<dd class="text-body2 text-default">
-					<Countdown expiresAtNs={dispute.voting_deadline_ns} />
-				</dd>
-			</div>
-			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.dispute.field_opened_by}</dt>
-				<dd class="text-body2 text-default font-mono">
-					<CopyablePrincipal principal={dispute.opened_by} />
-				</dd>
-			</div>
-		</div>
+		<DisputeSummaryCard {dispute} {deal} />
 
-		{#if newRound}
-			<div
-				class="border-warning/40 bg-warning/10 motion-safe:animate-pop flex flex-col gap-2 rounded-md border p-4"
-				role="status"
-			>
-				<h2 class="text-body1 text-default font-bold">{$i18n.dispute.new_round_title}</h2>
-				<p class="text-body2 text-default">{$i18n.dispute.new_round_description}</p>
-			</div>
-		{/if}
-
-		<!-- ── Resolved outcome ──────────────────────────────────────────── -->
 		{#if phase === DisputePhases.Resolved && outcome !== undefined}
-			<div
-				class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-md border p-4"
-				role="status"
-			>
-				<h2 class="text-body1 text-default font-bold">
-					{$i18n.dispute.resolved_title}
-				</h2>
-				<p class="text-body2 text-default">
-					{#if outcomeName(outcome) === 'Settled'}
-						{$i18n.dispute.outcome_settled}
-					{:else if outcomeName(outcome) === 'Refunded'}
-						{$i18n.dispute.outcome_refunded}
-					{:else if withdrawnAgreed !== undefined && voteName(withdrawnAgreed) === 'ConcludedCorrectly'}
-						{$i18n.dispute.outcome_withdrawn_settled}
-					{:else if withdrawnAgreed !== undefined}
-						{$i18n.dispute.outcome_withdrawn_refunded}
-					{/if}
-				</p>
-				{#if tally !== undefined}
-					<dl
-						class="text-default grid grid-cols-3 gap-2 font-sans text-[14px] font-medium tracking-[-0.28px]"
-					>
-						<div class="flex flex-col items-center">
-							<dt class="text-muted text-body2">{$i18n.dispute.tally_cc}</dt>
-							<dd class="text-h6 font-bold">{tally.cc}</dd>
-						</div>
-						<div class="flex flex-col items-center">
-							<dt class="text-muted text-body2">{$i18n.dispute.tally_ic}</dt>
-							<dd class="text-h6 font-bold">{tally.ic}</dd>
-						</div>
-						<div class="flex flex-col items-center">
-							<dt class="text-muted text-body2">{$i18n.dispute.tally_abstain}</dt>
-							<dd class="text-h6 font-bold">{tally.abstain}</dd>
-						</div>
-					</dl>
-				{/if}
-			</div>
+			<DisputeOutcomeCard {outcome} />
 		{/if}
 
-		<!-- ── Withdraw / out-of-band proposals (parties only, evidence
-		     phase only) ────────────────────────────────────────────────── -->
-		{#if mySide !== 'unknown' && phase === DisputePhases.Evidence && evidenceOpen}
-			<div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-md border p-4">
-				<h2 class="text-body1 text-default font-bold">{$i18n.dispute.withdraw_title}</h2>
-				<p class="text-body2 text-muted">{$i18n.dispute.withdraw_description}</p>
-
-				<dl class="grid grid-cols-2 gap-2">
-					<div class="flex flex-col">
-						<dt class="text-muted text-body2">{$i18n.dispute.withdraw_my_proposal}</dt>
-						<dd class="text-default text-body2 font-bold">
-							{myWithdraw === undefined ? $i18n.dispute.withdraw_none : voteName(myWithdraw)}
-						</dd>
-					</div>
-					<div class="flex flex-col">
-						<dt class="text-muted text-body2">{$i18n.dispute.withdraw_their_proposal}</dt>
-						<dd class="text-default text-body2 font-bold">
-							{counterpartyWithdraw === undefined
-								? $i18n.dispute.withdraw_none
-								: voteName(counterpartyWithdraw)}
-						</dd>
-					</div>
-				</dl>
-
-				<VotePicker
-					bind:value={withdrawProposal}
-					excludeAbstain
-					ariaLabel={$i18n.dispute.withdraw_picker_aria}
-				/>
-
-				<div class="flex flex-wrap items-center gap-2">
-					<Button onclick={onWithdraw} disabled={progress || withdrawProposal === undefined}>
-						{$i18n.dispute.withdraw_propose_cta}
-					</Button>
-					{#if myWithdraw !== undefined}
-						<Button variant="ghost" onclick={onRetractWithdraw} disabled={progress}>
-							{$i18n.dispute.withdraw_retract_cta}
-						</Button>
-					{/if}
-				</div>
-			</div>
+		{#if mySide !== 'unknown' && evidenceOpen}
+			<DisputeWithdrawCard
+				{dispute}
+				side={mySide}
+				bind:proposal={withdrawProposal}
+				{progress}
+				onpropose={onWithdraw}
+				onretract={onRetractWithdraw}
+			/>
 		{/if}
 
-		<!-- ── Cast vote (panel arbitrators, voting window only) ─────────── -->
-		{#if onPanel && votingOpen}
-			<div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-md border p-4">
-				<h2 class="text-body1 text-default font-bold">{$i18n.dispute.vote_title}</h2>
-				<p class="text-body2 text-muted">{$i18n.dispute.vote_description}</p>
-
-				{#if myCastVote !== undefined}
-					<p class="text-body2 text-default">
-						{$i18n.dispute.vote_current_label}
-						<strong>{voteName(myCastVote)}</strong>
-					</p>
-				{/if}
-
-				<VotePicker bind:value={voteChoice} ariaLabel={$i18n.dispute.vote_picker_aria} />
-
-				<Button onclick={onCastVote} disabled={progress || voteChoice === undefined}>
-					{myCastVote === undefined ? $i18n.dispute.vote_cast_cta : $i18n.dispute.vote_change_cta}
-				</Button>
-			</div>
+		{#if onPanel && isVotingOpen(dispute, $clockStore)}
+			<DisputeVoteCard current={myVote(dispute, principal)} {progress} onvote={onCastVote} />
 		{/if}
 
 		<!-- ── Finalize (anyone, after voting deadline) ──────────────────── -->
-		{#if canFinalize}
+		{#if isFinalizable(dispute, $clockStore)}
 			<div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-md border p-4">
 				<h2 class="text-body1 text-default font-bold">{$i18n.dispute.finalize_title}</h2>
 				<p class="text-body2 text-muted">{$i18n.dispute.finalize_description}</p>
