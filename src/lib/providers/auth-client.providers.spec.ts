@@ -49,6 +49,13 @@ describe('auth-client.providers', () => {
 			await expect(provider.loadIdentity()).resolves.toBeUndefined();
 		});
 
+		it('should give no identity while a sign-in has stored its delegation but not yet its key', async () => {
+			await storeSession(Date.now() + HOUR_MS);
+			stored.delete(KEY_STORAGE_KEY);
+
+			await expect(provider.loadIdentity()).resolves.toBeUndefined();
+		});
+
 		it('should follow a sign-in made in another tab', async () => {
 			await storeSession(Date.now() + HOUR_MS);
 			const before = await provider.loadIdentity();

@@ -70,7 +70,11 @@ export class AuthClientProvider {
 			return undefined;
 		}
 
-		return await this.createAuthClient().getIdentity();
+		const identity = await this.createAuthClient().getIdentity();
+
+		// A sign-in stores its delegation before its key. A read in between, such as
+		// the one on focus when the popup closes, finds no key: not a session yet.
+		return identity.getPrincipal().isAnonymous() ? undefined : identity;
 	};
 
 	#hasValidDelegation = async (): Promise<boolean> => {
