@@ -117,8 +117,10 @@ describe('deal.utils', () => {
 			expect(dealStatusCopy('ArbitratedSettled', t)).toBe(en.deals.status.arbitrated_settled);
 		});
 
-		it('should read the consent of a side', () => {
+		it('should have words for every consent', () => {
+			expect(consentCopy({ Pending: null }, t)).toBe(en.detail.consent_pending);
 			expect(consentCopy({ Accepted: null }, t)).toBe(en.detail.consent_accepted);
+			expect(consentCopy({ Rejected: null }, t)).toBe(en.detail.consent_rejected);
 		});
 	});
 
