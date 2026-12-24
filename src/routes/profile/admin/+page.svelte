@@ -52,7 +52,6 @@
 
 	const reloadTreasury = async () => {
 		treasuryLoading = true;
-		treasuryNotice = undefined;
 		error = undefined;
 		try {
 			treasuryAmount = await treasuryBalance({ token: SETTLEMENT_LEDGER });
