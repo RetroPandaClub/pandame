@@ -110,21 +110,48 @@ export const loadProfile = async (principal: string | undefined): Promise<void> 
 	await current.done;
 };
 
-// Changes some fields of the signed-in user's profile, on top of what the store
-// holds, and puts the saved profile (with its new version) back in the store.
-export const updateProfile = async (
-	changes: Partial<Pick<UserProfile, 'username' | 'name' | 'surname' | 'avatar_url'>>
-): Promise<void> => {
-	const identity = await safeGetIdentityOnce();
+type ProfileChanges = Partial<Pick<UserProfile, 'username' | 'name' | 'surname' | 'avatar_url'>>;
+
+const writeChanges = async ({
+	owner,
+	changes
+}: {
+	owner: string;
+	changes: ProfileChanges;
+}): Promise<void> => {
 	// Until the first load is done the store is empty, but the profile may exist:
 	// writing without its version would be refused.
-	const current = get(profileStore) ?? (await getProfile(identity.getPrincipal().toText()));
+	const current = get(profileStore) ?? (await getProfile(owner));
+
+	// The user may change while a write waits its turn: what one typed must not
+	// land in the profile of the next.
+	if (current.owner !== owner) {
+		throw new Error('The signed-in user changed before the profile was saved');
+	}
 
 	const saved = await upsertProfile({ ...current, ...changes });
 
 	// A read that started before this write would bring the old version back.
 	loading = undefined;
 	profileStore.set(saved);
+};
+
+let lastWrite: Promise<void> = Promise.resolve();
+
+/**
+ * Changes some fields of the signed-in user's profile, on top of what the store
+ * holds, and puts the saved profile (with its new version) back in the store.
+ *
+ * One write at a time: two at once would send the same version, and the
+ * canister would refuse the second.
+ */
+export const updateProfile = async (changes: ProfileChanges): Promise<void> => {
+	const owner = (await safeGetIdentityOnce()).getPrincipal().toText();
+
+	const write = lastWrite.then(() => writeChanges({ owner, changes }));
+	lastWrite = write.catch(() => undefined);
+
+	await write;
 };
 
 // First-load-on-sign-in path: guarantees a deterministic DiceBear `avatar_url`
