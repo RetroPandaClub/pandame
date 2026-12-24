@@ -25,11 +25,15 @@
 	let cameraReady = $state(false);
 	let libraryInput: HTMLInputElement | undefined = $state(undefined);
 
+	// Raised whenever the camera is let go, so a permission granted after that finds its request old.
+	let cameraRequest = 0;
+
+	const stopTracks = (media: MediaStream) => media.getTracks().forEach((track) => track.stop());
+
 	const stopCamera = () => {
+		cameraRequest++;
 		if (stream !== undefined) {
-			for (const track of stream.getTracks()) {
-				track.stop();
-			}
+			stopTracks(stream);
 			stream = undefined;
 		}
 		cameraReady = false;
@@ -68,8 +72,10 @@
 			return;
 		}
 
+		const request = ++cameraRequest;
+
 		try {
-			stream = await navigator.mediaDevices.getUserMedia({
+			const media = await navigator.mediaDevices.getUserMedia({
 				video: {
 					facingMode: 'user',
 					width: { ideal: 1280 },
@@ -77,9 +83,21 @@
 				},
 				audio: false
 			});
+
+			if (request !== cameraRequest) {
+				stopTracks(media);
+				return;
+			}
+
+			stream = media;
 			mode = 'camera';
 		} catch (err) {
 			console.error('Failed to start camera:', err);
+
+			if (request !== cameraRequest) {
+				return;
+			}
+
 			const name = (err as DOMException | undefined)?.name;
 			cameraError =
 				name === 'NotAllowedError' || name === 'SecurityError'
