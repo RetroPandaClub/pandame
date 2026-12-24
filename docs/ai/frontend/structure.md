@@ -26,7 +26,7 @@ src/
     ├── enums/           const-object enums and the lists built from them
     ├── env/             app.env.ts: isDev / isProd / isSkylab
     ├── i18n/            en.json, the only locale
-    ├── providers/       auth-client.providers.ts: the AuthClient singleton
+    ├── providers/       auth-client.providers.ts: the AuthClient and its storage
     ├── services/        *.services.ts: orchestration, identity, store writes, events
     ├── stores/          *.store.ts: writable / readable stores
     ├── types/           app types, re-exports of generated types, generated i18n.d.ts

@@ -109,8 +109,8 @@ icon library.
 | `$lib/api/profiles.api`                | `getProfile`, `setProfile` on the profiles canister                       |
 | `$lib/canisters/escrow.canister`       | `EscrowCanister` (`Canister<S>`) and `EscrowCanisterError`                |
 | `$lib/canisters/profiles.canister`     | `ProfilesCanister`                                                        |
-| `$lib/actors/agents.ic`                | `getAgent`: one cached agent per identity                                 |
-| `$lib/providers/auth-client.providers` | `AuthClientProvider.getInstance()`: the only `AuthClient`                 |
+| `$lib/actors/agents.ic`                | `getAgent`: one cached agent per principal, on its current identity       |
+| `$lib/providers/auth-client.providers` | `AuthClientProvider.getInstance()`: builds every `AuthClient`             |
 
 ## Stores (`$lib/stores/`) and derived (`$lib/derived/`)
 

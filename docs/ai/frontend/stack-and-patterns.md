@@ -68,7 +68,7 @@ route / component
   → $lib/services/*.services.ts    identity, orchestration, store writes, events
     → $lib/api/*.api.ts            one function per endpoint, takes { identity, ...args }
       → $lib/canisters/*.canister.ts   Canister<S>, unwraps { Ok | Err }
-        → $lib/actors/agents.ic.ts     one cached agent per identity
+        → $lib/actors/agents.ic.ts     one cached agent per principal
 ```
 
 - **Canister wrapper:** [`escrow.canister.ts:34`](../../../src/lib/canisters/escrow.canister.ts)

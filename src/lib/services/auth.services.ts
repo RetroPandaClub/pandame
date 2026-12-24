@@ -61,28 +61,16 @@ const scheduleSignOut = async () => {
 		return;
 	}
 
-	const remaining = expiration - Date.now();
-
-	if (remaining <= 0) {
-		await signOut();
-		return;
-	}
-
-	signOutTimer = setTimeout(() => {
-		console.warn('Signed out automatically because the session expired');
-
-		signOut();
-	}, remaining);
+	// Reads the session again rather than signing out: another tab may have renewed it.
+	signOutTimer = setTimeout(syncAuth, expiration - Date.now());
 };
 
 export const signIn = async ({
 	openIdProvider
 }: { openIdProvider?: OpenIdProvider } = {}): Promise<void> => {
-	const provider = AuthClientProvider.getInstance();
-
 	// Built synchronously, inside the user-gesture call stack, so the popup is
 	// not blocked (Safari in particular).
-	const authClient = provider.createAuthClientForSignIn({
+	const authClient = AuthClientProvider.getInstance().createAuthClient({
 		windowOpenerFeatures: II_WINDOW_FEATURES,
 		...(nonNullish(openIdProvider) && { openIdProvider })
 	});
@@ -97,14 +85,7 @@ export const signIn = async ({
 export const signOut = async (): Promise<void> => {
 	clearScheduledSignOut();
 
-	const provider = AuthClientProvider.getInstance();
-
-	const authClient = await provider.createAuthClient();
-	await authClient.logout();
-
-	// `logout` clears the delegation but leaves the provider holding a client
-	// bound to the now-empty storage; drop it so the next sign-in starts clean.
-	provider.reset();
+	await AuthClientProvider.getInstance().createAuthClient().logout();
 
 	userStore.set(null);
 };
