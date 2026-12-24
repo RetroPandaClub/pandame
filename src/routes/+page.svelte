@@ -12,10 +12,10 @@
 		NEW_DEAL_MODE_ROUTE,
 		TRANSACTIONS_TAB_ROUTE
 	} from '$lib/constants/routes.constants';
-	import { userSignedIn } from '$lib/derived/user.derived';
 	import { DealModes, type DealMode } from '$lib/enums/deal-mode';
 	import { TransactionsTabs } from '$lib/enums/transactions-tab';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { userStore } from '$lib/stores/user.store';
 
 	// The first answer opens one of the two branches of the chat.
 	type Branch = 'create' | 'see-deals';
@@ -37,9 +37,11 @@
 	});
 </script>
 
-{#if !$userSignedIn}
+<!-- `undefined` until the session is restored: showing the welcome screen then
+     would flash it at a user who is signed in. -->
+{#if $userStore === null}
 	<WelcomeScreen />
-{:else}
+{:else if $userStore !== undefined}
 	<BrandHeader title={$i18n.home.title}>
 		{#snippet trailing()}
 			<UserPrincipalBadge />
