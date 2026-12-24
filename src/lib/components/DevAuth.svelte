@@ -8,8 +8,7 @@
 	// user before its first redirect-on-mount fires.
 	// Usage: `npm run dev` → http://localhost:5173/?dev=1
 	const MOCK_USER: User = {
-		key: 'aaaaa-aa',
-		owner: 'aaaaa-aa'
+		key: 'aaaaa-aa'
 	};
 
 	if (dev && browser) {
