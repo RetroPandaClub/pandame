@@ -224,8 +224,6 @@ interface I18nAdmin {
 interface I18nDetail {
 	title: string;
 	share_cta: string;
-	counterparty_payer: string;
-	counterparty_recipient: string;
 	created_at: string;
 	funded_at: string;
 	deadline_at: string;

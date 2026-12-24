@@ -211,8 +211,6 @@
 	"detail": {
 		"title": "Deal {id}",
 		"share_cta": "Share claim link",
-		"counterparty_payer": "Payer",
-		"counterparty_recipient": "Recipient",
 		"created_at": "Created",
 		"funded_at": "Funded",
 		"deadline_at": "Deadline",
