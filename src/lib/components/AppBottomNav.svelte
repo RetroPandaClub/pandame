@@ -2,17 +2,17 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import BottomNav from '$lib/components/BottomNav.svelte';
+	import CountBadge from '$lib/components/CountBadge.svelte';
 	import HomeIcon from '$lib/components/icons/HomeIcon.svelte';
 	import ProfileIcon from '$lib/components/icons/ProfileIcon.svelte';
 	import SwapIcon from '$lib/components/icons/SwapIcon.svelte';
 	import { dealsAttentionCount } from '$lib/derived/deals.derived';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { formatBadgeCount } from '$lib/utils/format.utils';
 
 	let path = $derived(page.url.pathname);
 
 	const isActive = (segment: string) => (segment === '/' ? path === '/' : path.startsWith(segment));
-
-	let badgeLabel = $derived($dealsAttentionCount > 9 ? '9+' : String($dealsAttentionCount));
 
 	let transactionsAriaLabel = $derived(
 		$dealsAttentionCount > 0
@@ -39,12 +39,9 @@
 			<SwapIcon />
 			{#if $dealsAttentionCount > 0}
 				<!-- Re-keyed on the shown label, so a new visible number pops in (9+ stays still). -->
-				{#key badgeLabel}
-					<span
-						aria-hidden="true"
-						class="bg-danger text-default-inverse motion-safe:animate-pop absolute -top-[6px] -right-[8px] flex h-[16px] min-w-[16px] items-center justify-center rounded-full px-[4px] font-sans text-[10px] leading-none font-semibold"
-					>
-						{badgeLabel}
+				{#key formatBadgeCount($dealsAttentionCount)}
+					<span class="motion-safe:animate-pop absolute -top-[6px] -right-[8px]">
+						<CountBadge count={$dealsAttentionCount} />
 					</span>
 				{/key}
 			{/if}
