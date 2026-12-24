@@ -191,7 +191,7 @@
 			error = $i18n.dispute.evidence_required;
 			return;
 		}
-		if (url.length > 0 && hashHex.length === 0) {
+		if ((url === '') !== (hashHex === '')) {
 			error = $i18n.dispute.evidence_hash_required;
 			return;
 		}
