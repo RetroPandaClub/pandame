@@ -14,7 +14,7 @@
 	<button
 		type="button"
 		{onclick}
-		class="bg-primary text-default-inverse flex h-[31px] items-center justify-center rounded-[9px] font-sans text-[11.4px] font-medium transition-colors hover:opacity-90"
+		class="bg-primary text-default-inverse press-spring flex h-[31px] items-center justify-center rounded-[9px] font-sans text-[11.4px] font-medium hover:opacity-90"
 	>
 		{label}
 	</button>

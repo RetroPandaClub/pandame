@@ -367,7 +367,7 @@
 									type="button"
 									onclick={onChangeStatus(arbitrator, next)}
 									disabled={progress || s === next}
-									class="border-border-soft text-default text-body2 rounded-md border px-3 py-1 font-medium capitalize transition-colors {s ===
+									class="border-border-soft text-default text-body2 press-spring rounded-md border px-3 py-1 font-medium capitalize {s ===
 									next
 										? 'bg-primary/10 border-primary-stroke text-primary-stroke cursor-not-allowed'
 										: 'hover:border-primary-stroke/60'} {progress ? 'cursor-wait opacity-60' : ''}"

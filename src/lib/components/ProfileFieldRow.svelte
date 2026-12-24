@@ -89,7 +89,7 @@
 				aria-label={$i18n.profile.edit_save}
 				onmousedown={(event) => event.preventDefault()}
 				onclick={commit}
-				class="bg-success text-default-inverse flex h-[24px] w-[24px] items-center justify-center rounded-full transition-opacity hover:opacity-85"
+				class="bg-success text-default-inverse press-spring flex h-[24px] w-[24px] items-center justify-center rounded-full hover:opacity-85"
 			>
 				<span class="flex h-[14px] w-[14px] items-center"><CheckIcon /></span>
 			</button>
@@ -98,7 +98,7 @@
 				aria-label={$i18n.profile.edit_cancel}
 				onmousedown={(event) => event.preventDefault()}
 				onclick={cancelEdit}
-				class="bg-danger text-default-inverse flex h-[24px] w-[24px] items-center justify-center rounded-full transition-opacity hover:opacity-85"
+				class="bg-danger text-default-inverse press-spring flex h-[24px] w-[24px] items-center justify-center rounded-full hover:opacity-85"
 			>
 				<span class="flex h-[12px] w-[12px] items-center"><CloseIcon /></span>
 			</button>

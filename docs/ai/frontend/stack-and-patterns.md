@@ -265,9 +265,10 @@ route / component
   (`border-shape-primary/67`) before adding a token. Arbitrary sizes are fine
   when no token exists; arbitrary colours never are.
 - Motion on touch is one spring, the `--ease-spring` token (with
-  `--spring-duration`) in `app.css`. A pressable control takes the
-  `press-spring` utility (sinks on press, springs back, still under reduced
-  motion), not `transition-colors` / `transition-opacity`. Something that
+  `--spring-duration`) in `app.css`. A control drawn as a button (filled,
+  outlined or an icon) takes the `press-spring` utility (sinks on press, springs
+  back, still under reduced motion), not `transition-colors` /
+  `transition-opacity`; one that reads as text only changes colour or opacity. Something that
   appears or changes state pops with `motion-safe:animate-pop`; wrap it in
   `{#key value}` to replay the pop when the value changes, as `DealStatusIcon`
   and the nav badge do. An inline element needs `inline-block`, or the scale

@@ -39,7 +39,7 @@
 						type="button"
 						aria-label={$i18n.core.text.close}
 						onclick={onclose}
-						class="hover:text-primary active:text-primary/80"
+						class="hover:text-primary press-spring"
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
