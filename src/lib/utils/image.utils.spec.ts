@@ -15,7 +15,8 @@ describe('image.utils', () => {
 			vi.fn(() => Promise.resolve({ width: 2000, height: 1000, close: vi.fn() }))
 		);
 		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-			drawImage
+			drawImage,
+			fillRect: vi.fn()
 		} as Partial<CanvasRenderingContext2D> as CanvasRenderingContext2D & GPUCanvasContext);
 	});
 
