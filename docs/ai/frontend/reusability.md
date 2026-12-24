@@ -38,7 +38,7 @@ do not write a second one.
 | `PandaBotAvatar`          | Panda disc for chat bubbles                                                                         |
 | `PandaMark`               | Brand mark in a squircle (`static/brand/panda.png`)                                                 |
 | `PanelSizePicker`         | Arbitrator count picker (3 / 7 / 11) bound to `CreateDealArgs.panel_size`                           |
-| `ProfileFieldRow`         | Label left, inline-editable value right; Enter / blur commit, Esc cancels                           |
+| `ProfileFieldRow`         | Label left, inline-editable value right; Enter or ✓ commit, Esc or ✗ cancel                         |
 | `RadioCardGroup`          | Generic `<T extends string>` radio cards, each a title and a description; `VotePicker` builds on it |
 | `Sheet`                   | Rounded card sliding over `BrandHeader`; `overlap`, `paddingClass`; rises in on page change         |
 | `Tabs`                    | Generic `<T extends string>` segmented control; per tab `count` (a `CountBadge`) and `ariaLabel`    |

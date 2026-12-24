@@ -82,6 +82,10 @@
 		</label>
 	{/if}
 
+	<span class="sr-only" role="status" aria-live="polite">
+		{copied ? $i18n.core.text.copied : ''}
+	</span>
+
 	{#snippet footer()}
 		{#if shareUrl !== undefined}
 			<Button onclick={copy}>

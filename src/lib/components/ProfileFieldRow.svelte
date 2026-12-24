@@ -62,20 +62,20 @@
 </script>
 
 <!--
-  Inline-editable row: click the value to enter edit mode, then
-  use the explicit ✓ / ✗ buttons (or Enter / Esc on keyboard) to
-  commit / cancel. Buttons use `onmousedown.preventDefault` so a
-  tap on them doesn't trigger the input's `blur` first and swallow
-  the click. `editable={false}` disables the click target and hides
-  the pencil, used for read-only rows.
+  Inline-editable row: click the value to enter edit mode, then use the
+  explicit ✓ / ✗ buttons (or Enter / Esc on keyboard) to commit / cancel.
+  `editable={false}` disables the click target and hides the pencil, used
+  for read-only rows.
 -->
 <div class="flex items-center justify-between" role="group" aria-label={ariaLabel ?? label}>
-	<label
+	<!-- The row names itself; the label points at the input, which exists only while editing. -->
+	<svelte:element
+		this={editing ? 'label' : 'span'}
 		class="text-default font-serif-ui text-[16px] leading-[24px] font-medium tracking-[-0.32px]"
-		for={id}
+		for={editing ? id : undefined}
 	>
 		{label}
-	</label>
+	</svelte:element>
 
 	{#if editing}
 		<div class="flex items-center gap-[8px]">
@@ -87,12 +87,11 @@
 				{placeholder}
 				autofocus
 				onkeydown={onKeydown}
-				class="text-success font-serif-ui border-success/40 focus:border-success max-w-[140px] min-w-[100px] border-b text-right text-[16px] leading-none font-medium tracking-[-0.32px] outline-none"
+				class="text-success font-serif-ui border-success/40 focus:border-success max-w-[140px] min-w-[100px] border-b text-right text-[16px] leading-none font-medium tracking-[-0.32px]"
 			/>
 			<button
 				type="button"
 				aria-label={$i18n.profile.edit_save}
-				onmousedown={(event) => event.preventDefault()}
 				onclick={commit}
 				class="bg-success text-default-inverse flex h-[24px] w-[24px] items-center justify-center rounded-full transition-opacity hover:opacity-85"
 			>
@@ -101,7 +100,6 @@
 			<button
 				type="button"
 				aria-label={$i18n.profile.edit_cancel}
-				onmousedown={(event) => event.preventDefault()}
 				onclick={cancelEdit}
 				class="bg-danger text-default-inverse flex h-[24px] w-[24px] items-center justify-center rounded-full transition-opacity hover:opacity-85"
 			>
@@ -117,7 +115,7 @@
 				? 'hover:opacity-80'
 				: ''}"
 		>
-			<span class="max-w-[180px] truncate" {id}>{value || placeholder}</span>
+			<span class="max-w-[180px] truncate">{value || placeholder}</span>
 			{#if editable}
 				<span class="text-success flex h-[14px] w-[14px] items-center">
 					<PencilIcon />

@@ -66,8 +66,7 @@
 
 	<FilterChip
 		label={$i18n.history.filter_label.replace('{filter}', filterName)}
-		ariaLabel={$i18n.history.filter_cycle_aria}
-		ariaExpanded={false}
+		ariaLabel={$i18n.history.filter_cycle_aria.replace('{filter}', filterName)}
 		onclick={cycleFilter}
 	/>
 </BrandHeader>

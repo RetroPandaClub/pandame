@@ -65,7 +65,7 @@
 		"filter_refunded": "Refunded",
 		"filter_disputed": "Disputed",
 		"filter_cancelled": "Cancelled",
-		"filter_cycle_aria": "Cycle history filter",
+		"filter_cycle_aria": "{filter} Filter. Show the next one",
 		"filter_label": "{filter} Filter"
 	},
 	"transactions": {
