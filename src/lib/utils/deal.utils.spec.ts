@@ -1,7 +1,8 @@
+import type { DealFilter } from '$lib/enums/deal-filter';
 import { DealStatuses } from '$lib/enums/deal-status';
 import { EXPIRY_POLICIES } from '$lib/enums/expiry-policy';
 import en from '$lib/i18n/en.json';
-import type { Deal, DealFilter } from '$lib/types/deal';
+import type { Deal } from '$lib/types/deal';
 import type { Dispute } from '$lib/types/dispute';
 import {
 	closedAtNs,

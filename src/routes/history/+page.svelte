@@ -7,21 +7,12 @@
 	import FilterChip from '$lib/components/FilterChip.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
+	import { DEAL_FILTERS, type DealFilter } from '$lib/enums/deal-filter';
 	import { i18n } from '$lib/stores/i18n.store';
-	import type { DealFilter } from '$lib/types/deal';
 	import { emit } from '$lib/utils/events.utils';
 
-	const FILTER_ORDER: readonly DealFilter[] = [
-		'all',
-		'active',
-		'settled',
-		'refunded',
-		'disputed',
-		'cancelled'
-	];
-
 	const isDealFilter = (value: string | null): value is DealFilter =>
-		value !== null && (FILTER_ORDER as readonly string[]).includes(value);
+		value !== null && (DEAL_FILTERS as readonly string[]).includes(value);
 
 	// `?filter=` is the contract used by the home chatbot's "See your
 	// deals" branch (and by any future deep-link). Anything we don't
@@ -45,7 +36,7 @@
 	let filterLabel = $derived(`${FILTER_LABELS[filter]} Filter`);
 
 	const cycleFilter = () => {
-		filter = FILTER_ORDER[(FILTER_ORDER.indexOf(filter) + 1) % FILTER_ORDER.length];
+		filter = DEAL_FILTERS[(DEAL_FILTERS.indexOf(filter) + 1) % DEAL_FILTERS.length];
 	};
 
 	$effect(() => {

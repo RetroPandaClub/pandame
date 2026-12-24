@@ -1,3 +1,4 @@
+import type { DealFilter } from '$lib/enums/deal-filter';
 import {
 	ConsentStates,
 	DealStatuses,
@@ -13,7 +14,6 @@ import type {
 	ClaimableDeal,
 	ConsentKey,
 	Deal,
-	DealFilter,
 	DealSide,
 	DealStatusKey,
 	ExpiryPolicy,

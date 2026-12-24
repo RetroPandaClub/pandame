@@ -150,6 +150,7 @@ Canister IDs for deployed canisters are in
 
 | Module             | Exports                                                                                                                                           |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deal-filter`      | `DEAL_FILTERS`, `DealFilter`: the filters of the history                                                                                          |
 | `deal-status`      | `DealStatuses`, `DealStatusName`, `TERMINAL_DEAL_STATUSES`, `SETTLED_DEAL_STATUSES`, `REFUNDED_DEAL_STATUSES`, `ConsentStates`, `SignatureStates` |
 | `expiry-policy`    | `ExpiryPolicies`, `ExpiryPolicyName`, `EXPIRY_POLICY_DEFAULT` (the canister's default), `EXPIRY_POLICIES` (display order)                         |
 | `dispute`          | `DisputePhases`, `Votes`, `WITHDRAW_VOTES` **(unused)**, `DisputeOutcomes` and their `*Name` types                                                |
@@ -180,7 +181,7 @@ Canister IDs for deployed canisters are in
 
 | Module       | Exports                                                                                                                                           |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `deal`       | `Deal`, `ClaimableDeal`, `DealError`, `ExpiryPolicy`, `DealStatusKey`, `ConsentKey`, `SignatureKey`, `DealSide`, `DealFilter`                     |
+| `deal`       | `Deal`, `ClaimableDeal`, `DealError`, `ExpiryPolicy`, `DealStatusKey`, `ConsentKey`, `SignatureKey`, `DealSide`                                   |
 | `dispute`    | `Dispute`, `PublicDispute`, `DisputeConfig`, `DisputeTally`, `DisputeOutcome`, `DisputePhase`, `Vote`, `Evidence`, `PanelMember`, `DisputeFilter` |
 | `arbitrator` | `Arbitrator`, `ArbitratorStatus`                                                                                                                  |
 | `profile`    | `UserProfile`, `emptyProfile`                                                                                                                     |

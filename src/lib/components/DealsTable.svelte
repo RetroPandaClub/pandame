@@ -3,9 +3,9 @@
 	import DealListSkeleton from '$lib/components/DealListSkeleton.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import { dealsLoaded } from '$lib/derived/deals.derived';
+	import type { DealFilter } from '$lib/enums/deal-filter';
 	import { dealsStore } from '$lib/stores/deals.store';
 	import { i18n } from '$lib/stores/i18n.store';
-	import type { DealFilter } from '$lib/types/deal';
 	import { matchesDealFilter } from '$lib/utils/deal.utils';
 	import { closeGap, fadeOut, riseIn } from '$lib/utils/motion.utils';
 
