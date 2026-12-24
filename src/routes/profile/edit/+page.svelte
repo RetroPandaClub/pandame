@@ -22,12 +22,9 @@
 	let surname = $state('');
 
 	const showStored = () => {
-		if (profile === undefined) {
-			return;
-		}
-		username = profile.username;
-		name = profile.name;
-		surname = profile.surname;
+		username = profile?.username ?? '';
+		name = profile?.name ?? '';
+		surname = profile?.surname ?? '';
 	};
 
 	$effect(showStored);
