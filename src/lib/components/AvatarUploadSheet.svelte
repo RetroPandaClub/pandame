@@ -55,6 +55,12 @@
 
 	onDestroy(stopCamera);
 
+	const fail = (message: string) => {
+		stopCamera();
+		cameraError = message;
+		mode = 'error';
+	};
+
 	const cameraErrorText = (err: unknown): string => {
 		const denied =
 			err instanceof DOMException && ['NotAllowedError', 'SecurityError'].includes(err.name);
@@ -69,8 +75,7 @@
 		cameraError = undefined;
 
 		if (typeof navigator === 'undefined' || navigator.mediaDevices?.getUserMedia === undefined) {
-			cameraError = $i18n.profile.avatar_camera_unsupported;
-			mode = 'error';
+			fail($i18n.profile.avatar_camera_unsupported);
 			return;
 		}
 
@@ -92,8 +97,7 @@
 			mode = 'camera';
 		} catch (err) {
 			console.error('Failed to start camera:', err);
-			cameraError = cameraErrorText(err);
-			mode = 'error';
+			fail(cameraErrorText(err));
 		}
 	};
 
@@ -104,8 +108,7 @@
 		const w = videoEl.videoWidth;
 		const h = videoEl.videoHeight;
 		if (w === 0 || h === 0) {
-			cameraError = $i18n.profile.avatar_camera_unavailable;
-			mode = 'error';
+			fail($i18n.profile.avatar_camera_unavailable);
 			return;
 		}
 
@@ -115,8 +118,7 @@
 		canvas.height = h;
 		const ctx = canvas.getContext('2d');
 		if (ctx === null) {
-			cameraError = $i18n.profile.avatar_camera_unavailable;
-			mode = 'error';
+			fail($i18n.profile.avatar_camera_unavailable);
 			return;
 		}
 		ctx.drawImage(videoEl, 0, 0);
@@ -124,8 +126,7 @@
 		canvas.toBlob(
 			(blob) => {
 				if (blob === null) {
-					cameraError = $i18n.profile.avatar_camera_unavailable;
-					mode = 'error';
+					fail($i18n.profile.avatar_camera_unavailable);
 					return;
 				}
 				const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
