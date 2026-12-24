@@ -68,16 +68,16 @@ describe('auth-client.providers', () => {
 		});
 	});
 
-	describe('delegationExpiration', () => {
+	describe('delegationExpirationMs', () => {
 		it('should give the expiry in milliseconds', async () => {
 			const expiresAt = Date.now() + HOUR_MS;
 			await storeSession(expiresAt);
 
-			await expect(provider.delegationExpiration()).resolves.toBe(expiresAt);
+			await expect(provider.delegationExpirationMs()).resolves.toBe(expiresAt);
 		});
 
 		it('should give nothing when signed out', async () => {
-			await expect(provider.delegationExpiration()).resolves.toBeUndefined();
+			await expect(provider.delegationExpirationMs()).resolves.toBeUndefined();
 		});
 	});
 });

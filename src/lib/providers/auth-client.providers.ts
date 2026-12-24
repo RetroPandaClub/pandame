@@ -104,22 +104,22 @@ export class AuthClientProvider {
 	 * The chain is only as good as its earliest-expiring link, so this is the
 	 * minimum across the chain rather than the last entry's expiry.
 	 */
-	delegationExpiration = async (): Promise<number | undefined> => {
+	delegationExpirationMs = async (): Promise<number | undefined> => {
 		const chain = await this.#delegationChain();
 
 		if (isNullish(chain)) {
 			return undefined;
 		}
 
-		const expirations = chain.delegations.map(({ delegation: { expiration } }) => expiration);
+		const expirationsNs = chain.delegations.map(({ delegation: { expiration } }) => expiration);
 
-		if (expirations.length === 0) {
+		if (expirationsNs.length === 0) {
 			return undefined;
 		}
 
-		const earliest = expirations.reduce((min, value) => (value < min ? value : min));
+		const earliestNs = expirationsNs.reduce((min, value) => (value < min ? value : min));
 
 		// Delegation expiries are nanoseconds; `Date.now()` is milliseconds.
-		return Number(earliest / 1_000_000n);
+		return Number(earliestNs / 1_000_000n);
 	};
 }

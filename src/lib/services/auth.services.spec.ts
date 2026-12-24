@@ -27,7 +27,7 @@ describe('auth.services', () => {
 			authClient as Partial<AuthClient> as AuthClient
 		);
 		vi.spyOn(provider, 'loadIdentity').mockResolvedValue(identity);
-		vi.spyOn(provider, 'delegationExpiration').mockImplementation(() =>
+		vi.spyOn(provider, 'delegationExpirationMs').mockImplementation(() =>
 			Promise.resolve(Date.now() + HOUR_MS)
 		);
 	});
