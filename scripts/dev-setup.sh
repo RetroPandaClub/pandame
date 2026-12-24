@@ -7,7 +7,7 @@
 #
 # Prerequisites:
 #   - `npx icp network start -d` is already running (gateway on 127.0.0.1:5987)
-#   - dfx is on PATH (see https://internetcomputer.org/docs/...)
+#   - dfx is on PATH (see https://internetcomputer.org/docs/current/developer-docs/setup/install/)
 #   - Rust toolchain with the wasm target:
 #       rustup target add wasm32-unknown-unknown
 #   - The upstream escrow repo cloned as `../escrow/`
