@@ -3,8 +3,11 @@ import type { Dispute, DisputeOutcome } from '$lib/types/dispute';
 import {
 	disputeDeadline,
 	disputePhase,
+	isEvidenceOpen,
+	isFinalizable,
 	isOnPanel,
 	isSettlingOutcome,
+	isVotingOpen,
 	myVote,
 	outcomeName,
 	phaseName,
@@ -128,6 +131,35 @@ describe('dispute.utils', () => {
 			expect(isSettlingOutcome({ Withdrawn: { agreed: { IncorrectlyConcluded: null } } })).toBe(
 				false
 			);
+		});
+	});
+
+	describe('windows', () => {
+		const at = (phase: Dispute['phase']) =>
+			baseDispute({ phase, evidence_deadline_ns: 100n, voting_deadline_ns: 200n });
+		const open = (dispute: Dispute, nowNs: bigint) => [
+			isEvidenceOpen(dispute, nowNs),
+			isVotingOpen(dispute, nowNs),
+			isFinalizable(dispute, nowNs)
+		];
+
+		it('should open one window at a time, each from its deadline on', () => {
+			const evidence = at({ Evidence: null });
+
+			expect(open(evidence, 99n)).toEqual([true, false, false]);
+			expect(open(evidence, 100n)).toEqual([false, true, false]);
+			expect(open(evidence, 199n)).toEqual([false, true, false]);
+			expect(open(evidence, 200n)).toEqual([false, false, true]);
+		});
+
+		it('should not take evidence again once the vote has started', () => {
+			expect(open(at({ Voting: null }), 50n)).toEqual([false, false, false]);
+		});
+
+		it('should keep every window closed on a resolved dispute', () => {
+			for (const nowNs of [50n, 150n, 250n]) {
+				expect(open(at({ Resolved: null }), nowNs)).toEqual([false, false, false]);
+			}
 		});
 	});
 

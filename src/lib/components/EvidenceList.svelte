@@ -4,17 +4,13 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Evidence } from '$lib/types/dispute';
 	import { nsToDate } from '$lib/utils/format.utils';
+	import { bytesToHex } from '$lib/utils/hash.utils';
 
 	interface Props {
 		items: ReadonlyArray<Evidence>;
 	}
 
 	let { items }: Props = $props();
-
-	const toHex = (bytes: Uint8Array): string =>
-		Array.from(bytes)
-			.map((b) => b.toString(16).padStart(2, '0'))
-			.join('');
 </script>
 
 {#if items.length === 0}
@@ -46,7 +42,7 @@
 				{/if}
 				{#if hash !== undefined}
 					<p class="text-body2 text-muted font-mono break-all">
-						{$i18n.dispute.evidence_hash_label}: {toHex(hash)}
+						{$i18n.dispute.evidence_hash_label}: {bytesToHex(hash)}
 					</p>
 				{/if}
 			</li>
