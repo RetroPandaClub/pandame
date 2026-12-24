@@ -118,7 +118,7 @@
 	};
 
 	const ROW =
-		'text-default border-border-soft flex items-center justify-between border-b py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70';
+		'text-default border-border-soft flex items-center justify-between border-b py-[14px] font-sans text-[18px] font-normal press-spring hover:opacity-70';
 </script>
 
 {#snippet row(label: string)}
