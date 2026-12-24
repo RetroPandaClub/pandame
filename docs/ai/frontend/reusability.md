@@ -61,6 +61,8 @@ do not write a second one.
 | `DealStatusIcon`     | Status badge for a deal                                                                                                                                                                                 |
 | `DealsLoader`        | Behaviour-only, mounted once: polls and listens to `pandameReloadDeals`, refreshes deals and disputes                                                                                                   |
 | `TokensLoader`       | Behaviour-only, mounted once: reads each supported ledger's symbol, name and decimals into `tokensStore`                                                                                                |
+| `TreasuryCard`       | Admin: treasury balance and withdrawal, with their progress, confirmation and error                                                                                                                     |
+| `ArbitratorPool`     | Admin: register an arbitrator, list the pool and change a status                                                                                                                                        |
 | `DealsTable`         | Loading / empty / list of `DealCard` with a `filter` prop                                                                                                                                               |
 | `DevAuth`            | Behaviour-only: `?dev=1` mock user in `npm run dev`                                                                                                                                                     |
 | `DisputeCard`        | One dispute preview: phase badge, signed deal `amount` and its `token` when the caller is a party, labelled arbitration fee, countdown                                                                  |
@@ -153,7 +155,7 @@ Canister IDs for deployed canisters are in
 | `deal-status`      | `DealStatuses`, `DealStatusName`, `TERMINAL_DEAL_STATUSES`, `SETTLED_DEAL_STATUSES`, `REFUNDED_DEAL_STATUSES`, `ConsentStates`, `SignatureStates` |
 | `expiry-policy`    | `ExpiryPolicies`, `ExpiryPolicyName`, `EXPIRY_POLICY_DEFAULT` (the canister's default), `EXPIRY_POLICIES` (display order)                         |
 | `dispute`          | `DisputePhases`, `Votes`, `WITHDRAW_VOTES` **(unused)**, `DisputeOutcomes` and their `*Name` types                                                |
-| `arbitrator`       | `ArbitratorStatuses`, `ArbitratorStatusName`, `ELIGIBLE_ARBITRATOR_STATUSES`                                                                      |
+| `arbitrator`       | `ArbitratorStatuses`, `ArbitratorStatusName`, `ARBITRATOR_STATUSES`, `ELIGIBLE_ARBITRATOR_STATUSES`                                               |
 | `transactions-tab` | `TransactionsTabs`, `TransactionsTabName`, `TRANSACTIONS_TABS` (display order)                                                                    |
 
 ## Utils (`$lib/utils/`)

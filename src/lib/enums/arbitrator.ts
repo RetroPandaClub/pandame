@@ -19,3 +19,10 @@ export type ArbitratorStatusName = (typeof ArbitratorStatuses)[keyof typeof Arbi
 export const ELIGIBLE_ARBITRATOR_STATUSES: readonly ArbitratorStatusName[] = [
 	ArbitratorStatuses.Active
 ];
+
+// In display order.
+export const ARBITRATOR_STATUSES: readonly ArbitratorStatusName[] = [
+	ArbitratorStatuses.Active,
+	ArbitratorStatuses.Suspended,
+	ArbitratorStatuses.Deregistered
+];
