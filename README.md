@@ -33,7 +33,7 @@ entry point:
   creating or finding a deal when signed in.
 - **Create a deal** (`/deals/new`): Pay or Receive, counterparty, amount,
   expiry, size of the arbitration panel and what happens at expiry, with a
-  summary of every fee. The app approves the deposit on the ledger
+  summary of the deposit and its fees. The app approves the deposit on the ledger
   (`icrc2_approve`), then `create_deal` pulls it.
 - **Transactions** (`/transactions`): Pending, Active and Disputed tabs with
   the actions each deal is waiting for. **History** (`/history`) lists every
