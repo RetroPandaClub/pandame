@@ -7,7 +7,7 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Dispute } from '$lib/types/dispute';
 	import type { Token } from '$lib/types/token';
-	import { disputeDeadline, disputePhase } from '$lib/utils/dispute.utils';
+	import { disputeDeadline, livePhase } from '$lib/utils/dispute.utils';
 
 	interface Props {
 		dispute: Dispute;
@@ -20,7 +20,7 @@
 
 	let { dispute, href, amount, token }: Props = $props();
 
-	let phase = $derived(disputePhase(dispute));
+	let phase = $derived(livePhase(dispute, $clockStore));
 	let deadline = $derived(disputeDeadline({ dispute, nowNs: $clockStore, t: $i18n }));
 </script>
 

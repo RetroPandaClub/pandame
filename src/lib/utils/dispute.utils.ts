@@ -48,6 +48,15 @@ export const disputeDeadline = ({
 export const isEvidenceOpen = (dispute: DisputeClock, nowNs: bigint): boolean =>
 	disputePhase(dispute) === DisputePhases.Evidence && nowNs < dispute.evidence_deadline_ns;
 
+// The phase to show: like the windows, by the clock.
+export const livePhase = (dispute: DisputeClock, nowNs: bigint): DisputePhaseName => {
+	if (disputePhase(dispute) === DisputePhases.Resolved) {
+		return DisputePhases.Resolved;
+	}
+
+	return isEvidenceOpen(dispute, nowNs) ? DisputePhases.Evidence : DisputePhases.Voting;
+};
+
 export const isVotingOpen = (dispute: DisputeClock, nowNs: bigint): boolean =>
 	disputePhase(dispute) !== DisputePhases.Resolved &&
 	nowNs >= dispute.evidence_deadline_ns &&
