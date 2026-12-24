@@ -75,8 +75,9 @@ Read it. What PandaMe adds on top:
    `safeGetIdentityOnce` for actions, `getIdentityOrAnonymous` for public reads.
 3. **Theme tokens only.** No raw colour anywhere: no `bg-[#hex]`, no `rgba()`
    in markup, no `text-white` / `bg-black`, no `dark:` variants, no inline
-   colour styles. Missing colour or coloured shadow: add a token to `@theme`
-   in [`src/app.css`](./src/app.css) and mirror it in `[data-theme='light']`.
+   colour styles. Missing colour: add a token to `@theme` in
+   [`src/app.css`](./src/app.css) and mirror it in `[data-theme='light']`. A
+   coloured shadow is a token there too, built from the colour's token.
 4. **i18n.** Every user-visible string is a `$i18n.*` key from
    `src/lib/i18n/en.json`, then `npm run i18n`.
 5. **a11y.** Real `<button>` / `<a>`, labelled inputs, `aria-hidden` on

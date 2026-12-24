@@ -53,10 +53,7 @@
 >
 	<div
 		aria-hidden="true"
-		class="pointer-events-none absolute inset-0 opacity-40"
-		style="background:
-				radial-gradient(ellipse 60% 40% at 30% 70%, rgba(255,255,255,0.18), transparent 70%),
-				radial-gradient(ellipse 40% 30% at 80% 30%, rgba(255,255,255,0.12), transparent 70%);"
+		class="bg-header-glow pointer-events-none absolute inset-0 opacity-40"
 	></div>
 
 	<div class="relative flex items-center justify-between gap-[12px]">

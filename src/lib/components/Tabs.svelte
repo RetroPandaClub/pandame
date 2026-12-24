@@ -37,7 +37,7 @@
 <div
 	role="tablist"
 	aria-label={ariaLabel}
-	class="relative inline-grid auto-cols-fr grid-flow-col items-center rounded-full border border-white/15 bg-transparent"
+	class="border-default-inverse/15 relative inline-grid auto-cols-fr grid-flow-col items-center rounded-full border bg-transparent"
 >
 	{#if selectedIndex >= 0}
 		<span
