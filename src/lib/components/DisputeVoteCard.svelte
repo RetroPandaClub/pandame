@@ -7,7 +7,7 @@
 	import { voteFromName, voteName } from '$lib/utils/dispute.utils';
 
 	interface Props {
-		/** The vote already cast in this round, which another one replaces. */
+		/** The vote already cast, in this round or an earlier one, which another one replaces. */
 		current: Vote | undefined;
 		progress: boolean;
 		onvote: (vote: Vote) => void;
