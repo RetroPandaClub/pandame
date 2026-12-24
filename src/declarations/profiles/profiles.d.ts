@@ -40,8 +40,8 @@ export interface SetProfile {
 	/**
 	 * The `version` last read, or `None` when creating the profile.
 	 *
-	 * Every write submits a whole profile, so without this two tabs — or an
-	 * avatar upload racing a text edit — would each overwrite the other's
+	 * Every write submits a whole profile, so without this two tabs, or an
+	 * avatar upload racing a text edit, would each overwrite the other's
 	 * fields with whatever they last saw. This is the optimistic-concurrency
 	 * check the Datastore used to provide.
 	 */
