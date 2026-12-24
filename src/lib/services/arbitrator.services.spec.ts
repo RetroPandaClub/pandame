@@ -4,6 +4,7 @@ import { ensureArbitrator, listAllArbitrators } from '$lib/services/arbitrator.s
 import { arbitratorStore } from '$lib/stores/arbitrator.store';
 import { ESCROW_LIST_PAGE_SIZE } from '$lib/utils/pagination.utils';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
+import { Principal } from '@icp-sdk/core/principal';
 import { get } from 'svelte/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -22,10 +23,14 @@ describe('arbitrator.services', () => {
 
 	describe('listAllArbitrators', () => {
 		it('should read past the first page with one identity', async () => {
-			const fullPage = Array.from({ length: Number(ESCROW_LIST_PAGE_SIZE) }, () => arbitrator);
+			const numbered = (n: number) => ({
+				...arbitrator,
+				principal: Principal.fromUint8Array(Uint8Array.of(n))
+			});
+			const fullPage = Array.from({ length: Number(ESCROW_LIST_PAGE_SIZE) }, (_, i) => numbered(i));
 			vi.mocked(escrowApi.listArbitrators)
 				.mockResolvedValueOnce(fullPage)
-				.mockResolvedValueOnce([arbitrator]);
+				.mockResolvedValueOnce([numbered(200)]);
 
 			expect(await listAllArbitrators()).toHaveLength(fullPage.length + 1);
 
