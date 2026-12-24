@@ -118,17 +118,18 @@
 
 		try {
 			const fetched = await getDeal({ dealId });
-			deal = fetched;
 			dealsStore.upsert(fetched);
 
 			const id = fromNullable(fetched.dispute);
-			if (id !== undefined) {
-				const d = await getDispute({ disputeId: id });
-				dispute = d;
+			const d = id === undefined ? undefined : await getDispute({ disputeId: id });
+
+			if (d !== undefined) {
 				disputesStore.upsert(d);
-			} else {
-				dispute = undefined;
 			}
+
+			// Together: a deal shown before its dispute offers to open a second one.
+			deal = fetched;
+			dispute = d;
 		} catch (err) {
 			error = friendlyActionError(err, $i18n);
 			console.error('load dispute failed:', err);
@@ -333,13 +334,17 @@
 	{/snippet}
 </BrandHeader>
 
+{#snippet failure(message: string)}
+	<p class="border-danger bg-danger/10 text-body2 text-danger rounded-md border p-3" role="alert">
+		{message}
+	</p>
+{/snippet}
+
 <Sheet paddingClass="px-6 pt-6 pb-28" class="gap-5">
 	{#if loading && deal === undefined}
 		<p class="text-body2 text-muted" aria-live="polite">{$i18n.dispute.loading}</p>
 	{:else if deal === undefined}
-		<p class="border-danger bg-danger/10 text-body2 text-danger rounded-md border p-3" role="alert">
-			{error ?? $i18n.errors.deal_not_found}
-		</p>
+		{@render failure(error ?? $i18n.errors.deal_not_found)}
 	{:else if dispute === undefined}
 		<!-- No dispute attached yet: open-dispute CTA. -->
 		<p class="text-body1 text-default">{$i18n.dispute.intro}</p>
@@ -348,6 +353,10 @@
 			<h2 class="text-body1 text-default font-bold">{$i18n.dispute.open_warning_title}</h2>
 			<p class="text-body2 text-default">{$i18n.dispute.open_warning_body}</p>
 		</div>
+
+		{#if error !== undefined}
+			{@render failure(error)}
+		{/if}
 
 		<div class="mt-auto flex gap-3">
 			<Button variant="ghost" fullWidth onclick={back}>{$i18n.dispute.cancel_cta}</Button>
@@ -539,12 +548,7 @@
 		<DisputePanelCard {dispute} {phase} />
 
 		{#if error !== undefined}
-			<p
-				class="border-danger bg-danger/10 text-body2 text-danger rounded-md border p-2"
-				role="alert"
-			>
-				{error}
-			</p>
+			{@render failure(error)}
 		{/if}
 
 		<div class="mt-auto">
