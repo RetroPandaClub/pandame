@@ -45,8 +45,16 @@ export const getProfile = async (principal: string): Promise<UserProfile> => {
  * clobbering the other: that is what this guards.
  */
 export const upsertProfile = async (profile: UserProfile): Promise<UserProfile> => {
+	const identity = await safeGetIdentityOnce();
+
+	// The canister writes the caller's profile whatever `owner` says, so after a
+	// change of user these fields would land in the account of the new one.
+	if (identity.getPrincipal().toText() !== profile.owner) {
+		throw new Error('The signed-in user changed before the profile was saved');
+	}
+
 	const saved = await setProfile({
-		identity: await safeGetIdentityOnce(),
+		identity,
 		profile: {
 			username: profile.username,
 			name: profile.name,
@@ -65,7 +73,9 @@ export const updateProfile = async (
 	changes: Partial<Pick<UserProfile, 'username' | 'name' | 'surname' | 'avatar_url'>>
 ): Promise<void> => {
 	const identity = await safeGetIdentityOnce();
-	const current = get(profileStore) ?? emptyProfile(identity.getPrincipal().toText());
+	// Until the first load is done the store is empty, but the profile may exist:
+	// writing without its version would be refused.
+	const current = get(profileStore) ?? (await getProfile(identity.getPrincipal().toText()));
 
 	profileStore.set(await upsertProfile({ ...current, ...changes }));
 };

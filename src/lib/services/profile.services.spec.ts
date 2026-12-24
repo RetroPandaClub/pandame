@@ -94,6 +94,26 @@ describe('profile.services', () => {
 			expect(get(profileStore)).toMatchObject({ surname: 'Lovelace', version: 4n });
 		});
 
+		it('should read the profile first when the store has not loaded it yet', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+
+			await updateProfile({ name: 'Grace' });
+
+			expect(vi.mocked(profilesApi.setProfile).mock.calls[0][0].profile).toMatchObject({
+				username: 'ada',
+				name: 'Grace',
+				version: [3n]
+			});
+		});
+
+		it('should not write the fields of one user into the profile of another', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+			profileStore.set({ ...(await getProfile(principal)), owner: '2vxsx-fae' });
+
+			await expect(updateProfile({ name: 'Grace' })).rejects.toThrow('user changed');
+			expect(profilesApi.setProfile).not.toHaveBeenCalled();
+		});
+
 		it('should leave the store alone when the canister refuses the write', async () => {
 			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
 			const before = await getProfile(principal);
