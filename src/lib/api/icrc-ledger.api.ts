@@ -1,6 +1,5 @@
 import { getAgent } from '$lib/actors/agents.ic';
 import type { CanisterIdText } from '$lib/types/canister';
-import { assertNonNullish, nonNullish } from '@dfinity/utils';
 import {
 	IcrcLedgerCanister,
 	toCandidAccount,
@@ -11,52 +10,25 @@ import {
 import type { Identity } from '@icp-sdk/core/agent';
 import { Principal } from '@icp-sdk/core/principal';
 
-export const transfer = async ({
-	identity,
-	to,
-	amount,
-	createdAt,
-	ledgerCanisterId
-}: {
-	identity: Identity;
-	to: IcrcAccount;
-	amount: bigint;
-	createdAt?: bigint;
-	ledgerCanisterId: CanisterIdText;
-}): Promise<IcrcLedgerDid.BlockIndex> => {
-	const { transfer } = await ledgerCanister({ identity, ledgerCanisterId });
-
-	return transfer({
-		to: toCandidAccount(to),
-		amount,
-		...(nonNullish(createdAt) ? { created_at_time: createdAt } : {})
-	});
-};
-
 export const approve = async ({
 	identity,
 	ledgerCanisterId,
 	amount,
 	spender,
-	expiresAt: expires_at,
-	createdAt
+	expiresAt: expires_at
 }: {
 	identity: Identity;
 	ledgerCanisterId: CanisterIdText;
 	amount: bigint;
 	spender: IcrcAccount;
 	expiresAt: bigint;
-	createdAt?: bigint;
 }): Promise<IcrcLedgerDid.BlockIndex> => {
-	assertNonNullish(identity);
-
 	const { approve } = await ledgerCanister({ identity, ledgerCanisterId });
 
 	return approve({
 		amount,
 		spender: toCandidAccount(spender),
-		expires_at,
-		...(nonNullish(createdAt) ? { created_at_time: createdAt } : {})
+		expires_at
 	});
 };
 

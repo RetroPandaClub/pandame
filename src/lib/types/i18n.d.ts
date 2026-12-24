@@ -45,7 +45,6 @@ interface I18nHome {
 	chip_hello: string;
 	chip_new_deal: string;
 	chip_see_deal: string;
-	opening_chip: string;
 	bot_greeting_prefix: string;
 	bot_greeting_brand: string;
 	bot_greeting_suffix: string;
@@ -94,10 +93,6 @@ interface I18nDispute {
 	intro: string;
 	loading: string;
 	deal_not_found: string;
-	evidence_label: string;
-	evidence_hint: string;
-	reason_label: string;
-	reason_placeholder: string;
 	open_cta: string;
 	cancel_cta: string;
 	back_to_deal: string;

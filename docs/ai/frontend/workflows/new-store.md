@@ -17,7 +17,7 @@
 3. **Shape:** for loaded data, a factory over `writable<T | undefined>` that
    exposes intent methods, as
    [`deals.store.ts`](../../../../src/lib/stores/deals.store.ts) does
-   (`set`, `upsert`, `remove`, `reset`). `undefined` means not loaded; a
+   (`set`, `upsert`, `reset`). `undefined` means not loaded; a
    loaded empty collection is `[]`. Use `T | null | undefined` only when
    absence is a real state, as in `userStore` (signed out) or
    `arbitratorStore` (not an arbitrator).
@@ -29,7 +29,7 @@
 
 1. Its sources are stores already; promote component state first if not.
 2. It lives in the file of its domain (`deals.derived.ts` for deals).
-3. Name it as a predicate or a noun: `userSignedIn`, `openDisputes`,
+3. Name it as a predicate or a noun: `userSignedIn`,
    `dealsAttentionCount`.
 4. Pure: no I/O in the callback. Model:
    [`deals.derived.ts`](../../../../src/lib/derived/deals.derived.ts).

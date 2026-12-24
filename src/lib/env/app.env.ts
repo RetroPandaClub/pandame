@@ -14,5 +14,3 @@ const viteEnv = (): ImportMetaEnv | undefined =>
 export const isSkylab = (): boolean => viteEnv()?.MODE === 'skylab';
 
 export const isDev = (): boolean => viteEnv()?.DEV === true || isSkylab();
-
-export const isProd = (): boolean => viteEnv()?.PROD === true;

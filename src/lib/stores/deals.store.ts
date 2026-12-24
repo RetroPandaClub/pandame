@@ -4,7 +4,6 @@ import { writable, type Readable } from 'svelte/store';
 interface DealsStore extends Readable<Deal[] | undefined> {
 	set: (deals: Deal[]) => void;
 	upsert: (deal: Deal) => void;
-	remove: (id: bigint) => void;
 	reset: () => void;
 }
 
@@ -31,7 +30,6 @@ const initDeals = (): DealsStore => {
 
 				return next;
 			}),
-		remove: (id) => update((current) => current?.filter((d) => d.id !== id) ?? current),
 		reset: () => set(undefined)
 	};
 };

@@ -1,25 +1,15 @@
 import {
-	DisputeOutcomes,
 	DisputePhases,
 	type DisputeOutcomeName,
 	type DisputePhaseName,
 	type VoteName
 } from '$lib/enums/dispute';
-import type {
-	Dispute,
-	DisputeOutcome,
-	DisputePhase,
-	DisputeTally,
-	PublicDispute,
-	Vote
-} from '$lib/types/dispute';
+import type { Dispute, DisputeOutcome, DisputeTally, Vote } from '$lib/types/dispute';
 import { variantKey } from '$lib/utils/variant.utils';
 import { fromNullable } from '@dfinity/utils';
 import type { Principal } from '@icp-sdk/core/principal';
 
-export const disputePhase = (
-	dispute: Pick<Dispute, 'phase'> | Pick<PublicDispute, 'phase'>
-): DisputePhaseName =>
+export const disputePhase = (dispute: Pick<Dispute, 'phase'>): DisputePhaseName =>
 	variantKey<DisputePhaseName>(dispute.phase as Record<DisputePhaseName, unknown>);
 
 // The deadline that is live now: evidence first, then voting, which also
@@ -42,9 +32,6 @@ export const disputeDeadline = (
 		deadlineNs: dispute.voting_deadline_ns
 	};
 };
-
-export const phaseName = (phase: DisputePhase): DisputePhaseName =>
-	variantKey<DisputePhaseName>(phase as Record<DisputePhaseName, unknown>);
 
 export const voteName = (vote: Vote): VoteName =>
 	variantKey<VoteName>(vote as Record<VoteName, unknown>);
@@ -107,17 +94,3 @@ const VOTE_BY_NAME: Record<VoteName, Vote> = {
 };
 
 export const voteFromName = (name: VoteName): Vote => VOTE_BY_NAME[name];
-
-// True iff the outcome releases funds to the recipient
-// (`Settled`, or `Withdrawn(ConcludedCorrectly)`).
-export const isSettlingOutcome = (outcome: DisputeOutcome): boolean => {
-	const name = outcomeName(outcome);
-	if (name === DisputeOutcomes.Settled) {
-		return true;
-	}
-	if (name === DisputeOutcomes.Withdrawn) {
-		const agreed = withdrawnVote(outcome);
-		return agreed !== undefined && voteName(agreed) === 'ConcludedCorrectly';
-	}
-	return false;
-};

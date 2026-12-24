@@ -170,19 +170,6 @@ export const getClaimableDeal = async ({
 	return await getClaimableDeal({ dealId, claimCode, ...queryParams });
 };
 
-export const getEscrowAccount = async ({
-	identity,
-	dealId,
-	...queryParams
-}: {
-	identity: Identity;
-	dealId: bigint;
-} & QueryParams): Promise<EscrowDid.Account> => {
-	const { getEscrowAccount } = await escrowCanister({ identity });
-
-	return await getEscrowAccount({ dealId, ...queryParams });
-};
-
 export const listMyDeals = async ({
 	identity,
 	offset,
@@ -246,19 +233,6 @@ export const getDispute = async ({
 	const { getDispute } = await escrowCanister({ identity });
 
 	return await getDispute({ disputeId, ...queryParams });
-};
-
-export const getPublicDispute = async ({
-	identity,
-	disputeId,
-	...queryParams
-}: {
-	identity: Identity;
-	disputeId: bigint;
-} & QueryParams): Promise<EscrowDid.PublicDisputeView> => {
-	const { getPublicDispute } = await escrowCanister({ identity });
-
-	return await getPublicDispute({ disputeId, ...queryParams });
 };
 
 export const listMyDisputes = async ({

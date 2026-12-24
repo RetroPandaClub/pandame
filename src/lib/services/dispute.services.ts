@@ -37,30 +37,6 @@ export const loadDispute = async ({ disputeId }: { disputeId: bigint }): Promise
 	disputesStore.upsert(await getDispute({ disputeId }));
 };
 
-export const getPublicDispute = async ({
-	disputeId
-}: {
-	disputeId: bigint;
-}): Promise<EscrowDid.PublicDisputeView> => {
-	const identity = await safeGetIdentityOnce();
-
-	return await escrowApi.getPublicDispute({ identity, disputeId });
-};
-
-export const listMyDisputes = async ({
-	offset,
-	limit,
-	phase
-}: {
-	offset?: bigint;
-	limit?: bigint;
-	phase?: EscrowDid.DisputePhase;
-} = {}): Promise<EscrowDid.DisputeView[]> => {
-	const identity = await safeGetIdentityOnce();
-
-	return await escrowApi.listMyDisputes({ identity, offset, limit, phase });
-};
-
 // One identity for every page, so a sign-in change mid-load cannot mix two accounts.
 export const listAllMyDisputes = async (): Promise<EscrowDid.DisputeView[]> => {
 	const identity = await safeGetIdentityOnce();

@@ -4,10 +4,8 @@ import {
 	disputeDeadline,
 	disputePhase,
 	isOnPanel,
-	isSettlingOutcome,
 	myVote,
 	outcomeName,
-	phaseName,
 	tallyOf,
 	VOTE_ABSTAIN,
 	VOTE_CC,
@@ -75,10 +73,6 @@ describe('dispute.utils', () => {
 			expect(disputePhase(baseDispute({ phase: { Resolved: null } }))).toBe('Resolved');
 		});
 
-		it('extracts a phase variant key directly', () => {
-			expect(phaseName({ Voting: null })).toBe('Voting');
-		});
-
 		it('extracts a vote variant key', () => {
 			expect(voteName({ ConcludedCorrectly: null })).toBe('ConcludedCorrectly');
 			expect(voteName({ IncorrectlyConcluded: null })).toBe('IncorrectlyConcluded');
@@ -117,17 +111,6 @@ describe('dispute.utils', () => {
 				VOTE_CC
 			);
 			expect(withdrawnVote({ Settled: TALLY_3_2_0 })).toBeUndefined();
-		});
-
-		it('classifies settling outcomes (Settled, Withdrawn(CC))', () => {
-			expect(isSettlingOutcome({ Settled: TALLY_3_2_0 })).toBe(true);
-			expect(isSettlingOutcome({ Withdrawn: { agreed: { ConcludedCorrectly: null } } })).toBe(true);
-
-			expect(isSettlingOutcome({ Refunded: TALLY_3_2_0 })).toBe(false);
-			expect(isSettlingOutcome({ NoQuorum: TALLY_3_2_0 })).toBe(false);
-			expect(isSettlingOutcome({ Withdrawn: { agreed: { IncorrectlyConcluded: null } } })).toBe(
-				false
-			);
 		});
 	});
 
