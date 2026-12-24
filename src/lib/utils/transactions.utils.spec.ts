@@ -1,4 +1,4 @@
-import { TransactionsTabs } from '$lib/enums/transactions-tab';
+import { TransactionsTabs, type TransactionsTabName } from '$lib/enums/transactions-tab';
 import type { Deal } from '$lib/types/deal';
 import type { Dispute } from '$lib/types/dispute';
 import {
@@ -67,6 +67,28 @@ describe('transactions.utils', () => {
 			expect(
 				dealsInTransactionsTab({ deals: DEALS, tab: TransactionsTabs.Active, principal: ME })
 			).toEqual([FUNDED]);
+		});
+
+		it('puts the newest first in Pending, and the closest to expiry first in Active', () => {
+			const at = (id: bigint, status: Deal['status'], times: Partial<Deal>) => ({
+				...deal({ id, status }),
+				...times
+			});
+			const ids = (tab: TransactionsTabName, deals: Deal[]) =>
+				dealsInTransactionsTab({ deals, tab, principal: ME }).map(({ id }) => id);
+
+			expect(
+				ids(TransactionsTabs.Pending, [
+					at(1n, { Created: null }, { created_at_ns: 1n }),
+					at(2n, { Created: null }, { created_at_ns: 2n })
+				])
+			).toEqual([2n, 1n]);
+			expect(
+				ids(TransactionsTabs.Active, [
+					at(3n, { Funded: null }, { expires_at_ns: 9n }),
+					at(4n, { Funded: null }, { expires_at_ns: 5n })
+				])
+			).toEqual([4n, 3n]);
 		});
 
 		it('never lists deals in Disputed', () => {

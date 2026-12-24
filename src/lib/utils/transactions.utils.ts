@@ -29,6 +29,16 @@ const inTab = (deal: Deal, tab: TransactionsTabName, principal: Principal | unde
 	}
 };
 
+const compareNs = (a: bigint, b: bigint): number => (a < b ? -1 : a > b ? 1 : 0);
+
+// Waiting for consent, the newest first. Active, the closest to its expiry
+// first, so the user acts before the expiry policy decides the deal.
+const ORDER: Record<TransactionsTabName, (a: Deal, b: Deal) => number> = {
+	[TransactionsTabs.Pending]: (a, b) => compareNs(b.created_at_ns, a.created_at_ns),
+	[TransactionsTabs.Active]: (a, b) => compareNs(a.expires_at_ns, b.expires_at_ns),
+	[TransactionsTabs.Disputed]: () => 0
+};
+
 export const dealsInTransactionsTab = ({
 	deals,
 	tab,
@@ -37,7 +47,7 @@ export const dealsInTransactionsTab = ({
 	deals: Deal[] | undefined;
 	tab: TransactionsTabName;
 	principal: Principal | undefined;
-}): Deal[] => (deals ?? []).filter((deal) => inTab(deal, tab, principal));
+}): Deal[] => (deals ?? []).filter((deal) => inTab(deal, tab, principal)).sort(ORDER[tab]);
 
 export const disputesInTransactionsTab = (disputes: Dispute[] | undefined): Dispute[] =>
 	disputes ?? [];

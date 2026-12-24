@@ -18,7 +18,11 @@
 	import { disputesLoaded } from '$lib/derived/disputes.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { ConsentStates, SignatureStates } from '$lib/enums/deal-status';
-	import { TransactionsTabs, type TransactionsTabName } from '$lib/enums/transactions-tab';
+	import {
+		TRANSACTIONS_TABS,
+		TransactionsTabs,
+		type TransactionsTabName
+	} from '$lib/enums/transactions-tab';
 	import {
 		cancelDeal,
 		consentDeal,
@@ -48,19 +52,19 @@
 		transactionsTabCounts
 	} from '$lib/utils/transactions.utils';
 
-	// Stale `?tab=` links (including the legacy `?tab=created`) fall back to the default.
-	const initialTab = (): TransactionsTabName => {
+	// The URL holds the tab, so coming back to this page (browser back or the iOS
+	// edge swipe) reopens the one the user left. A stale `?tab=` link, and one
+	// without a tab, open the default.
+	let tab: TransactionsTabName = $derived.by(() => {
 		const raw = page.url.searchParams.get('tab');
+
 		return isTransactionsTab(raw) ? raw : TransactionsTabs.Pending;
-	};
+	});
 
-	let tab: TransactionsTabName = $state(initialTab());
-
-	// Keep the tab in the URL, so coming back to this page (browser back or the
-	// iOS edge swipe) reopens the tab the user left. A replacing, non-resetting
-	// navigation: no new history entry, no scroll or focus jump. Not `shallow`:
-	// going back to a shallow entry from another page renders the wrong page.
-	const rememberTab = (next: TransactionsTabName) => {
+	// A replacing, non-resetting navigation: no new history entry, no scroll or
+	// focus jump. Not `shallow`: going back to a shallow entry from another page
+	// renders the wrong page.
+	const openTab = (next: TransactionsTabName) => {
 		const url = new URL(page.url.href);
 		url.searchParams.set('tab', next);
 		goto(url, { replace: true, reset: false });
@@ -78,36 +82,27 @@
 		}
 	});
 
-	// Pending → freshest first (latest creation up top). Active → most
-	// urgent first (closest to expiry up top, so the user reacts before
-	// `expires_at_ns` triggers the auto-refund).
-	const compareBigInt = (a: bigint, b: bigint): number => (a < b ? -1 : a > b ? 1 : 0);
-
-	let visibleDeals = $derived.by(() => {
-		const filtered = dealsInTransactionsTab({ deals: $dealsStore, tab, principal });
-		switch (tab) {
-			case TransactionsTabs.Pending:
-				return filtered.sort((a, b) => compareBigInt(b.created_at_ns, a.created_at_ns));
-			case TransactionsTabs.Active:
-				return filtered.sort((a, b) => compareBigInt(a.expires_at_ns, b.expires_at_ns));
-			default:
-				return filtered;
-		}
-	});
+	let visibleDeals = $derived(dealsInTransactionsTab({ deals: $dealsStore, tab, principal }));
 	let visibleDisputes = $derived(disputesInTransactionsTab($disputesStore));
 
 	let counts = $derived(
 		transactionsTabCounts({ deals: $dealsStore, disputes: $disputesStore, principal })
 	);
 
-	const tabOf = (id: TransactionsTabName, label: string) => ({
+	let labels = $derived<Record<TransactionsTabName, string>>({
+		[TransactionsTabs.Pending]: $i18n.transactions.tab_pending,
+		[TransactionsTabs.Active]: $i18n.transactions.tab_active,
+		[TransactionsTabs.Disputed]: $i18n.transactions.tab_disputed
+	});
+
+	const tabOf = (id: TransactionsTabName) => ({
 		id,
-		label,
+		label: labels[id],
 		count: counts[id],
 		ariaLabel:
 			counts[id] > 0
 				? $i18n.transactions.tab_count
-						.replace('{label}', label)
+						.replace('{label}', labels[id])
 						.replace('{count}', String(counts[id]))
 				: undefined
 	});
@@ -217,14 +212,10 @@
 	{/snippet}
 
 	<Tabs
-		bind:value={tab}
-		onchange={rememberTab}
+		value={tab}
+		onchange={openTab}
 		ariaLabel={$i18n.transactions.tabs_aria}
-		tabs={[
-			tabOf(TransactionsTabs.Pending, $i18n.transactions.tab_pending),
-			tabOf(TransactionsTabs.Active, $i18n.transactions.tab_active),
-			tabOf(TransactionsTabs.Disputed, $i18n.transactions.tab_disputed)
-		]}
+		tabs={TRANSACTIONS_TABS.map(tabOf)}
 	/>
 </BrandHeader>
 
