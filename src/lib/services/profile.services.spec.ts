@@ -1,6 +1,11 @@
 import type { ProfilesDid } from '$declarations';
 import * as profilesApi from '$lib/api/profiles.api';
-import { ensureProfile, getProfile, updateProfile } from '$lib/services/profile.services';
+import {
+	ensureProfile,
+	getProfile,
+	loadProfile,
+	updateProfile
+} from '$lib/services/profile.services';
 import { profileStore } from '$lib/stores/profile.store';
 import { defaultAvatarUrlForPrincipal } from '$lib/utils/avatar.utils';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
@@ -76,6 +81,50 @@ describe('profile.services', () => {
 					version: []
 				}
 			});
+		});
+	});
+
+	describe('loadProfile', () => {
+		it('should drop the profile of a user who left before it arrived', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+
+			const pending = loadProfile(principal);
+			await loadProfile(undefined);
+			await pending;
+
+			expect(get(profileStore)).toBeUndefined();
+		});
+
+		it('should create the profile of a new user once when two callers ask for it', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(undefined);
+
+			await Promise.all([loadProfile(principal), loadProfile(principal)]);
+
+			expect(profilesApi.setProfile).toHaveBeenCalledOnce();
+			expect(get(profileStore)?.version).toBe(4n);
+		});
+
+		it('should read again once the first load is done', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+
+			await loadProfile(principal);
+			await loadProfile(principal);
+
+			expect(profilesApi.getProfile).toHaveBeenCalledTimes(2);
+		});
+
+		it('should not bring back the version from before a change', async () => {
+			let answer = (_: ProfilesDid.Profile) => {};
+			vi.mocked(profilesApi.getProfile).mockReturnValue(
+				new Promise((resolve) => (answer = resolve))
+			);
+
+			const pending = loadProfile(principal);
+			await updateProfile({ name: 'Grace' });
+			answer(stored());
+			await pending;
+
+			expect(get(profileStore)).toMatchObject({ name: 'Grace', version: 4n });
 		});
 	});
 

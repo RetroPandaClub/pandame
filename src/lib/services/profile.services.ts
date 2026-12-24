@@ -59,6 +59,49 @@ export const upsertProfile = async (profile: UserProfile): Promise<UserProfile> 
 	return toUserProfile(saved);
 };
 
+let loading: { principal: string; done: Promise<void> } | undefined;
+
+/**
+ * Keeps `profileStore` on the profile of `principal`, `undefined` when signed out.
+ *
+ * Only the latest call lands, so a late answer cannot show the profile of a
+ * user who has left. A second call for the same user joins the first: for a
+ * new user both would try to create the profile, and one would be refused.
+ */
+export const loadProfile = async (principal: string | undefined): Promise<void> => {
+	if (principal === undefined) {
+		loading = undefined;
+		profileStore.reset();
+		return;
+	}
+
+	if (loading?.principal === principal) {
+		return await loading.done;
+	}
+
+	const load = async () => {
+		try {
+			const profile = await ensureProfile(principal);
+
+			if (loading === current) {
+				profileStore.set(profile);
+			}
+		} catch (err) {
+			console.error('Failed to load the profile:', err);
+		} finally {
+			if (loading === current) {
+				loading = undefined;
+			}
+		}
+	};
+
+	const current = { principal, done: Promise.resolve() };
+	loading = current;
+	current.done = load();
+
+	await current.done;
+};
+
 // Changes some fields of the signed-in user's profile, on top of what the store
 // holds, and puts the saved profile (with its new version) back in the store.
 export const updateProfile = async (
@@ -67,7 +110,11 @@ export const updateProfile = async (
 	const identity = await safeGetIdentityOnce();
 	const current = get(profileStore) ?? emptyProfile(identity.getPrincipal().toText());
 
-	profileStore.set(await upsertProfile({ ...current, ...changes }));
+	const saved = await upsertProfile({ ...current, ...changes });
+
+	// A read that started before this write would bring the old version back.
+	loading = undefined;
+	profileStore.set(saved);
 };
 
 // First-load-on-sign-in path: guarantees a deterministic DiceBear `avatar_url`

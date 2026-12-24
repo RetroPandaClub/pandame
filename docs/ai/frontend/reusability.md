@@ -99,7 +99,7 @@ icon library.
 | `arbitrator.services`   | `getArbitrator`, `ensureArbitrator`, `listArbitrators`, `deregisterArbitrator`, `adminRegisterArbitrator`, `adminSetArbitratorStatus`                                                                                                                                                                                 |
 | `treasury.services`     | `treasuryBalance`, `treasuryWithdraw` (controller-only)                                                                                                                                                                                                                                                               |
 | `balance.services`      | `myBalance({ token? })`: the caller's balance on a ledger; `ledgerFee({ token? })`: its transfer fee; `loadToken({ token })`: its symbol, name and decimals into `tokensStore`                                                                                                                                        |
-| `profile.services`      | `getProfile`, `upsertProfile`, `updateProfile` (some fields, store included), `ensureProfile` (loads or seeds with a DiceBear avatar), `profileIsEmpty` **(unused)**                                                                                                                                                  |
+| `profile.services`      | `getProfile`, `upsertProfile`, `updateProfile` (some fields, store included), `loadProfile` (into the store, latest user wins), `ensureProfile` (loads or seeds with a DiceBear avatar), `profileIsEmpty` **(unused)**                                                                                                |
 
 ## API facades, canisters, actors, providers
 

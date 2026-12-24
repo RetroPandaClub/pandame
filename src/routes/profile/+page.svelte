@@ -12,38 +12,28 @@
 	import { isArbitrator } from '$lib/derived/arbitrator.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { ensureArbitrator } from '$lib/services/arbitrator.services';
-	import { ensureProfile } from '$lib/services/profile.services';
+	import { loadProfile } from '$lib/services/profile.services';
 	import { arbitratorStore } from '$lib/stores/arbitrator.store';
 	import { i18n } from '$lib/stores/i18n.store';
-	import { profileStore } from '$lib/stores/profile.store';
 
-	let principalText = $derived($userPrincipalText);
 	let logoutOpen = $state(false);
 
 	$effect(() => {
-		const text = principalText;
-		if (text === undefined || text.length === 0) {
-			profileStore.reset();
+		loadProfile($userPrincipalText);
+	});
+
+	$effect(() => {
+		const text = $userPrincipalText;
+
+		if (text === undefined) {
 			arbitratorStore.reset();
 			return;
 		}
-		(async () => {
-			try {
-				const loaded = await ensureProfile(text);
-				profileStore.set(loaded);
-			} catch (err) {
-				console.error('Failed to ensure profile:', err);
-			}
-		})();
-		(async () => {
-			try {
-				const principal = Principal.fromText(text);
-				await ensureArbitrator({ principal });
-			} catch (err) {
-				// Non-fatal: the user simply isn't surfaced as an arbitrator.
-				console.error('Failed to load arbitrator profile:', err);
-			}
-		})();
+
+		// Non-fatal: the user simply isn't surfaced as an arbitrator.
+		ensureArbitrator({ principal: Principal.fromText(text) }).catch((err) =>
+			console.error('Failed to load arbitrator profile:', err)
+		);
 	});
 </script>
 
