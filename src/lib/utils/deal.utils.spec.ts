@@ -6,6 +6,7 @@ import {
 	closedAtNs,
 	dealCountdown,
 	dealDispute,
+	dealStatus,
 	dealTitle,
 	dealToken,
 	expiryPolicyApplies,
@@ -13,6 +14,9 @@ import {
 	expiryPolicyFromName,
 	expiryPolicyName,
 	isClaimableTip,
+	isExpired,
+	isTerminal,
+	sideOf,
 	signedAmount
 } from '$lib/utils/deal.utils';
 import { Principal } from '@icp-sdk/core/principal';
@@ -247,6 +251,35 @@ describe('deal.utils', () => {
 			expect(
 				dealCountdown({ deal: deal({ Settled: null }), dispute: undefined, t })
 			).toBeUndefined();
+		});
+	});
+
+	describe('sideOf', () => {
+		const payer = Principal.fromText('ryjl3-tyaaa-aaaaa-aaaba-cai');
+		const deal: Pick<Deal, 'payer' | 'recipient'> = { payer: [payer], recipient: [RECIPIENT] };
+
+		it('should tell the two parties apart', () => {
+			expect(sideOf(deal, payer)).toBe('payer');
+			expect(sideOf(deal, RECIPIENT)).toBe('recipient');
+		});
+
+		it('should know nobody else', () => {
+			expect(sideOf(deal, Principal.fromText('aaaaa-aa'))).toBe('unknown');
+			expect(sideOf(deal, undefined)).toBe('unknown');
+			expect(sideOf({ payer: [], recipient: [] }, payer)).toBe('unknown');
+		});
+	});
+
+	describe('isExpired and isTerminal', () => {
+		it('should expire a deal at its deadline, not after it', () => {
+			expect(isExpired({ expires_at_ns: 5n }, 4n)).toBe(false);
+			expect(isExpired({ expires_at_ns: 5n }, 5n)).toBe(true);
+		});
+
+		it('should leave open the deals that can still change', () => {
+			expect(isTerminal(dealStatus({ status: { Funded: null } }))).toBe(false);
+			expect(isTerminal(dealStatus({ status: { Disputed: null } }))).toBe(false);
+			expect(isTerminal(dealStatus({ status: { Aborted: null } }))).toBe(true);
 		});
 	});
 });

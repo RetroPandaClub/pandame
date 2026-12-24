@@ -31,6 +31,24 @@ describe('escrow-error.utils', () => {
 			);
 		});
 
+		it('should say which panel sizes are allowed', () => {
+			const variant = { PanelSizeOutOfRange: { got: 5, min: 1, max: 3 } };
+			const shown = friendlyEscrowError(escrowError(variant), t);
+
+			for (const size of ['5', '1', '3']) {
+				expect(shown).toContain(size);
+			}
+			expect(shown).not.toContain('{');
+		});
+
+		it('should show the smallest amount in tokens, or in base units without a token', () => {
+			const error = escrowError({ AmountBelowMinimum: { min: 150_000_000n } });
+			const token = { ledgerCanisterId: 'aaaaa-aa', symbol: 'ICP', name: 'ICP', decimals: 8 };
+
+			expect(friendlyEscrowError(error, t, token)).toContain('1.5 ICP');
+			expect(friendlyEscrowError(error, t)).toContain('150000000');
+		});
+
 		it('should fall back to the raw message for an unmapped variant', () => {
 			expect(friendlyEscrowError(escrowError({ NotAuthorised: null }), t)).toBe(
 				'Failed to consent_deal'

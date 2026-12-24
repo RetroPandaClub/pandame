@@ -95,16 +95,10 @@ describe('get', () => {
 	});
 
 	it('should return undefined and log an error if JSON parsing fails', () => {
-		JSON.parse = vi.fn().mockImplementationOnce(() => {
-			throw error;
-		});
-
 		consoleErrorSpy.mockImplementationOnce(() => {});
-
-		localStorage.setItem(key, value);
+		localStorage.setItem(key, 'not json');
 
 		expect(get({ key })).toBeUndefined();
-		expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
-		expect(consoleErrorSpy).toHaveBeenCalledWith(error);
+		expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(expect.any(SyntaxError));
 	});
 });
