@@ -16,7 +16,8 @@
 		 * Defaults to `sans`.
 		 */
 		labelFamily?: LabelFamily;
-		children: Snippet;
+		/** Receives the id to put in the control's `aria-describedby`. */
+		children: Snippet<[string | undefined]>;
 	}
 
 	let {
@@ -43,23 +44,25 @@
 	};
 </script>
 
-<!-- Hint / error are wired via `aria-describedby` so the caller can
-     drop any input primitive into the slot. -->
-<label class="flex flex-col gap-[8px]" for={htmlFor}>
-	<span class="text-default text-label tracking-[-0.32px] {LABEL_FAMILY[labelFamily]}">
+<!-- The label holds only its text, so the hint is not read as part of the
+     name. The control gets the id of the hint or error from the snippet:
+     `aria-describedby` works only on the control itself. -->
+<div class="flex flex-col gap-[8px]">
+	<label
+		class="text-default text-label tracking-[-0.32px] {LABEL_FAMILY[labelFamily]}"
+		for={htmlFor}
+	>
 		{label}
 		{#if required}
 			<span aria-hidden="true" class="text-danger">*</span>
 		{/if}
-	</span>
+	</label>
 
-	<div aria-describedby={describedBy}>
-		{@render children()}
-	</div>
+	{@render children(describedBy)}
 
 	{#if error !== undefined && error.length > 0}
 		<small id="{htmlFor}-error" class="text-body2 text-danger">{error}</small>
 	{:else if hint !== undefined && hint.length > 0}
 		<small id="{htmlFor}-hint" class="text-body2 text-muted">{hint}</small>
 	{/if}
-</label>
+</div>

@@ -222,9 +222,12 @@
 
 		<div class="flex flex-col gap-[8px]">
 			<div class="flex items-center justify-between">
-				<span class="text-default text-label font-sans font-medium tracking-[-0.32px]">
+				<label
+					for="amount"
+					class="text-default text-label font-sans font-medium tracking-[-0.32px]"
+				>
 					{$i18n.create.amount_label}
-				</span>
+				</label>
 				<span class="text-default text-label font-sans font-medium tracking-[-0.32px]">
 					{$i18n.create.currency_label}
 				</span>
