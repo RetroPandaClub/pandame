@@ -25,7 +25,7 @@ export const TERMINAL_DEAL_STATUSES: readonly DealStatusName[] = [
 	DealStatuses.ArbitratedRefunded
 ];
 
-// "Released to recipient" bucket: drives card colour + success icon.
+// "Released to recipient": what the settled filter of the history shows.
 export const SETTLED_DEAL_STATUSES: readonly DealStatusName[] = [
 	DealStatuses.Settled,
 	DealStatuses.ArbitratedSettled
