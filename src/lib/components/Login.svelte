@@ -17,8 +17,6 @@
 
 	let progress = $state(false);
 
-	let resolvedLabel = $derived(label ?? $i18n.core.text.sign_in);
-
 	const login = async () => {
 		progress = true;
 		try {
@@ -32,5 +30,5 @@
 </script>
 
 <Button onclick={login} loading={progress} {fullWidth}>
-	{resolvedLabel}
+	{label ?? $i18n.core.text.sign_in}
 </Button>
