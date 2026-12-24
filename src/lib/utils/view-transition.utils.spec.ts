@@ -1,6 +1,6 @@
 import type { NavigationTarget, OnNavigate } from '$app/navigation';
 import { isPageTransition, pageTransitions } from '$lib/utils/view-transition.utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const target = (href: string): NavigationTarget => ({
 	url: new URL(href, 'https://pandame.test'),
@@ -55,11 +55,14 @@ describe('pageTransitions', () => {
 	const settled = async (promise: Promise<void> | undefined) => {
 		let done = false;
 		promise?.then(() => (done = true));
-		await new Promise((resolve) => setTimeout(resolve));
+		await vi.advanceTimersByTimeAsync(0);
 		return done;
 	};
 
+	beforeEach(() => vi.useFakeTimers());
+
 	afterEach(() => {
+		vi.useRealTimers();
 		captures.length = 0;
 		startViewTransition.mockClear();
 		Reflect.deleteProperty(document, 'startViewTransition');
@@ -106,7 +109,7 @@ describe('pageTransitions', () => {
 
 		forward.reject(new Error('navigation aborted'));
 		await captures[0]?.();
-		await new Promise((resolve) => setTimeout(resolve));
+		await vi.advanceTimersByTimeAsync(0);
 
 		process.off('unhandledRejection', unhandled);
 		expect(unhandled).not.toHaveBeenCalled();
