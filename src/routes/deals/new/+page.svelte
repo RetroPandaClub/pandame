@@ -92,17 +92,25 @@
 			return;
 		}
 
-		getFees()
-			.then((schedule) => (fees = schedule))
-			.catch((err: unknown) => console.error('getFees failed:', err));
+		return retryUntilLoaded({
+			name: 'the fee schedule',
+			load: async () => {
+				fees = await getFees();
+			}
+		});
 	});
+
 	// The transfer fee belongs to the ledger, so it is read from it.
 	let transferFee = $state<bigint | undefined>(undefined);
-	$effect(() => {
-		ledgerFee({ token: SETTLEMENT_LEDGER })
-			.then((fee) => (transferFee = fee))
-			.catch((err: unknown) => console.error('ledgerFee failed:', err));
-	});
+	$effect(() =>
+		retryUntilLoaded({
+			name: 'the ledger fee',
+			load: async () => {
+				transferFee = await ledgerFee({ token: SETTLEMENT_LEDGER });
+			}
+		})
+	);
+
 	// What the creator pays depends on the side they take; fee lines show before an amount is typed.
 	let deposit = $derived.by(() => {
 		if (transferFee === undefined) {
