@@ -13,6 +13,7 @@
 	import Tabs from '$lib/components/Tabs.svelte';
 	import UploadCTA from '$lib/components/UploadCTA.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
+	import { DEAL_ROUTE, DISPUTE_ROUTE } from '$lib/constants/routes.constants';
 	import { dealsLoaded } from '$lib/derived/deals.derived';
 	import { disputesLoaded } from '$lib/derived/disputes.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
@@ -239,7 +240,7 @@
 				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
 					<DisputeCard
 						{dispute}
-						href={`/deals/${dispute.deal_id}/dispute`}
+						href={DISPUTE_ROUTE(dispute.deal_id)}
 						amount={deal === undefined ? undefined : signedAmount(deal, sideOf(deal, principal))}
 						token={deal === undefined ? undefined : dealToken(deal)}
 					/>
@@ -250,7 +251,7 @@
 		<ul class="flex flex-col gap-[16px]">
 			{#each visibleDeals as deal, i (deal.id)}
 				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
-					<DealCard {deal} href={`/deals/${deal.id}`} showPanelSize>
+					<DealCard {deal} href={DEAL_ROUTE(deal.id)} showPanelSize>
 						{#snippet actions()}
 							{#if myConsentOf(deal) === ConsentStates.Pending}
 								{#if !isExpired(deal, $clockStore)}
@@ -287,7 +288,7 @@
 		<ul class="flex flex-col gap-[16px]">
 			{#each visibleDeals as deal, i (deal.id)}
 				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
-					<DealCard {deal} href={`/deals/${deal.id}`}>
+					<DealCard {deal} href={DEAL_ROUTE(deal.id)}>
 						{#snippet actions()}
 							{#if mySignatureOf(deal) === SignatureStates.Empty}
 								{#if !isExpired(deal, $clockStore)}

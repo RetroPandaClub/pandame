@@ -8,6 +8,11 @@
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import WelcomeScreen from '$lib/components/WelcomeScreen.svelte';
+	import {
+		HISTORY_ROUTE,
+		NEW_DEAL_ROUTE,
+		TRANSACTIONS_TAB_ROUTE
+	} from '$lib/constants/routes.constants';
 	import { userSignedIn } from '$lib/derived/user.derived';
 	import { i18n } from '$lib/stores/i18n.store';
 
@@ -56,21 +61,23 @@
 	};
 	const chooseGuided = async () => {
 		path = 'guided';
-		await goto(mode === 'receive' ? '/deals/new?side=receive' : '/deals/new');
+		await goto(mode === 'receive' ? `${NEW_DEAL_ROUTE}?side=receive` : NEW_DEAL_ROUTE);
 	};
 	const chooseExpert = async () => {
 		path = 'expert';
 		await goto(
-			mode === 'receive' ? '/deals/new?side=receive&mode=expert' : '/deals/new?mode=expert'
+			mode === 'receive'
+				? `${NEW_DEAL_ROUTE}?side=receive&mode=expert`
+				: `${NEW_DEAL_ROUTE}?mode=expert`
 		);
 	};
 	const chooseSeeDeal = (next: SeeDeal) => async () => {
 		seeDeal = next;
 		if (next === 'history') {
-			await goto('/history');
+			await goto(HISTORY_ROUTE);
 			return;
 		}
-		await goto(`/transactions?tab=${next}`);
+		await goto(TRANSACTIONS_TAB_ROUTE(next));
 	};
 </script>
 

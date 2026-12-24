@@ -5,6 +5,7 @@
 	import HomeIcon from '$lib/components/icons/HomeIcon.svelte';
 	import ProfileIcon from '$lib/components/icons/ProfileIcon.svelte';
 	import SwapIcon from '$lib/components/icons/SwapIcon.svelte';
+	import { PROFILE_ROUTE, TRANSACTIONS_ROUTE } from '$lib/constants/routes.constants';
 	import { dealsAttentionCount } from '$lib/derived/deals.derived';
 	import { i18n } from '$lib/stores/i18n.store';
 
@@ -28,10 +29,10 @@
 		<button
 			type="button"
 			aria-label={transactionsAriaLabel}
-			aria-current={isActive('/transactions') ? 'page' : undefined}
-			onclick={() => goto('/transactions')}
+			aria-current={isActive(TRANSACTIONS_ROUTE) ? 'page' : undefined}
+			onclick={() => goto(TRANSACTIONS_ROUTE)}
 			class="press-spring relative flex h-[26px] w-[26px] items-center justify-center {isActive(
-				'/transactions'
+				TRANSACTIONS_ROUTE
 			)
 				? 'text-primary'
 				: 'text-default'}"
@@ -55,9 +56,11 @@
 		<button
 			type="button"
 			aria-label={$i18n.nav.profile}
-			aria-current={isActive('/profile') ? 'page' : undefined}
-			onclick={() => goto('/profile')}
-			class="press-spring flex h-[28px] w-[28px] items-center justify-center {isActive('/profile')
+			aria-current={isActive(PROFILE_ROUTE) ? 'page' : undefined}
+			onclick={() => goto(PROFILE_ROUTE)}
+			class="press-spring flex h-[28px] w-[28px] items-center justify-center {isActive(
+				PROFILE_ROUTE
+			)
 				? 'text-primary'
 				: 'text-default'}"
 		>

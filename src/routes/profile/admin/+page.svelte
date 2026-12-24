@@ -13,6 +13,7 @@
 	import Sheet from '$lib/components/Sheet.svelte';
 	import TextInput from '$lib/components/TextInput.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
+	import { PROFILE_ROUTE } from '$lib/constants/routes.constants';
 	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { ArbitratorStatuses, type ArbitratorStatusName } from '$lib/enums/arbitrator';
@@ -186,7 +187,7 @@
 		}
 	};
 
-	const back = () => goto('/profile');
+	const back = () => goto(PROFILE_ROUTE);
 
 	const statusBadgeClass = (s: ArbitratorStatusName): string => {
 		switch (s) {

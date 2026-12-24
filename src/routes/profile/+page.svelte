@@ -11,6 +11,13 @@
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import PencilIcon from '$lib/components/icons/PencilIcon.svelte';
 	import PlusIcon from '$lib/components/icons/PlusIcon.svelte';
+	import {
+		HISTORY_ROUTE,
+		PROFILE_ADMIN_ROUTE,
+		PROFILE_ARBITRATOR_ROUTE,
+		PROFILE_EDIT_ROUTE,
+		PROFILE_WALLET_ROUTE
+	} from '$lib/constants/routes.constants';
 	import { isArbitrator } from '$lib/derived/arbitrator.derived';
 	import { profileDisplayName } from '$lib/derived/profile.derived';
 	import { userPrincipalShort, userPrincipalText } from '$lib/derived/user.derived';
@@ -153,7 +160,7 @@
 		<button
 			type="button"
 			onclick={async () => {
-				await goto('/profile/edit');
+				await goto(PROFILE_EDIT_ROUTE);
 			}}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
@@ -167,7 +174,7 @@
 		<button
 			type="button"
 			onclick={async () => {
-				await goto('/profile/wallet');
+				await goto(PROFILE_WALLET_ROUTE);
 			}}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
@@ -178,7 +185,7 @@
 		<button
 			type="button"
 			onclick={async () => {
-				await goto('/history');
+				await goto(HISTORY_ROUTE);
 			}}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
@@ -190,7 +197,7 @@
 			<button
 				type="button"
 				onclick={async () => {
-					await goto('/profile/arbitrator');
+					await goto(PROFILE_ARBITRATOR_ROUTE);
 				}}
 				class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 			>
@@ -202,7 +209,7 @@
 		<button
 			type="button"
 			onclick={async () => {
-				await goto('/profile/admin');
+				await goto(PROFILE_ADMIN_ROUTE);
 			}}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
