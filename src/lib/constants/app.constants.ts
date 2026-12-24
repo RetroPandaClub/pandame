@@ -7,6 +7,9 @@ export const REPLICA_HOST =
 
 export const ZERO = 0n;
 
+// The largest `nat64`, the type of a deal's id and of its times on the canister.
+export const NAT64_MAX = 2n ** 64n - 1n;
+
 // Time
 export const SECOND_IN_MS = 1_000n;
 export const MINUTE_IN_MS = 60n * SECOND_IN_MS;

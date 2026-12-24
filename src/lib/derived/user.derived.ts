@@ -1,5 +1,7 @@
 import { userStore } from '$lib/stores/user.store';
 import { shortPrincipal } from '$lib/utils/format.utils';
+import { parsePrincipal } from '$lib/utils/parse.utils';
+import type { Principal } from '@icp-sdk/core/principal';
 import { derived, type Readable } from 'svelte/store';
 
 export const userSignedIn: Readable<boolean> = derived(
@@ -14,6 +16,11 @@ export const userNotSignedIn: Readable<boolean> = derived(userSignedIn, (signedI
 export const userPrincipalText: Readable<string | undefined> = derived(
 	userStore,
 	(user) => user?.key
+);
+
+export const userPrincipal: Readable<Principal | undefined> = derived(
+	userPrincipalText,
+	parsePrincipal
 );
 
 // Empty string while signed-out; consumers that need the full text use `userPrincipalText`.

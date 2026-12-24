@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
@@ -26,6 +25,7 @@
 	import type { Arbitrator } from '$lib/types/arbitrator';
 	import { arbitratorScore, arbitratorStatus, statusFromName } from '$lib/utils/arbitrator.utils';
 	import { formatTokenAmount, nsToDate, parseTokenAmount } from '$lib/utils/format.utils';
+	import { parsePrincipal } from '$lib/utils/parse.utils';
 
 	let arbitrators: Arbitrator[] = $state([]);
 	let loading = $state(false);
@@ -103,17 +103,6 @@
 		}
 	};
 
-	function parsePrincipal(text: string): Principal | undefined {
-		if (text.trim().length === 0) {
-			return undefined;
-		}
-		try {
-			return Principal.fromText(text.trim());
-		} catch {
-			return undefined;
-		}
-	}
-
 	const STATUS_ORDER: readonly ArbitratorStatusName[] = [
 		ArbitratorStatuses.Active,
 		ArbitratorStatuses.Suspended,
@@ -140,15 +129,9 @@
 	});
 
 	const onRegister = async () => {
-		const text = registerInput.trim();
-		if (text.length === 0) {
-			return;
-		}
+		const principal = parsePrincipal(registerInput);
 
-		let principal: Principal;
-		try {
-			principal = Principal.fromText(text);
-		} catch {
+		if (principal === undefined) {
 			error = $i18n.admin.invalid_principal;
 			return;
 		}
