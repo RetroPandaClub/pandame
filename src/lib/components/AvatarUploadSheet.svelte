@@ -57,9 +57,6 @@
 	onDestroy(stopCamera);
 
 	const startCamera = async () => {
-		if (busy) {
-			return;
-		}
 		cameraError = undefined;
 
 		if (typeof navigator === 'undefined' || navigator.mediaDevices?.getUserMedia === undefined) {
@@ -134,16 +131,10 @@
 	};
 
 	const pickLibrary = () => {
-		if (busy) {
-			return;
-		}
 		libraryInput?.click();
 	};
 
 	const pickDefault = () => {
-		if (busy || onpickeddefault === undefined) {
-			return;
-		}
 		onpickeddefault();
 	};
 
@@ -159,9 +150,6 @@
 	};
 
 	const close = () => {
-		if (busy) {
-			return;
-		}
 		onclose();
 	};
 </script>

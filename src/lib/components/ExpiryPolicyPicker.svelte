@@ -22,12 +22,6 @@
 	<span class="text-default text-label font-sans font-medium tracking-[-0.32px]">
 		{$i18n.expiry_policy.label}
 	</span>
-	<RadioCardGroup
-		{options}
-		{value}
-		ariaLabel={$i18n.expiry_policy.aria_label}
-		onchange={(next) => (value = next)}
-		{disabled}
-	/>
+	<RadioCardGroup {options} bind:value ariaLabel={$i18n.expiry_policy.aria_label} {disabled} />
 	<small class="text-muted text-body2">{$i18n.expiry_policy.create_hint}</small>
 </div>
