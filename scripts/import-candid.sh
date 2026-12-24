@@ -24,11 +24,15 @@ download_did() {
   fi
 
   echo "Downloading ${raw_url} -> REPO_ROOT/${out_path}"
-  {
-    echo "// Generated from ${repo} commit ${commit_hash} for file '${file_path}'"
-    echo ""
-    curl -s "$raw_url"
-  } >"${out_path}"
+  # Read before writing: without -f an error page would replace the contract.
+  local did
+  if ! did=$(curl -fsS "$raw_url"); then
+    echo "Failed to download ${raw_url}." >&2
+    return 1
+  fi
+
+  printf "// Generated from %s commit %s for file '%s'\n\n%s\n" \
+    "$repo" "$commit_hash" "$file_path" "$did" >"$out_path"
 }
 
 # Move to root of the repo
