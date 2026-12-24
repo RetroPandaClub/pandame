@@ -155,7 +155,7 @@
 			onclick={async () => {
 				await goto('/profile/edit');
 			}}
-			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
+			class="text-default border-border-soft flex items-center justify-between border-b py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
 			<span class="flex items-center gap-[14px]">
 				<span class="text-primary-stroke flex h-[20px] w-[20px] items-center"><PencilIcon /></span>
@@ -169,7 +169,7 @@
 			onclick={async () => {
 				await goto('/profile/wallet');
 			}}
-			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
+			class="text-default border-border-soft flex items-center justify-between border-b py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
 			<span>{$i18n.profile.wallet_action}</span>
 			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
@@ -180,7 +180,7 @@
 			onclick={async () => {
 				await goto('/history');
 			}}
-			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
+			class="text-default border-border-soft flex items-center justify-between border-b py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
 			<span>{$i18n.profile.history_action}</span>
 			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
@@ -192,7 +192,7 @@
 				onclick={async () => {
 					await goto('/profile/arbitrator');
 				}}
-				class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
+				class="text-default border-border-soft flex items-center justify-between border-b py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 			>
 				<span>{$i18n.profile.arbitrator_action}</span>
 				<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
@@ -204,7 +204,7 @@
 			onclick={async () => {
 				await goto('/profile/admin');
 			}}
-			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
+			class="text-default border-border-soft flex items-center justify-between border-b py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
 			<span>{$i18n.profile.admin_action}</span>
 			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
@@ -213,7 +213,7 @@
 		<button
 			type="button"
 			onclick={() => (logoutOpen = true)}
-			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
+			class="text-default border-border-soft flex items-center justify-between border-b py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
 			<span>{$i18n.core.text.sign_out}</span>
 			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>

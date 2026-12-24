@@ -72,9 +72,7 @@
 	{#each tokens as token (token.ledgerCanisterId)}
 		{@const state = states[token.ledgerCanisterId]}
 		{@const described = $tokensStore[token.ledgerCanisterId]}
-		<li
-			class="flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px]"
-		>
+		<li class="border-border-soft flex items-center justify-between border-b py-[14px]">
 			<span class="text-default font-sans text-[18px] font-normal">{described?.name ?? ''}</span>
 			{#if state === undefined || state.status === 'loading'}
 				<span class="text-muted text-body2" aria-live="polite">{$i18n.wallet.loading}</span>
