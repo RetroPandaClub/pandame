@@ -1,4 +1,10 @@
-import { MILLISECOND_IN_NANOSECONDS } from '$lib/constants/app.constants';
+import {
+	DAY_IN_MS,
+	HOUR_IN_MS,
+	MILLISECOND_IN_NANOSECONDS,
+	MINUTE_IN_MS,
+	SECOND_IN_MS
+} from '$lib/constants/app.constants';
 import type { Token } from '$lib/types/token';
 import { Principal } from '@icp-sdk/core/principal';
 
@@ -66,3 +72,35 @@ const BADGE_COUNT_MAX = 9;
 // A count badge reads `9+` past nine so it keeps its round shape.
 export const formatBadgeCount = (count: number): string =>
 	count > BADGE_COUNT_MAX ? `${BADGE_COUNT_MAX}+` : String(count);
+
+// The time left, from its largest unit: "5d 03h 10m", "1m 05s", "9s".
+export const formatCountdown = (remainingMs: number, t: I18n): string => {
+	const days = Math.floor(remainingMs / DAY_IN_MS);
+	const hours = Math.floor((remainingMs % DAY_IN_MS) / HOUR_IN_MS);
+	const minutes = Math.floor((remainingMs % HOUR_IN_MS) / MINUTE_IN_MS);
+	const seconds = Math.floor((remainingMs % MINUTE_IN_MS) / SECOND_IN_MS);
+
+	const pad = (value: number) => String(value).padStart(2, '0');
+
+	if (days > 0) {
+		return t.core.text.countdown_days
+			.replace('{days}', String(days))
+			.replace('{hours}', pad(hours))
+			.replace('{minutes}', pad(minutes));
+	}
+
+	if (hours > 0) {
+		return t.core.text.countdown_hours
+			.replace('{hours}', String(hours))
+			.replace('{minutes}', pad(minutes))
+			.replace('{seconds}', pad(seconds));
+	}
+
+	if (minutes > 0) {
+		return t.core.text.countdown_minutes
+			.replace('{minutes}', String(minutes))
+			.replace('{seconds}', pad(seconds));
+	}
+
+	return t.core.text.countdown_seconds.replace('{seconds}', String(seconds));
+};

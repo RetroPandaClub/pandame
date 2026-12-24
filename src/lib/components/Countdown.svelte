@@ -1,28 +1,18 @@
 <script lang="ts">
-	import { DAY_IN_MS, HOUR_IN_MS, MINUTE_IN_MS, SECOND_IN_MS } from '$lib/constants/app.constants';
+	import { DAY_IN_MS, HOUR_IN_MS, MINUTE_IN_MS } from '$lib/constants/app.constants';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
-	import { nsToDate } from '$lib/utils/format.utils';
+	import { formatCountdown, nsToDate } from '$lib/utils/format.utils';
 
 	interface Props {
 		expiresAtNs: bigint;
 		expiredLabel?: string;
-		updateMs?: number;
 	}
 
-	let { expiresAtNs, expiredLabel, updateMs = SECOND_IN_MS }: Props = $props();
-
-	let nowMs = $state(Date.now());
-
-	$effect(() => {
-		const id = window.setInterval(() => {
-			nowMs = Date.now();
-		}, updateMs);
-
-		return () => window.clearInterval(id);
-	});
+	let { expiresAtNs, expiredLabel }: Props = $props();
 
 	let target = $derived(nsToDate(expiresAtNs).getTime());
-	let remainingMs = $derived(Math.max(0, target - nowMs));
+	let remainingMs = $derived(Math.max(0, target - nsToDate($clockStore).getTime()));
 	let expired = $derived(remainingMs === 0);
 
 	// Urgency tiers (right-open intervals): >1d default, ≤1d orange,
@@ -45,35 +35,12 @@
 		}
 		return 'text-default';
 	});
-
-	let display = $derived.by(() => {
-		const days = Math.floor(remainingMs / DAY_IN_MS);
-		const h = Math.floor((remainingMs % DAY_IN_MS) / HOUR_IN_MS);
-		const m = Math.floor((remainingMs % HOUR_IN_MS) / MINUTE_IN_MS);
-		const s = Math.floor((remainingMs % MINUTE_IN_MS) / SECOND_IN_MS);
-
-		const pad = (n: number) => n.toString().padStart(2, '0');
-
-		if (days > 0) {
-			return `${days}d ${pad(h)}h ${pad(m)}m`;
-		}
-
-		if (h > 0) {
-			return `${h}h ${pad(m)}m ${pad(s)}s`;
-		}
-
-		if (m > 0) {
-			return `${m}m ${pad(s)}s`;
-		}
-
-		return `${s}s`;
-	});
 </script>
 
 <time datetime={new Date(target).toISOString()} class="font-mono tabular-nums {toneClass}">
 	{#if expired}
 		{expiredLabel ?? $i18n.core.text.ended}
 	{:else}
-		{display}
+		{formatCountdown(remainingMs, $i18n)}
 	{/if}
 </time>

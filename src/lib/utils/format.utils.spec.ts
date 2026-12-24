@@ -1,6 +1,8 @@
+import en from '$lib/i18n/en.json';
 import type { Token } from '$lib/types/token';
 import {
 	formatBadgeCount,
+	formatCountdown,
 	formatTokenAmount,
 	msToNs,
 	nsToDate,
@@ -97,6 +99,22 @@ describe('format.utils', () => {
 		it('caps counts above nine at 9+', () => {
 			expect(formatBadgeCount(10)).toBe('9+');
 			expect(formatBadgeCount(42)).toBe('9+');
+		});
+	});
+
+	describe('formatCountdown', () => {
+		const t: I18n = { lang: 'en', ...en };
+		const ms = ({ d = 0, h = 0, m = 0, s = 0 }) => (((d * 24 + h) * 60 + m) * 60 + s) * 1_000;
+
+		it.each([
+			[{ d: 5, h: 3, m: 10, s: 59 }, '5d 03h 10m'],
+			[{ d: 1 }, '1d 00h 00m'],
+			[{ h: 23, m: 59, s: 59 }, '23h 59m 59s'],
+			[{ m: 1, s: 5 }, '1m 05s'],
+			[{ s: 9 }, '9s'],
+			[{}, '0s']
+		])('shows %o as %s', (time, shown) => {
+			expect(formatCountdown(ms(time), t)).toBe(shown);
 		});
 	});
 });
