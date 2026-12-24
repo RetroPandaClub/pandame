@@ -8,7 +8,7 @@
  *                   secondary, `#D5C4F9` light variant): CTAs, headings,
  *                   chips, sheet headers.
  *  - Brand green    (`#1DBB8E` success / positive, `#29E8B1` light):
- *                   confirmations, Arbitrator role chrome.
+ *                   confirmations, the header of the profile pages.
  *  - Neutral surfaces + a "Blu Night" body-text colour.
  *
  * Three font families (matched to design system usage):
@@ -116,7 +116,7 @@
 	 * without a rebuild. */
 
 	/* Brand: purple. `primary` is the header / hero / hover purple;
-	 * `primary-stroke` is the slightly darker purple used as the
+	 * `primary-stroke` is the purple of the
 	 * canonical CTA fill and as the active-input border on the
 	 * Create-Deal screen; `shape-primary` is a lighter variant
 	 * used (often at partial opacity, e.g. `/67`) to outline
@@ -126,7 +126,7 @@
 	--color-primary-light: #d5c4f9;
 	--color-shape-primary: #8558ed;
 
-	/* Brand: green (success / positive / Arbitrator chrome) */
+	/* Brand: green (success / positive / header of the profile pages) */
 	--color-success: #1dbb8e;
 	--color-success-light: #29e8b1;
 
@@ -209,13 +209,13 @@
 	--radius-sheet: 2.5rem; /* 40 px: Sheet top corners (the white card sliding over the header) */
 	--radius-pill: 9999px; /* reserved for chips / badges */
 
-	/* Shadows. */
+	/* Shadows. A brand colour comes from its token, so it follows the theme. */
 	--shadow-bottom-nav: 0 0 80px 0 rgba(55, 62, 125, 0.25);
 	--shadow-raised-button: 0 4px 4px 0 rgba(0, 0, 0, 0.16), 0 -4px 8.1px 0 rgba(55, 62, 125, 0.08);
-	--shadow-deal-card: 0 4px 12px 0 rgba(99, 42, 232, 0.08);
+	--shadow-deal-card: 0 4px 12px 0 color-mix(in srgb, var(--color-primary-stroke) 8%, transparent);
 	--shadow-bubble: 0 4px 2px rgba(0, 0, 0, 0.25);
 	--shadow-pill-primary: 0 4px 2px var(--color-primary-light);
-	--shadow-pill-stroke: 0 4px 4px rgba(133, 88, 237, 0.67);
+	--shadow-pill-stroke: 0 4px 4px color-mix(in srgb, var(--color-shape-primary) 67%, transparent);
 
 	/* The two soft highlights on the BrandHeader tint. */
 	--background-image-header-glow:
