@@ -226,7 +226,7 @@
 		}
 	}
 
-	let outcome = $derived(dispute === undefined ? undefined : fromNullable(dispute.outcome));
+	let outcome = $derived.by(() => dispute && fromNullable(dispute.outcome));
 </script>
 
 <svelte:head>
