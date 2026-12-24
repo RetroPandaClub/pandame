@@ -25,22 +25,18 @@ export class EscrowAdminCanister extends Canister<EscrowService> {
 	listArbitrators = async ({
 		offset,
 		limit,
-		status,
-		minScore,
 		...queryParams
 	}: {
 		offset?: bigint;
 		limit?: bigint;
-		status?: EscrowDid.ArbitratorStatus;
-		minScore?: number;
 	} & QueryParams): Promise<EscrowDid.ArbitratorProfile[]> => {
 		const { list_arbitrators } = this.caller(queryParams);
 
 		return await list_arbitrators({
 			offset: toNullable(offset),
 			limit: toNullable(limit),
-			status: toNullable(status),
-			min_score: toNullable(minScore)
+			status: [],
+			min_score: []
 		});
 	};
 

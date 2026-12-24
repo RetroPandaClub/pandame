@@ -35,17 +35,15 @@ export const listMyDisputes = async ({
 	identity,
 	offset,
 	limit,
-	phase,
 	...queryParams
 }: {
 	identity: Identity;
 	offset?: bigint;
 	limit?: bigint;
-	phase?: EscrowDid.DisputePhase;
 } & QueryParams): Promise<EscrowDid.DisputeView[]> => {
 	const { listMyDisputes } = await escrowDisputeCanister({ identity });
 
-	return await listMyDisputes({ offset, limit, phase, ...queryParams });
+	return await listMyDisputes({ offset, limit, ...queryParams });
 };
 
 export const submitEvidence = async ({

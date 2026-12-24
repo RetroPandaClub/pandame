@@ -35,19 +35,17 @@ export class EscrowDisputeCanister extends Canister<EscrowService> {
 	listMyDisputes = async ({
 		offset,
 		limit,
-		phase,
 		...queryParams
 	}: {
 		offset?: bigint;
 		limit?: bigint;
-		phase?: EscrowDid.DisputePhase;
 	} & QueryParams): Promise<EscrowDid.DisputeView[]> => {
 		const { list_my_disputes } = this.caller(queryParams);
 
 		return await list_my_disputes({
 			offset: toNullable(offset),
 			limit: toNullable(limit),
-			phase: toNullable(phase)
+			phase: []
 		});
 	};
 
