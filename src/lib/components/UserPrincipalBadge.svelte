@@ -11,7 +11,6 @@
 	// bootstraps `profileStore` after sign-in; `ensureProfile` seeds
 	// `avatar_url` with a deterministic DiceBear default, so this is
 	// defined for every signed-in user).
-	let avatarSrc = $derived($profileStore?.avatar_url);
 	let avatarLabel = $derived($profileDisplayName || $userPrincipalShort);
 </script>
 
@@ -22,6 +21,6 @@
 	class="text-default-inverse gap-[12px] font-sans text-[15px] font-normal"
 >
 	{#snippet trailing()}
-		<Avatar src={avatarSrc} fallback={avatarLabel} alt={avatarLabel} />
+		<Avatar src={$profileStore?.avatar_url} fallback={avatarLabel} alt={avatarLabel} />
 	{/snippet}
 </CopyablePrincipal>
