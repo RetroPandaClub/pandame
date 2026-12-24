@@ -35,7 +35,7 @@ end-to-end (`e2e.yml`). The profiles canister has none yet; see
 | Every bug fix: a test that fails on `main`, passes after |                               |
 
 - Mock modules, not globals: `vi.mock('$lib/api/escrow.api')`,
-  `vi.mock('$lib/api/profiles.api')`, `vi.mock('$lib/services/auth.services')`.
+  `vi.mock('$lib/api/profiles.api')`, `vi.mock('$lib/services/identity.services')`.
 - Reset state in `beforeEach`; order must never matter.
 - No real network, no `setTimeout` waits (`vi.useFakeTimers()`), no
   `console.log`, no `.skip` / `.todo` on `main`.
