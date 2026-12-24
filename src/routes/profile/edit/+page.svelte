@@ -11,6 +11,7 @@
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import PlusIcon from '$lib/components/icons/PlusIcon.svelte';
+	import { PROFILE_ROUTE } from '$lib/constants/routes.constants';
 	import { profileDisplayName } from '$lib/derived/profile.derived';
 	import { userPrincipalShort, userPrincipalText } from '$lib/derived/user.derived';
 	import { ensureProfile, upsertProfile } from '$lib/services/profile.services';
@@ -129,7 +130,7 @@
 
 <BrandHeader title={$i18n.profile.section_edit} tone="success">
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={() => goto('/profile')} />
+		<BrandHeaderBackButton onclick={() => goto(PROFILE_ROUTE)} />
 	{/snippet}
 
 	{#snippet trailing()}

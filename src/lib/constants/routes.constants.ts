@@ -1,4 +1,19 @@
+import type { TransactionsTabName } from '$lib/enums/transactions-tab';
+
+export const HISTORY_ROUTE = '/history';
+export const TRANSACTIONS_ROUTE = '/transactions';
+export const TRANSACTIONS_TAB_ROUTE = (tab: TransactionsTabName): string =>
+	`${TRANSACTIONS_ROUTE}?tab=${tab}`;
+
+export const PROFILE_ROUTE = '/profile';
+export const PROFILE_EDIT_ROUTE = `${PROFILE_ROUTE}/edit`;
+export const PROFILE_WALLET_ROUTE = `${PROFILE_ROUTE}/wallet`;
+export const PROFILE_ARBITRATOR_ROUTE = `${PROFILE_ROUTE}/arbitrator`;
+export const PROFILE_ADMIN_ROUTE = `${PROFILE_ROUTE}/admin`;
+
+export const NEW_DEAL_ROUTE = '/deals/new';
 export const DEAL_ROUTE = (deal_id: bigint): string => `/deals/${deal_id}`;
+export const DISPUTE_ROUTE = (deal_id: bigint): string => `${DEAL_ROUTE(deal_id)}/dispute`;
 
 /**
  * Public claim path for the share-link / QR flow.

@@ -2,6 +2,7 @@
 	import DealCard from '$lib/components/DealCard.svelte';
 	import DealListSkeleton from '$lib/components/DealListSkeleton.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
+	import { DEAL_ROUTE } from '$lib/constants/routes.constants';
 	import { dealsLoaded } from '$lib/derived/deals.derived';
 	import {
 		DealStatuses,
@@ -55,7 +56,7 @@
 		<ul class="flex flex-col gap-3">
 			{#each visibleDeals as deal, i (deal.id)}
 				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
-					<DealCard {deal} href={`/deals/${deal.id}`} />
+					<DealCard {deal} href={DEAL_ROUTE(deal.id)} />
 				</li>
 			{/each}
 		</ul>

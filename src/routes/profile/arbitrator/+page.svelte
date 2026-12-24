@@ -12,6 +12,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
+	import { DISPUTE_ROUTE, PROFILE_ROUTE } from '$lib/constants/routes.constants';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { ArbitratorStatuses } from '$lib/enums/arbitrator';
 	import { deregisterArbitrator, ensureArbitrator } from '$lib/services/arbitrator.services';
@@ -106,7 +107,7 @@
 		}
 	};
 
-	const back = () => goto('/profile');
+	const back = () => goto(PROFILE_ROUTE);
 </script>
 
 <svelte:head>
@@ -195,7 +196,7 @@
 				<ul class="flex flex-col gap-3">
 					{#each assignedDisputes as dispute, i (dispute.id)}
 						<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
-							<DisputeCard {dispute} href={`/deals/${dispute.deal_id}/dispute`} />
+							<DisputeCard {dispute} href={DISPUTE_ROUTE(dispute.deal_id)} />
 						</li>
 					{/each}
 				</ul>

@@ -17,6 +17,7 @@
 	import EvidenceList from '$lib/components/EvidenceList.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import VotePicker from '$lib/components/VotePicker.svelte';
+	import { DEAL_ROUTE, HISTORY_ROUTE } from '$lib/constants/routes.constants';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { DisputePhases, type VoteName } from '$lib/enums/dispute';
 	import { getDeal } from '$lib/services/deal.services';
@@ -245,7 +246,7 @@
 		wrap('finalizeDispute', () => finalizeDispute({ disputeId: id }));
 	};
 
-	const back = () => goto(`/deals/${dealId ?? ''}`);
+	const back = () => goto(dealId === undefined ? HISTORY_ROUTE : DEAL_ROUTE(dealId));
 
 	function parseDealId(text: string): bigint | undefined {
 		try {

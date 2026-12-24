@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import Backdrop from '$lib/components/Backdrop.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import { DISPUTE_ROUTE } from '$lib/constants/routes.constants';
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
 	import {
@@ -106,7 +107,7 @@
 	const onSignNo = () => wrap('signNo', () => signNo({ dealId: deal.id }));
 	const onReclaim = () => wrap('reclaimDeal', () => reclaimDeal({ dealId: deal.id }));
 
-	const onViewDispute = () => goto(`/deals/${deal.id}/dispute`);
+	const onViewDispute = () => goto(DISPUTE_ROUTE(deal.id));
 
 	function parsePrincipal(text: string | undefined): Principal | undefined {
 		if (text === undefined || text.length === 0) {

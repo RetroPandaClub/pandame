@@ -19,7 +19,7 @@
 	import UploadCTA from '$lib/components/UploadCTA.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
-	import { DEAL_ROUTE } from '$lib/constants/routes.constants';
+	import { DEAL_ROUTE, HISTORY_ROUTE } from '$lib/constants/routes.constants';
 	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { EXPIRY_POLICY_DEFAULT, type ExpiryPolicyName } from '$lib/enums/expiry-policy';
@@ -157,7 +157,7 @@
 
 	const closeShare = async () => {
 		createdDeal = undefined;
-		await goto('/history');
+		await goto(HISTORY_ROUTE);
 	};
 
 	function parsePrincipal(text: string): Principal | undefined {
