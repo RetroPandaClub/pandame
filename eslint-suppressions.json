@@ -18,10 +18,5 @@
     "max-lines": {
       "count": 1
     }
-  },
-  "src/routes/profile/admin/+page.svelte": {
-    "max-lines": {
-      "count": 1
-    }
   }
 }
