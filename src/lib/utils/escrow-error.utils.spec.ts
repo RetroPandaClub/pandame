@@ -21,6 +21,12 @@ describe('escrow-error.utils', () => {
 			);
 		});
 
+		it('should explain a deal of other people', () => {
+			expect(friendlyEscrowError(escrowError({ NotAuthorised: null }), t)).toBe(
+				en.errors.not_your_deal
+			);
+		});
+
 		it('should explain an expired deal', () => {
 			expect(friendlyEscrowError(escrowError({ Expired: null }), t)).toBe(en.errors.deal_expired);
 		});
@@ -38,7 +44,7 @@ describe('escrow-error.utils', () => {
 		});
 
 		it('should fall back to the raw message for an unmapped variant', () => {
-			expect(friendlyEscrowError(escrowError({ NotAuthorised: null }), t)).toBe(
+			expect(friendlyEscrowError(escrowError({ AlreadyFinalised: null }), t)).toBe(
 				'Failed to consent_deal'
 			);
 		});

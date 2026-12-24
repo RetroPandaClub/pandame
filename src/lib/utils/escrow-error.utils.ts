@@ -5,6 +5,7 @@ import { formatTokenAmount } from '$lib/utils/format.utils';
 // Variants whose copy needs nothing from the payload.
 const PLAIN_COPY = {
 	NotFound: 'deal_not_found',
+	NotAuthorised: 'not_your_deal',
 	DisputeReserveRequired: 'dispute_reserve_required',
 	CreationFeeRequired: 'creation_fee_required',
 	Expired: 'deal_expired',

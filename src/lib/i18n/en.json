@@ -386,6 +386,7 @@
 	},
 	"errors": {
 		"deal_not_found": "We couldn't find this deal. Check that the link is complete.",
+		"not_your_deal": "You are not part of this deal. Check that you are signed in with the right account.",
 		"panel_size_out_of_range": "Panel size {got} is not allowed. Choose an odd value between {min} and {max}.",
 		"amount_below_minimum": "Amount is too small for this deal. Minimum: {min}.",
 		"dispute_reserve_required": "Could not pull your dispute reserve from your wallet. Make sure you have enough balance and try again.",

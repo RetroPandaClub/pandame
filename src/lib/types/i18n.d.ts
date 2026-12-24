@@ -408,6 +408,7 @@ interface I18nClaim {
 
 interface I18nErrors {
 	deal_not_found: string;
+	not_your_deal: string;
 	panel_size_out_of_range: string;
 	amount_below_minimum: string;
 	dispute_reserve_required: string;
