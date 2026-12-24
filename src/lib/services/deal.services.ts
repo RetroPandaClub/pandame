@@ -89,7 +89,8 @@ export const createAndFundDeal = async (
 			recipient: opt(request.recipient),
 			payer: opt(request.payer),
 			asset: { Icrc: ledger },
-			panel_size: opt(request.panelSize),
+			// A tip is never disputed, so it has no panel.
+			panel_size: role === 'tip-create' ? [] : opt(request.panelSize),
 			expiry_policy: expiryPolicyArg({ role, expiryPolicy: request.expiryPolicy })
 		}
 	});
