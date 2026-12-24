@@ -314,7 +314,10 @@
 		},
 		"status": {
 			"aborted": "Aborted",
-			"aborted_description": "Both parties rejected completion. The funds have been refunded to the payer."
+			"aborted_description": "Both parties rejected completion. The funds have been refunded to the payer.",
+			"disputed": "Disputed",
+			"arbitrated_settled": "Arbitrated · settled",
+			"arbitrated_refunded": "Arbitrated · refunded"
 		}
 	},
 	"create": {

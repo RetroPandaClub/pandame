@@ -330,7 +330,13 @@ interface I18nDeals {
 		close_expired_hint: string;
 		view_dispute: string;
 	};
-	status: { aborted: string; aborted_description: string };
+	status: {
+		aborted: string;
+		aborted_description: string;
+		disputed: string;
+		arbitrated_settled: string;
+		arbitrated_refunded: string;
+	};
 }
 
 interface I18nCreate {
