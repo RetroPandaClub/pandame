@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import Backdrop from '$lib/components/Backdrop.svelte';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { holdFocus } from '$lib/utils/focus.utils';
 
 	interface Props {
 		open: boolean;
@@ -14,7 +15,7 @@
 	let { open, onclose = () => {}, title, children, footer }: Props = $props();
 
 	const onKeydown = (event: KeyboardEvent) => {
-		if (event.key === 'Escape') {
+		if (event.key === 'Escape' && open) {
 			onclose();
 		}
 	};
@@ -27,6 +28,8 @@
 		class="animate-fade fixed inset-0 z-50 flex items-center justify-center p-4 md:p-16"
 		role="dialog"
 		aria-modal="true"
+		tabindex="-1"
+		{@attach holdFocus}
 		aria-label={title}
 	>
 		<div
