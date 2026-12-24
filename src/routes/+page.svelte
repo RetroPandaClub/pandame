@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import ChatBubble from '$lib/components/ChatBubble.svelte';
@@ -14,12 +13,10 @@
 		TRANSACTIONS_TAB_ROUTE
 	} from '$lib/constants/routes.constants';
 	import { userSignedIn } from '$lib/derived/user.derived';
-	import { TransactionsTabs, type TransactionsTabName } from '$lib/enums/transactions-tab';
+	import { TransactionsTabs } from '$lib/enums/transactions-tab';
 	import { i18n } from '$lib/stores/i18n.store';
 
 	type Mode = 'pay' | 'receive';
-	type Path = 'guided' | 'expert';
-	type SeeDeal = TransactionsTabName | 'history';
 
 	// The chatbot is a single decision tree with two branches: Create
 	// (multi-step wizard ending in `/deals/new`) and See Deal (one-step
@@ -30,8 +27,6 @@
 	let intentCreate = $state(false);
 	let intentSeeDeal = $state(false);
 	let mode: Mode | undefined = $state(undefined);
-	let path: Path | undefined = $state(undefined);
-	let seeDeal: SeeDeal | undefined = $state(undefined);
 
 	// Header chip text mirrors the chatbot's current branch:
 	// "Hello!" → "New Deal" once the user commits to the create flow,
@@ -60,25 +55,17 @@
 	const chooseReceive = () => {
 		mode = 'receive';
 	};
-	const chooseGuided = async () => {
-		path = 'guided';
-		await goto(mode === 'receive' ? `${NEW_DEAL_ROUTE}?side=receive` : NEW_DEAL_ROUTE);
-	};
-	const chooseExpert = async () => {
-		path = 'expert';
-		await goto(
-			mode === 'receive'
-				? `${NEW_DEAL_ROUTE}?side=receive&mode=expert`
-				: `${NEW_DEAL_ROUTE}?mode=expert`
-		);
-	};
-	const chooseSeeDeal = (next: SeeDeal) => async () => {
-		seeDeal = next;
-		if (next === 'history') {
-			await goto(HISTORY_ROUTE);
-			return;
+	const newDealRoute = (expert: boolean): string => {
+		const params = new URLSearchParams();
+
+		if (mode === 'receive') {
+			params.set('side', 'receive');
 		}
-		await goto(TRANSACTIONS_TAB_ROUTE(next));
+		if (expert) {
+			params.set('mode', 'expert');
+		}
+
+		return params.size === 0 ? NEW_DEAL_ROUTE : `${NEW_DEAL_ROUTE}?${params}`;
 	};
 </script>
 
@@ -111,13 +98,13 @@
 				{
 					id: 'create',
 					label: $i18n.home.choice_create,
-					variant: intentCreate ? 'primary' : 'secondary',
+					pressed: intentCreate,
 					onclick: startCreate
 				},
 				{
 					id: 'history',
 					label: $i18n.home.choice_history,
-					variant: intentSeeDeal ? 'primary' : 'secondary',
+					pressed: intentSeeDeal,
 					onclick: startSeeDeal
 				}
 			]}
@@ -138,26 +125,22 @@
 					{
 						id: 'see-pending',
 						label: $i18n.home.choice_see_pending,
-						variant: seeDeal === TransactionsTabs.Pending ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal(TransactionsTabs.Pending)
+						href: TRANSACTIONS_TAB_ROUTE(TransactionsTabs.Pending)
 					},
 					{
 						id: 'see-active',
 						label: $i18n.home.choice_see_active,
-						variant: seeDeal === TransactionsTabs.Active ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal(TransactionsTabs.Active)
+						href: TRANSACTIONS_TAB_ROUTE(TransactionsTabs.Active)
 					},
 					{
 						id: 'see-disputed',
 						label: $i18n.home.choice_see_disputed,
-						variant: seeDeal === TransactionsTabs.Disputed ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal(TransactionsTabs.Disputed)
+						href: TRANSACTIONS_TAB_ROUTE(TransactionsTabs.Disputed)
 					},
 					{
 						id: 'see-history',
 						label: $i18n.home.choice_see_history,
-						variant: seeDeal === 'history' ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal('history')
+						href: HISTORY_ROUTE
 					}
 				]}
 			/>
@@ -173,13 +156,13 @@
 					{
 						id: 'pay',
 						label: $i18n.home.choice_pay,
-						variant: mode === 'pay' ? 'primary' : 'secondary',
+						pressed: mode === 'pay',
 						onclick: choosePay
 					},
 					{
 						id: 'receive',
 						label: $i18n.home.choice_receive,
-						variant: mode === 'receive' ? 'primary' : 'secondary',
+						pressed: mode === 'receive',
 						onclick: chooseReceive
 					}
 				]}
@@ -196,14 +179,12 @@
 					{
 						id: 'guided',
 						label: $i18n.home.choice_guided,
-						variant: path === 'guided' ? 'primary' : 'secondary',
-						onclick: chooseGuided
+						href: newDealRoute(false)
 					},
 					{
 						id: 'expert',
 						label: $i18n.home.choice_expert,
-						variant: path === 'expert' ? 'primary' : 'secondary',
-						onclick: chooseExpert
+						href: newDealRoute(true)
 					}
 				]}
 			/>
