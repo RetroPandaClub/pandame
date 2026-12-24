@@ -99,9 +99,9 @@ import `$declarations`, `$lib/api`, `$lib/canisters`, `$lib/actors`; utils may
 not import `$declarations`, api, canisters, actors, services or stores; neither
 may import through `$root`).
 
-Today's violations are baselined in
+Violations older than the gate are baselined in
 [`eslint-suppressions.json`](../../eslint-suppressions.json), which ESLint
-reads on its own. An entry is a count per file and rule, not a specific line:
+reads on its own; `{}` means none is left. An entry is a count per file and rule, not a specific line:
 
 - A violation in a file or rule with no entry, or one more than the count,
   fails `lint`; fix the code.
