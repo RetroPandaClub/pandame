@@ -32,7 +32,7 @@ and the PR body calls the change out.
 
 | Path                                                                                                         | Why                                                                                             |
 | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `.github/workflows/**`, `.github/actions/**`                                                                 | CI integrity. Only `ci(...)` PRs touch them.                                                    |
+| `.github/workflows/**`, `.github/actions/**`                                                                 | CI integrity. Only `ci(...)` PRs and Dependabot's `chore(github-actions)` bumps touch them.     |
 | `.github/CODEOWNERS`, `.github/dependabot.yml`                                                               | Review routing, dependency policy.                                                              |
 | `package.json` (dependencies), `package-lock.json`                                                           | A new or upgraded dependency needs explicit approval.                                           |
 | `release-please-config.json`, `.release-please-manifest.json`                                                | Release versioning. Only the release PR changes the version.                                    |
