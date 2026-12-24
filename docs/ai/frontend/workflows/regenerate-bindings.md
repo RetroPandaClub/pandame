@@ -40,6 +40,8 @@ Change [`src/profiles/src/lib.rs`](../../../../src/profiles/src/lib.rs) (see
 
 ## Do not
 
-- Hand-edit anything under `src/declarations/`.
+- Hand-edit anything under `src/declarations/escrow/` or
+  `src/declarations/profiles/`. The three files next to them (`index.ts`,
+  `_factory.ts`, `_types.ts`) are written by hand and only re-export.
 - Split "regenerate" and "use" into two PRs (a bisect trap).
 - Point `ESCROW_REF` at a fork or a feature branch on `main`.

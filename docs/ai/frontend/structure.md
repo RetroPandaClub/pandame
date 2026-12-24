@@ -14,7 +14,7 @@ src/
 ├── app.d.ts             Ambient SvelteKit types
 ├── custom-events.d.ts   Typed project DOM events (pandameReloadDeals)
 ├── routes/              Pages (see Routes below)
-├── declarations/        GENERATED bindings: escrow/, profiles/, plus _factory.ts, _types.ts, index.ts
+├── declarations/        GENERATED bindings in escrow/ and profiles/; _factory.ts, _types.ts and index.ts re-export them, by hand
 ├── profiles/            Rust profiles canister, see ../backend/README.md
 └── lib/
     ├── actors/          agents.ic.ts: the one shared AgentManager

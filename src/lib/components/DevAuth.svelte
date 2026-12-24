@@ -3,9 +3,7 @@
 	import { userStore } from '$lib/stores/user.store';
 	import type { User } from '$lib/types/user';
 
-	// Dev-only auth bypass; tree-shaken out of prod by `dev`. Set
-	// synchronously here (not in `onMount`) so AuthGuard sees the
-	// user before its first redirect-on-mount fires.
+	// Dev-only auth bypass; tree-shaken out of prod by `dev`.
 	// Usage: `npm run dev` → http://localhost:5173/?dev=1
 	const MOCK_USER: User = {
 		key: 'aaaaa-aa',

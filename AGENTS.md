@@ -93,7 +93,7 @@ Read it. What PandaMe adds on top:
 9. **Terse comments.** One line above the binding by default; a `/** */`
    block only for a real foot-gun or trade-off. No narration, no JSDoc on
    self-evident exports.
-10. **Generated is generated.** `src/declarations/**` and
+10. **Generated is generated.** `src/declarations/{escrow,profiles}/**` and
     `src/lib/types/i18n.d.ts` change only through `npm run did` / the CI
     `canister` job / `npm run i18n`, committed with the code that uses them.
 11. **Upstream first.** A change to the escrow API starts in
