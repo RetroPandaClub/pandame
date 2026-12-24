@@ -31,7 +31,8 @@
 		dealToken,
 		isClaimableTip,
 		sideOf,
-		signatureState
+		signatureState,
+		waitingFor
 	} from '$lib/utils/deal.utils';
 	import { parseDealId } from '$lib/utils/parse.utils';
 
@@ -117,19 +118,7 @@
 		deal === undefined ? undefined : signatureState(deal.recipient_signature)
 	);
 
-	// Fires only when exactly one side has signed on a `Funded` bound deal.
-	let waitingOnPayer = $derived(
-		status === DealStatuses.Funded &&
-			recipientSignature !== undefined &&
-			recipientSignature !== SignatureStates.Empty &&
-			payerSignature === SignatureStates.Empty
-	);
-	let waitingOnRecipient = $derived(
-		status === DealStatuses.Funded &&
-			payerSignature !== undefined &&
-			payerSignature !== SignatureStates.Empty &&
-			recipientSignature === SignatureStates.Empty
-	);
+	let waiting = $derived(deal === undefined ? undefined : waitingFor(deal, $clockStore));
 
 	const signatureLabel = (s: SignatureState): string => {
 		switch (s) {
@@ -243,14 +232,14 @@
 			</div>
 		</div>
 
-		{#if waitingOnPayer}
+		{#if waiting === 'payer'}
 			<p
 				class="border-border-soft bg-bg-soft text-body2 text-default rounded-xl border px-4 py-3"
 				role="status"
 			>
 				{$i18n.detail.waiting_on_payer}
 			</p>
-		{:else if waitingOnRecipient}
+		{:else if waiting === 'recipient'}
 			<p
 				class="border-border-soft bg-bg-soft text-body2 text-default rounded-xl border px-4 py-3"
 				role="status"

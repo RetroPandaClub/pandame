@@ -1,6 +1,7 @@
 import {
 	ConsentStates,
 	DealStatuses,
+	SignatureStates,
 	TERMINAL_DEAL_STATUSES,
 	type ConsentState,
 	type DealStatusName,
@@ -146,6 +147,26 @@ export const signatureOf = (
 	}
 
 	return signatureState(side === 'payer' ? deal.payer_signature : deal.recipient_signature);
+};
+
+// Whose signature is missing on a deal that only one party signed. Nobody can
+// sign from the expiry on, so from then on nobody is waited for.
+export const waitingFor = (
+	deal: Pick<Deal, 'payer_signature' | 'recipient_signature' | 'status' | 'expires_at_ns'>,
+	nowNs: bigint
+): 'payer' | 'recipient' | undefined => {
+	if (dealStatus(deal) !== DealStatuses.Funded || isExpired(deal, nowNs)) {
+		return undefined;
+	}
+
+	const payerSigned = signatureOf(deal, 'payer') !== SignatureStates.Empty;
+	const recipientSigned = signatureOf(deal, 'recipient') !== SignatureStates.Empty;
+
+	if (payerSigned === recipientSigned) {
+		return undefined;
+	}
+
+	return payerSigned ? 'recipient' : 'payer';
 };
 
 export const isFullyConsented = (
