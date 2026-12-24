@@ -35,9 +35,7 @@
 	let side = $derived(sideOf(deal, $userPrincipal));
 	let status = $derived(dealStatus(deal));
 	let expired = $derived(isExpired(deal, $clockStore));
-	let hasSigned = $derived(
-		[SignatureStates.Yes, SignatureStates.No].some((state) => state === signatureOf(deal, side))
-	);
+	let hasSigned = $derived(side !== 'unknown' && signatureOf(deal, side) !== SignatureStates.Empty);
 
 	const run = (action: () => Promise<Deal>) => async () => {
 		progress = true;
