@@ -20,9 +20,9 @@
 	/>
 
 	<header class="relative w-full px-6 pt-[40px]">
-		<h1 class="text-default text-h5 text-center font-semibold">
-			{$i18n.welcome.greeting_prefix}<span class="font-bold">{$i18n.layout.title}</span>{$i18n
-				.welcome.greeting_suffix}
+		<h1 class="text-default text-h5 text-center font-semibold [&_b]:font-bold">
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own copy -->
+			{@html $i18n.welcome.greeting_html.replace('{brand}', $i18n.layout.title)}
 		</h1>
 	</header>
 

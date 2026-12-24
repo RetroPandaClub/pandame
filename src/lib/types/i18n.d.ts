@@ -25,8 +25,7 @@ interface I18nLayout {
 }
 
 interface I18nWelcome {
-	greeting_prefix: string;
-	greeting_suffix: string;
+	greeting_html: string;
 	cta_caption: string;
 	cta_button: string;
 }
@@ -46,9 +45,7 @@ interface I18nHome {
 	chip_new_deal: string;
 	chip_see_deal: string;
 	opening_chip: string;
-	bot_greeting_prefix: string;
-	bot_greeting_brand: string;
-	bot_greeting_suffix: string;
+	bot_greeting_html: string;
 	bot_pay_or_receive: string;
 	bot_wizard_or_expert: string;
 	bot_see_deal_filter: string;

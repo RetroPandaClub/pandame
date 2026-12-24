@@ -20,8 +20,7 @@
 		"title": "PandaMe"
 	},
 	"welcome": {
-		"greeting_prefix": "Hi. We’re happy to see you on ",
-		"greeting_suffix": "!",
+		"greeting_html": "Hi. We’re happy to see you on <b>{brand}</b>!",
 		"cta_caption": "Connect your wallet",
 		"cta_button": "Connect"
 	},
@@ -39,9 +38,7 @@
 		"chip_new_deal": "New Deal",
 		"chip_see_deal": "See Deal",
 		"opening_chip": "Hello!",
-		"bot_greeting_prefix": "Hello. Welcome to ",
-		"bot_greeting_brand": "PandaMe!",
-		"bot_greeting_suffix": " What would you like to do?",
+		"bot_greeting_html": "Hello. Welcome to <b>PandaMe!</b> What would you like to do?",
 		"bot_pay_or_receive": "Sure, do you pay or receive?",
 		"bot_wizard_or_expert": "Do you continue with the wizard or switch to the Expert version?",
 		"bot_see_deal_filter": "Sure, which deals would you like to view?",
