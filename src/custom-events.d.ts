@@ -1,11 +1,9 @@
 declare module 'svelte/elements' {
-	/* eslint-disable */
-
+	// The parameter only matches the interface it extends.
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	export interface HTMLAttributes<T> {
-		onpandameReloadDeals?: (event: CustomEvent<any>) => void;
+		onpandameReloadDeals?: (event: CustomEvent<undefined>) => void;
 	}
-
-	/* eslint-enable */
 }
 
 export {};
