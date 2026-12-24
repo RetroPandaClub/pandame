@@ -18,7 +18,8 @@
 	import { nsToDate } from '$lib/utils/format.utils';
 	import { parsePrincipal } from '$lib/utils/parse.utils';
 
-	let arbitrators: Arbitrator[] = $state([]);
+	// `undefined` until the first list arrives: an empty one means nobody is registered.
+	let arbitrators: Arbitrator[] | undefined = $state(undefined);
 	let loading = $state(false);
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
@@ -109,11 +110,13 @@
 
 <section class="flex flex-col gap-3">
 	<h2 class="text-h6 text-default font-bold">
-		{$i18n.admin.list_section} ({arbitrators.length})
+		{$i18n.admin.list_section}{arbitrators === undefined ? '' : ` (${arbitrators.length})`}
 	</h2>
 
-	{#if loading && arbitrators.length === 0}
-		<p class="text-body2 text-muted" aria-live="polite">{$i18n.core.text.loading}</p>
+	{#if arbitrators === undefined}
+		{#if loading}
+			<p class="text-body2 text-muted" aria-live="polite">{$i18n.core.text.loading}</p>
+		{/if}
 	{:else if arbitrators.length === 0}
 		<EmptyState
 			title={$i18n.admin.list_empty_title}

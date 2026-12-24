@@ -7,10 +7,12 @@
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import CopyablePrincipal from '$lib/components/CopyablePrincipal.svelte';
+	import DealListSkeleton from '$lib/components/DealListSkeleton.svelte';
 	import DisputeCard from '$lib/components/DisputeCard.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
+	import { disputesLoaded } from '$lib/derived/disputes.derived';
 	import { userPrincipal } from '$lib/derived/user.derived';
 	import { ArbitratorStatuses } from '$lib/enums/arbitrator';
 	import { deregisterArbitrator, ensureArbitrator } from '$lib/services/arbitrator.services';
@@ -172,9 +174,11 @@
 
 		<div class="flex flex-col gap-3">
 			<h2 class="text-h6 text-default font-bold">
-				{$i18n.arbitrator.assigned_section} ({assignedDisputes.length})
+				{$i18n.arbitrator.assigned_section}{$disputesLoaded ? ` (${assignedDisputes.length})` : ''}
 			</h2>
-			{#if assignedDisputes.length === 0}
+			{#if !$disputesLoaded}
+				<DealListSkeleton />
+			{:else if assignedDisputes.length === 0}
 				<EmptyState
 					title={$i18n.arbitrator.assigned_empty_title}
 					description={$i18n.arbitrator.assigned_empty_description}
