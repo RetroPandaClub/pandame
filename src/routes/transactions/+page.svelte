@@ -5,38 +5,21 @@
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import DealCard from '$lib/components/DealCard.svelte';
+	import DealCardActions from '$lib/components/DealCardActions.svelte';
 	import DealListSkeleton from '$lib/components/DealListSkeleton.svelte';
 	import DisputeCard from '$lib/components/DisputeCard.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import Tabs from '$lib/components/Tabs.svelte';
-	import UploadCTA from '$lib/components/UploadCTA.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { dealsLoaded } from '$lib/derived/deals.derived';
 	import { disputesLoaded } from '$lib/derived/disputes.derived';
 	import { userPrincipal } from '$lib/derived/user.derived';
-	import { ConsentStates, SignatureStates } from '$lib/enums/deal-status';
 	import { TransactionsTabs, type TransactionsTabName } from '$lib/enums/transactions-tab';
-	import {
-		cancelDeal,
-		consentDeal,
-		rejectDeal,
-		signNo,
-		signYes
-	} from '$lib/services/deal.services';
-	import { clockStore } from '$lib/stores/clock.store';
 	import { dealsStore } from '$lib/stores/deals.store';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
-	import type { Deal, DealSide } from '$lib/types/deal';
-	import {
-		consentOf,
-		dealToken,
-		isExpired,
-		sideOf,
-		signatureOf,
-		signedAmount
-	} from '$lib/utils/deal.utils';
+	import { dealToken, sideOf, signedAmount } from '$lib/utils/deal.utils';
 	import { emit } from '$lib/utils/events.utils';
 	import { closeGap, fadeOut, riseIn } from '$lib/utils/motion.utils';
 	import {
@@ -102,56 +85,9 @@
 				: undefined
 	});
 
-	const otherSide = (side: DealSide): DealSide =>
-		side === 'payer' ? 'recipient' : side === 'recipient' ? 'payer' : 'unknown';
-
-	const myConsentOf = (deal: Deal) => consentOf(deal, sideOf(deal, $userPrincipal));
-	const theirConsentOf = (deal: Deal) => consentOf(deal, otherSide(sideOf(deal, $userPrincipal)));
-	const mySignatureOf = (deal: Deal) => signatureOf(deal, sideOf(deal, $userPrincipal));
-
 	$effect(() => {
 		emit({ message: 'pandameReloadDeals' });
 	});
-
-	const onConsent = (deal: Deal) => async () => {
-		try {
-			await consentDeal({ deal });
-		} catch (err) {
-			console.error('Failed to consent deal:', err);
-		}
-	};
-
-	const onReject = (deal: Deal) => async () => {
-		try {
-			await rejectDeal({ dealId: deal.id });
-		} catch (err) {
-			console.error('Failed to reject deal:', err);
-		}
-	};
-
-	const onCancel = (deal: Deal) => async () => {
-		try {
-			await cancelDeal({ dealId: deal.id });
-		} catch (err) {
-			console.error('Failed to cancel deal:', err);
-		}
-	};
-
-	const onSignYes = (deal: Deal) => async () => {
-		try {
-			await signYes({ dealId: deal.id });
-		} catch (err) {
-			console.error('Failed to confirm completion:', err);
-		}
-	};
-
-	const onSignNo = (deal: Deal) => async () => {
-		try {
-			await signNo({ dealId: deal.id });
-		} catch (err) {
-			console.error('Failed to reject completion:', err);
-		}
-	};
 
 	let emptyDescription = $derived.by(() => {
 		switch (tab) {
@@ -214,74 +150,25 @@
 				</li>
 			{/each}
 		</ul>
-	{:else if tab === 'pending'}
-		<ul class="flex flex-col gap-[16px]">
-			{#each visibleDeals as deal, i (deal.id)}
-				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
-					<DealCard {deal} href={`/deals/${deal.id}`} showPanelSize>
-						{#snippet actions()}
-							{#if myConsentOf(deal) === ConsentStates.Pending}
-								{#if !isExpired(deal, $clockStore)}
-									<button
-										type="button"
-										onclick={onConsent(deal)}
-										class="bg-success text-default-inverse press-spring flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold hover:opacity-90"
-									>
-										{$i18n.deals.actions.consent}
-									</button>
-								{/if}
-								<button
-									type="button"
-									onclick={onReject(deal)}
-									class="bg-danger text-default-inverse press-spring flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold hover:opacity-90"
-								>
-									{$i18n.deals.actions.reject}
-								</button>
-							{:else if theirConsentOf(deal) === ConsentStates.Pending}
-								<button
-									type="button"
-									onclick={onCancel(deal)}
-									class="bg-danger text-default-inverse press-spring flex h-[24px] w-[58px] items-center justify-center rounded-[5px] font-sans text-[10px] font-semibold hover:opacity-90"
-								>
-									{$i18n.deals.actions.cancel}
-								</button>
-							{/if}
-						{/snippet}
-					</DealCard>
-				</li>
-			{/each}
-		</ul>
 	{:else}
-		<ul class="flex flex-col gap-[16px]">
-			{#each visibleDeals as deal, i (deal.id)}
-				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
-					<DealCard {deal} href={`/deals/${deal.id}`}>
-						{#snippet actions()}
-							{#if mySignatureOf(deal) === SignatureStates.Empty}
-								{#if !isExpired(deal, $clockStore)}
-									<button
-										type="button"
-										onclick={onSignYes(deal)}
-										class="bg-success text-default-inverse press-spring flex h-[24px] flex-1 items-center justify-center rounded-[5px] px-[12px] font-sans text-[10px] font-semibold hover:opacity-90"
-									>
-										{$i18n.deals.actions.confirm_completion}
-									</button>
-									<button
-										type="button"
-										onclick={onSignNo(deal)}
-										class="bg-danger text-default-inverse press-spring flex h-[24px] flex-1 items-center justify-center rounded-[5px] px-[12px] font-sans text-[10px] font-semibold hover:opacity-90"
-									>
-										{$i18n.deals.actions.reject_completion}
-									</button>
-								{/if}
-							{:else}
-								<UploadCTA label={$i18n.create.upload_cta} caption={$i18n.create.upload_caption} />
-							{/if}
-						{/snippet}
-					</DealCard>
-				</li>
-			{/each}
-		</ul>
+		<!-- A new list per tab: the cards of the tab the user left must not fade over it. -->
+		{#key tab}
+			<ul class="flex flex-col gap-[16px]">
+				{#each visibleDeals as deal, i (deal.id)}
+					<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
+						<DealCard
+							{deal}
+							href={`/deals/${deal.id}`}
+							showPanelSize={tab === TransactionsTabs.Pending}
+						>
+							{#snippet actions()}
+								<DealCardActions {deal} />
+							{/snippet}
+						</DealCard>
+					</li>
+				{/each}
+			</ul>
+		{/key}
 	{/if}
 </Sheet>
 
