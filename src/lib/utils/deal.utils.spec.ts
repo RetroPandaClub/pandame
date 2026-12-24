@@ -214,14 +214,18 @@ describe('deal.utils', () => {
 		const deal = (status: Deal['status']) => ({ status, expires_at_ns: 500n });
 
 		it('should count down to the deal deadline while the deal is open', () => {
-			expect(dealCountdown({ deal: deal({ Funded: null }), dispute: undefined, t })).toEqual({
+			expect(
+				dealCountdown({ deal: deal({ Funded: null }), dispute: undefined, nowNs: 0n, t })
+			).toEqual({
 				label: en.deals.row.expires,
 				deadlineNs: 500n
 			});
 		});
 
 		it('should count down to the evidence deadline on a disputed deal', () => {
-			expect(dealCountdown({ deal: deal({ Disputed: null }), dispute: dispute(), t })).toEqual({
+			expect(
+				dealCountdown({ deal: deal({ Disputed: null }), dispute: dispute(), nowNs: 0n, t })
+			).toEqual({
 				label: en.dispute.field_evidence_deadline,
 				deadlineNs: 100n
 			});
@@ -232,6 +236,7 @@ describe('deal.utils', () => {
 				dealCountdown({
 					deal: deal({ Disputed: null }),
 					dispute: dispute({ phase: { Voting: null } }),
+					nowNs: 0n,
 					t
 				})
 			).toEqual({ label: en.dispute.field_voting_deadline, deadlineNs: 200n });
@@ -239,13 +244,13 @@ describe('deal.utils', () => {
 
 		it('should not fall back to the deal deadline while the dispute is not loaded', () => {
 			expect(
-				dealCountdown({ deal: deal({ Disputed: null }), dispute: undefined, t })
+				dealCountdown({ deal: deal({ Disputed: null }), dispute: undefined, nowNs: 0n, t })
 			).toBeUndefined();
 		});
 
 		it('should count down nothing on a closed deal', () => {
 			expect(
-				dealCountdown({ deal: deal({ Settled: null }), dispute: undefined, t })
+				dealCountdown({ deal: deal({ Settled: null }), dispute: undefined, nowNs: 0n, t })
 			).toBeUndefined();
 		});
 	});

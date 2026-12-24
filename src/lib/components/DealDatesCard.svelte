@@ -3,6 +3,7 @@
 	import Countdown from '$lib/components/Countdown.svelte';
 	import { DealStatuses } from '$lib/enums/deal-status';
 	import { loadDispute } from '$lib/services/dispute.services';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal } from '$lib/types/deal';
@@ -27,7 +28,7 @@
 	let disputeId = $derived(fromNullable(deal.dispute));
 	let dispute = $derived(dealDispute(deal, $disputesStore));
 	// A closed deal counts down nothing: its deadline is listed as a plain date.
-	let countdown = $derived(dealCountdown({ deal, dispute, t: $i18n }));
+	let countdown = $derived(dealCountdown({ deal, dispute, nowNs: $clockStore, t: $i18n }));
 
 	// The list poll may not hold this dispute yet; the deadline row needs it now.
 	$effect(() => {

@@ -49,25 +49,27 @@ const baseDispute = (overrides: Partial<Dispute> = {}): Dispute => ({
 
 describe('dispute.utils', () => {
 	describe('disputeDeadline', () => {
-		it('should give the evidence deadline during the evidence phase', () => {
-			expect(disputeDeadline(baseDispute(), t)).toEqual({
-				label: en.dispute.field_evidence_deadline,
-				deadlineNs: 100n
-			});
+		const evidence = { label: en.dispute.field_evidence_deadline, deadlineNs: 100n };
+		const voting = { label: en.dispute.field_voting_deadline, deadlineNs: 200n };
+
+		it('should give the evidence deadline while evidence is open', () => {
+			expect(disputeDeadline({ dispute: baseDispute(), nowNs: 99n, t })).toEqual(evidence);
+		});
+
+		it('should give the voting deadline once evidence closed, before the canister notices', () => {
+			expect(disputeDeadline({ dispute: baseDispute(), nowNs: 100n, t })).toEqual(voting);
 		});
 
 		it('should give the voting deadline during the voting phase', () => {
-			expect(disputeDeadline(baseDispute({ phase: { Voting: null } }), t)).toEqual({
-				label: en.dispute.field_voting_deadline,
-				deadlineNs: 200n
-			});
+			const dispute = baseDispute({ phase: { Voting: null } });
+
+			expect(disputeDeadline({ dispute, nowNs: 150n, t })).toEqual(voting);
 		});
 
-		it('should keep the voting deadline as the finalize marker once resolved', () => {
-			expect(disputeDeadline(baseDispute({ phase: { Resolved: null } }), t)).toEqual({
-				label: en.dispute.field_resolved_at,
-				deadlineNs: 200n
-			});
+		it('should give none for a resolved dispute, even before its deadlines', () => {
+			const dispute = baseDispute({ phase: { Resolved: null } });
+
+			expect(disputeDeadline({ dispute, nowNs: 50n, t })).toBeUndefined();
 		});
 	});
 

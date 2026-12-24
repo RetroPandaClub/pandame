@@ -16,10 +16,10 @@
 
 	let { dispute, deal }: Props = $props();
 
+	let resolved = $derived(disputePhase(dispute) === DisputePhases.Resolved);
+
 	// Seats change hands only when a round ends without a majority.
-	let newRound = $derived(
-		disputePhase(dispute) !== DisputePhases.Resolved && dispute.replaced_arbitrators.length > 0
-	);
+	let newRound = $derived(!resolved && dispute.replaced_arbitrators.length > 0);
 </script>
 
 <dl class="border-border-soft bg-bg-elevated flex flex-col gap-2 rounded-md border p-4">
@@ -37,18 +37,20 @@
 			{formatTokenAmount(dispute.arbitration_fee, dealToken(deal))}
 		</dd>
 	</div>
-	<div class="flex items-baseline justify-between">
-		<dt class="text-body2 text-muted">{$i18n.dispute.field_evidence_deadline}</dt>
-		<dd class="text-body2 text-default">
-			<Countdown expiresAtNs={dispute.evidence_deadline_ns} />
-		</dd>
-	</div>
-	<div class="flex items-baseline justify-between">
-		<dt class="text-body2 text-muted">{$i18n.dispute.field_voting_deadline}</dt>
-		<dd class="text-body2 text-default">
-			<Countdown expiresAtNs={dispute.voting_deadline_ns} />
-		</dd>
-	</div>
+	{#if !resolved}
+		<div class="flex items-baseline justify-between">
+			<dt class="text-body2 text-muted">{$i18n.dispute.field_evidence_deadline}</dt>
+			<dd class="text-body2 text-default">
+				<Countdown expiresAtNs={dispute.evidence_deadline_ns} />
+			</dd>
+		</div>
+		<div class="flex items-baseline justify-between">
+			<dt class="text-body2 text-muted">{$i18n.dispute.field_voting_deadline}</dt>
+			<dd class="text-body2 text-default">
+				<Countdown expiresAtNs={dispute.voting_deadline_ns} />
+			</dd>
+		</div>
+	{/if}
 	<div class="flex items-baseline justify-between">
 		<dt class="text-body2 text-muted">{$i18n.dispute.field_opened_by}</dt>
 		<dd class="text-body2 text-default font-mono">

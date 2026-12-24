@@ -22,30 +22,28 @@ export const disputePhase = (
 ): DisputePhaseName =>
 	variantKey<DisputePhaseName>(dispute.phase as Record<DisputePhaseName, unknown>);
 
-// The deadline that is live now: evidence first, then voting, which also
-// marks the finalize window once the dispute is resolved.
-export const disputeDeadline = (
-	dispute: Pick<Dispute, 'phase' | 'evidence_deadline_ns' | 'voting_deadline_ns'>,
-	t: I18n
-): { label: string; deadlineNs: bigint } => {
-	const phase = disputePhase(dispute);
-
-	if (phase === DisputePhases.Evidence) {
-		return { label: t.dispute.field_evidence_deadline, deadlineNs: dispute.evidence_deadline_ns };
-	}
-
-	return {
-		label:
-			phase === DisputePhases.Voting
-				? t.dispute.field_voting_deadline
-				: t.dispute.field_resolved_at,
-		deadlineNs: dispute.voting_deadline_ns
-	};
-};
-
 // The windows follow the clock, not only the stored phase: the canister moves a
 // dispute from Evidence to Voting on its next call, not at the deadline.
 type DisputeClock = Pick<Dispute, 'phase' | 'evidence_deadline_ns' | 'voting_deadline_ns'>;
+
+// The deadline that is live now: evidence first, then voting. A resolved dispute has none.
+export const disputeDeadline = ({
+	dispute,
+	nowNs,
+	t
+}: {
+	dispute: DisputeClock;
+	nowNs: bigint;
+	t: I18n;
+}): { label: string; deadlineNs: bigint } | undefined => {
+	if (disputePhase(dispute) === DisputePhases.Resolved) {
+		return undefined;
+	}
+
+	return isEvidenceOpen(dispute, nowNs)
+		? { label: t.dispute.field_evidence_deadline, deadlineNs: dispute.evidence_deadline_ns }
+		: { label: t.dispute.field_voting_deadline, deadlineNs: dispute.voting_deadline_ns };
+};
 
 export const isEvidenceOpen = (dispute: DisputeClock, nowNs: bigint): boolean =>
 	disputePhase(dispute) === DisputePhases.Evidence && nowNs < dispute.evidence_deadline_ns;
