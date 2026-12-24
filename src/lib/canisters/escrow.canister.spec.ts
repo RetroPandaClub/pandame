@@ -1,5 +1,6 @@
 import type { EscrowDid, EscrowService } from '$declarations';
-import { EscrowCanister, EscrowCanisterError } from '$lib/canisters/escrow.canister';
+import type { EscrowCanisterError } from '$lib/canisters/escrow-services.canister';
+import { EscrowCanister } from '$lib/canisters/escrow.canister';
 import type { ActorSubclass } from '@icp-sdk/core/agent';
 import { Principal } from '@icp-sdk/core/principal';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,17 +10,9 @@ const preview = { id: 7n } as EscrowDid.ClaimableDealView;
 const getClaimableDealMock =
 	vi.fn<(dealId: bigint, claimCode: [] | [string]) => Promise<EscrowDid.GetClaimableDealResult>>();
 
-const adminTreasuryWithdrawMock =
-	vi.fn<
-		(args: EscrowDid.AdminTreasuryWithdrawArgs) => Promise<EscrowDid.AdminTreasuryBalanceResult>
-	>();
-
 const service: Partial<EscrowService> = {
 	get_claimable_deal: Object.assign(getClaimableDealMock, {
 		withOptions: () => getClaimableDealMock
-	}),
-	admin_treasury_withdraw: Object.assign(adminTreasuryWithdrawMock, {
-		withOptions: () => adminTreasuryWithdrawMock
 	})
 };
 
@@ -58,29 +51,6 @@ describe('escrow.canister', () => {
 				name: 'EscrowCanisterError',
 				variant: { MissingClaimCode: null }
 			} satisfies Partial<EscrowCanisterError>);
-		});
-	});
-
-	describe('adminTreasuryWithdraw', () => {
-		const asset: EscrowDid.Asset = { Icrc: Principal.fromText('aaaaa-aa') };
-		const to: EscrowDid.Account = { owner: Principal.fromText('aaaaa-aa'), subaccount: [] };
-
-		beforeEach(() => {
-			vi.clearAllMocks();
-			adminTreasuryWithdrawMock.mockResolvedValue({ Ok: 42n });
-		});
-
-		it('should let the canister stamp the transfer time', async () => {
-			await expect(escrowCanister().adminTreasuryWithdraw({ asset, amount: 5n, to })).resolves.toBe(
-				42n
-			);
-
-			expect(adminTreasuryWithdrawMock).toHaveBeenCalledWith({
-				asset,
-				amount: 5n,
-				to,
-				created_at_time_ns: []
-			});
 		});
 	});
 });

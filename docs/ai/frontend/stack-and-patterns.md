@@ -71,13 +71,15 @@ route / component
         → $lib/actors/agents.ic.ts     one cached agent per identity
 ```
 
-- **Canister wrapper:** [`escrow.canister.ts:34`](../../../src/lib/canisters/escrow.canister.ts)
-  `static create` builds the actor from the normal and certified IDL;
-  [`:25`](../../../src/lib/canisters/escrow.canister.ts) `unwrap` turns
-  `Err` into an `EscrowCanisterError` (`:13`) carrying the variant.
-- **API facade:** [`escrow.api.ts:9`](../../../src/lib/api/escrow.api.ts)
-  shape `({ identity, ...args, ...queryParams })`, and the private
-  `escrowCanister` factory at the bottom of the file.
+- **Canister wrapper:** [`escrow.canister.ts`](../../../src/lib/canisters/escrow.canister.ts)
+  for deals, `escrow-dispute.canister.ts` and `escrow-admin.canister.ts` for the
+  rest of the same canister. What they share is in
+  [`escrow-services.canister.ts`](../../../src/lib/canisters/escrow-services.canister.ts):
+  `escrowServices` builds the actors from the normal and certified IDL, and
+  `unwrap` turns `Err` into an `EscrowCanisterError` carrying the variant.
+- **API facade:** [`escrow.api.ts`](../../../src/lib/api/escrow.api.ts), split like the
+  wrappers; shape `({ identity, ...args, ...queryParams })`, and a private
+  factory at the bottom of the file.
   [`icrc-ledger.api.ts`](../../../src/lib/api/icrc-ledger.api.ts) takes the
   ledger ID as an argument, so a new ICRC token needs a constant, not a
   wrapper.

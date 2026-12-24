@@ -1,5 +1,5 @@
 import type { EscrowDid } from '$declarations';
-import * as escrowApi from '$lib/api/escrow.api';
+import * as escrowApi from '$lib/api/escrow-dispute.api';
 import { safeGetIdentityOnce } from '$lib/services/identity.services';
 import { disputesStore } from '$lib/stores/disputes.store';
 import { emit } from '$lib/utils/events.utils';
