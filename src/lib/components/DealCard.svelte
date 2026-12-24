@@ -24,7 +24,7 @@
 
 	interface Props {
 		deal: Deal;
-		href?: string;
+		href: string;
 		/** Optional bottom-of-card snippet (e.g. Approve / Decline). */
 		actions?: Snippet;
 		/** Show the dispute panel size: the consenting party should see it before tapping Approve. */
@@ -132,17 +132,11 @@
 <!-- The link wraps the summary only: action buttons inside it would also open the deal. -->
 <article
 	data-tid="deal-card"
-	class="bg-bg-elevated shadow-deal-card overflow-hidden rounded-[10px] {href !== undefined
-		? 'transition-shadow hover:shadow-md'
-		: ''}"
+	class="bg-bg-elevated shadow-deal-card overflow-hidden rounded-[10px] transition-shadow hover:shadow-md"
 >
-	{#if href !== undefined}
-		<a {href} class="block">
-			{@render summary()}
-		</a>
-	{:else}
+	<a {href} class="block">
 		{@render summary()}
-	{/if}
+	</a>
 
 	{#if actions}
 		<div class="flex items-center gap-[16px] px-[18px] pb-[12px]">

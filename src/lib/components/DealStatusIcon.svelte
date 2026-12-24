@@ -3,10 +3,9 @@
 
 	interface Props {
 		status: DealStatusName;
-		ariaLabel?: string;
 	}
 
-	let { status, ariaLabel }: Props = $props();
+	let { status }: Props = $props();
 
 	interface Spec {
 		class: string;
@@ -34,7 +33,7 @@
 	<span
 		class="text-default-inverse motion-safe:animate-pop inline-flex h-[24px] w-[24px] items-center justify-center rounded-full {spec.class}"
 		role="img"
-		aria-label={ariaLabel ?? status}
+		aria-label={status}
 	>
 		{#if spec.glyph === 'check'}
 			<svg

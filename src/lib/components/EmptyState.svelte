@@ -1,13 +1,10 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-
 	interface Props {
 		title: string;
 		description?: string;
-		children?: Snippet;
 	}
 
-	let { title, description, children }: Props = $props();
+	let { title, description }: Props = $props();
 </script>
 
 <section
@@ -16,10 +13,5 @@
 	<h3 class="text-h6 font-bold">{title}</h3>
 	{#if description !== undefined}
 		<p class="text-muted text-body2 max-w-md">{description}</p>
-	{/if}
-	{#if children}
-		<div class="mt-2">
-			{@render children()}
-		</div>
 	{/if}
 </section>

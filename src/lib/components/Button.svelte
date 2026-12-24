@@ -14,8 +14,7 @@
 		variant?: Variant;
 		size?: Size;
 		fullWidth?: boolean;
-		type?: 'button' | 'submit' | 'reset';
-		ariaLabel?: string;
+		type?: 'button' | 'submit';
 	}
 
 	let {
@@ -26,8 +25,7 @@
 		variant = 'primary',
 		size = 'md',
 		fullWidth = false,
-		type = 'button',
-		ariaLabel
+		type = 'button'
 	}: Props = $props();
 
 	const VARIANT: Record<Variant, string> = {
@@ -51,7 +49,6 @@
 	{type}
 	{onclick}
 	disabled={isDisabled}
-	aria-label={ariaLabel}
 	aria-busy={loading || undefined}
 	class="press-spring inline-flex items-center justify-center gap-2 font-sans font-semibold {VARIANT[
 		variant

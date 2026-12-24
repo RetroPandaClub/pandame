@@ -316,7 +316,6 @@
 
 {#if shareOpen && deal !== undefined}
 	<ShareLinkModal
-		open
 		dealId={deal.id}
 		claimCode={deal.claim_code}
 		onclose={() => (shareOpen = false)}

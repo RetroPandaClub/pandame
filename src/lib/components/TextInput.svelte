@@ -5,7 +5,7 @@
 		id: string;
 		value: string;
 		placeholder?: string;
-		type?: 'text' | 'email' | 'url' | 'number' | 'datetime-local';
+		type?: 'text' | 'datetime-local';
 		inputmode?: 'text' | 'numeric' | 'decimal' | 'email' | 'url';
 		ariaDescribedby?: string;
 		/**

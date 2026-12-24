@@ -7,7 +7,6 @@
 		id: string;
 		label: string;
 		variant?: Variant;
-		disabled?: boolean;
 		onclick?: () => void | Promise<void>;
 	}
 
@@ -54,13 +53,12 @@
 		<button
 			type="button"
 			style:animation-delay="{i * POP_STAGGER_MS}ms"
-			disabled={choice.disabled}
 			onclick={choice.onclick}
 			class="press-spring motion-safe:animate-pop flex h-[38px] items-center justify-center rounded-tl-[50px] rounded-tr-[22px] rounded-br-[50px] rounded-bl-[22px] border px-[20px] font-sans text-[12px] font-medium {wrap
 				? 'shrink-0 whitespace-nowrap'
-				: 'min-w-0 shrink truncate'} {VARIANT[choice.variant ?? 'secondary']} {choice.disabled
-				? 'cursor-not-allowed opacity-40'
-				: 'hover:opacity-90 active:opacity-80'}"
+				: 'min-w-0 shrink truncate'} {VARIANT[
+				choice.variant ?? 'secondary'
+			]} hover:opacity-90 active:opacity-80"
 		>
 			{choice.label}
 		</button>

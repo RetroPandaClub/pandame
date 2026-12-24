@@ -10,7 +10,7 @@
 
 	interface Props {
 		dispute: Dispute;
-		href?: string;
+		href: string;
 		/** The deal amount, signed from the caller's side; absent when the caller is not a party. */
 		amount?: bigint;
 		/** The deal's token, when the caller has the deal; the settlement token otherwise. */
@@ -23,7 +23,11 @@
 	let deadline = $derived(disputeDeadline(dispute, $i18n));
 </script>
 
-{#snippet body()}
+<a
+	{href}
+	data-tid="dispute-card"
+	class="bg-bg-elevated shadow-deal-card block overflow-hidden rounded-[10px] transition-shadow hover:shadow-md"
+>
 	<header
 		class="bg-danger text-default-inverse mx-[11px] mt-[11px] flex h-[24px] items-center justify-between rounded-[4px] px-[10px]"
 	>
@@ -55,21 +59,4 @@
 		</span>
 		<Countdown expiresAtNs={deadline.deadlineNs} />
 	</div>
-{/snippet}
-
-{#if href !== undefined}
-	<a
-		{href}
-		data-tid="dispute-card"
-		class="bg-bg-elevated shadow-deal-card block overflow-hidden rounded-[10px] transition-shadow hover:shadow-md"
-	>
-		{@render body()}
-	</a>
-{:else}
-	<article
-		data-tid="dispute-card"
-		class="bg-bg-elevated shadow-deal-card overflow-hidden rounded-[10px]"
-	>
-		{@render body()}
-	</article>
-{/if}
+</a>
