@@ -14,11 +14,12 @@
 		TRANSACTIONS_TAB_ROUTE
 	} from '$lib/constants/routes.constants';
 	import { userSignedIn } from '$lib/derived/user.derived';
+	import { TransactionsTabs, type TransactionsTabName } from '$lib/enums/transactions-tab';
 	import { i18n } from '$lib/stores/i18n.store';
 
 	type Mode = 'pay' | 'receive';
 	type Path = 'guided' | 'expert';
-	type SeeDeal = 'pending' | 'active' | 'disputed' | 'history';
+	type SeeDeal = TransactionsTabName | 'history';
 
 	// The chatbot is a single decision tree with two branches: Create
 	// (multi-step wizard ending in `/deals/new`) and See Deal (one-step
@@ -137,20 +138,20 @@
 					{
 						id: 'see-pending',
 						label: $i18n.home.choice_see_pending,
-						variant: seeDeal === 'pending' ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal('pending')
+						variant: seeDeal === TransactionsTabs.Pending ? 'primary' : 'secondary',
+						onclick: chooseSeeDeal(TransactionsTabs.Pending)
 					},
 					{
 						id: 'see-active',
 						label: $i18n.home.choice_see_active,
-						variant: seeDeal === 'active' ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal('active')
+						variant: seeDeal === TransactionsTabs.Active ? 'primary' : 'secondary',
+						onclick: chooseSeeDeal(TransactionsTabs.Active)
 					},
 					{
 						id: 'see-disputed',
 						label: $i18n.home.choice_see_disputed,
-						variant: seeDeal === 'disputed' ? 'primary' : 'secondary',
-						onclick: chooseSeeDeal('disputed')
+						variant: seeDeal === TransactionsTabs.Disputed ? 'primary' : 'secondary',
+						onclick: chooseSeeDeal(TransactionsTabs.Disputed)
 					},
 					{
 						id: 'see-history',
