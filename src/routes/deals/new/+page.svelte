@@ -36,6 +36,7 @@
 	import { isClaimableTip } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 	import { formatTokenAmount, msToNs, parseTokenAmount } from '$lib/utils/format.utils';
+	import { retryUntilLoaded } from '$lib/utils/retry.utils';
 
 	type Mode = 'pay' | 'receive';
 
@@ -92,17 +93,23 @@
 			return;
 		}
 
-		getFees()
-			.then((schedule) => (fees = schedule))
-			.catch((err: unknown) => console.error('getFees failed:', err));
+		return retryUntilLoaded({
+			name: 'the fee schedule',
+			load: getFees,
+			onload: (schedule) => (fees = schedule)
+		});
 	});
+
 	// The transfer fee belongs to the ledger, so it is read from it.
 	let transferFee = $state<bigint | undefined>(undefined);
-	$effect(() => {
-		ledgerFee({ token: SETTLEMENT_LEDGER })
-			.then((fee) => (transferFee = fee))
-			.catch((err: unknown) => console.error('ledgerFee failed:', err));
-	});
+	$effect(() =>
+		retryUntilLoaded({
+			name: 'the ledger fee',
+			load: () => ledgerFee({ token: SETTLEMENT_LEDGER }),
+			onload: (fee) => (transferFee = fee)
+		})
+	);
+
 	// What the creator pays depends on the side they take; fee lines show before an amount is typed.
 	let deposit = $derived.by(() => {
 		if (transferFee === undefined) {
@@ -150,6 +157,7 @@
 			createdDeal = funded;
 		} catch (err) {
 			error = friendlyActionError(err, $i18n, token);
+			console.error('Failed to create the deal:', err);
 		} finally {
 			progress = false;
 		}

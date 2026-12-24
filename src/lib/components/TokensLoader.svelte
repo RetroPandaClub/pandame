@@ -1,13 +1,17 @@
 <script lang="ts">
 	import { SUPPORTED_LEDGERS } from '$lib/constants/tokens.constants';
 	import { loadToken } from '$lib/services/balance.services';
+	import { retryUntilLoaded } from '$lib/utils/retry.utils';
 
-	// Public reads: loaded once at start, signed in or not.
+	// Public reads, signed in or not. No amount can be typed or shown without them.
 	$effect(() => {
-		for (const token of SUPPORTED_LEDGERS) {
-			loadToken({ token }).catch((err: unknown) =>
-				console.error(`Failed to load the token of ${token.ledgerCanisterId}:`, err)
-			);
-		}
+		const stops = SUPPORTED_LEDGERS.map((token) =>
+			retryUntilLoaded({
+				name: `the token of ${token.ledgerCanisterId}`,
+				load: () => loadToken({ token })
+			})
+		);
+
+		return () => stops.forEach((stop) => stop());
 	});
 </script>
