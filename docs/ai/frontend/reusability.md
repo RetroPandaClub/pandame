@@ -119,8 +119,9 @@ icon library.
 | `user.store`         | `userStore`: `User \| null \| undefined`                                                                                         |
 | `i18n.store`         | `i18n` (`$i18n.*`, `init`, `switchLang`), `I18nStore`                                                                            |
 | `clock.store`        | `clockStore`: current time in ns, ticking every second while subscribed; expiry gates read it                                    |
-| `deals.store`        | `dealsStore`: `set`, `upsert`, `remove`, `reset`                                                                                 |
-| `disputes.store`     | `disputesStore`: `set`, `upsert`, `remove`, `reset`                                                                              |
+| `list.store`         | `initListStore<T>()`: `set`, `upsert`, `reset` over a list with ids; `undefined` until loaded                                    |
+| `deals.store`        | `dealsStore`, a `ListStore<Deal>`                                                                                                |
+| `disputes.store`     | `disputesStore`, a `ListStore<Dispute>`                                                                                          |
 | `profile.store`      | `profileStore`: `set`, `reset`                                                                                                   |
 | `arbitrator.store`   | `arbitratorStore`: `set`, `reset` (`null` means not an arbitrator)                                                               |
 | `balance.store`      | `balanceStore` **(unused)**                                                                                                      |
