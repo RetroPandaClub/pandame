@@ -144,13 +144,13 @@ route / component
 - **Profile:** [`ensureProfile`](../../../src/lib/services/profile.services.ts)
   loads or seeds the profile (with a DiceBear avatar from `avatar.utils`).
   Writes echo `version` back; the canister rejects a stale version, so a
-  page that edits the profile re-reads it first.
+  page that edits the profile re-reads it first, with `loadProfile`.
 
 ## Auth
 
 - [`Auth.svelte:24`](../../../src/lib/components/Auth.svelte) calls `initAuth`
   once and subscribes with `watchAuth`; it also bootstraps `profileStore` via
-  `ensureProfile` after sign-in so header widgets have an avatar.
+  `loadProfile` after sign-in so header widgets have an avatar.
 - The `AuthClient` lives only in
   [`AuthClientProvider`](../../../src/lib/providers/auth-client.providers.ts)
   (`getInstance()`); never construct another.

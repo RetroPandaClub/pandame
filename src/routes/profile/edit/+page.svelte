@@ -9,11 +9,10 @@
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { userPrincipalText } from '$lib/derived/user.derived';
-	import { ensureProfile, updateProfile } from '$lib/services/profile.services';
+	import { loadProfile, updateProfile } from '$lib/services/profile.services';
 	import { i18n } from '$lib/stores/i18n.store';
 	import { profileStore } from '$lib/stores/profile.store';
 
-	let principalText = $derived($userPrincipalText);
 	let saveError: string | undefined = $state(undefined);
 
 	let profile = $derived($profileStore);
@@ -23,19 +22,7 @@
 	let surname = $state('');
 
 	$effect(() => {
-		const text = principalText;
-		if (text === undefined || text.length === 0) {
-			profileStore.reset();
-			return;
-		}
-		(async () => {
-			try {
-				const loaded = await ensureProfile(text);
-				profileStore.set(loaded);
-			} catch (err) {
-				console.error('Failed to ensure profile:', err);
-			}
-		})();
+		loadProfile($userPrincipalText);
 	});
 
 	$effect(() => {
