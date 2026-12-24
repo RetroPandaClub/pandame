@@ -110,7 +110,7 @@
 </script>
 
 <svelte:head>
-	<title>{$i18n.arbitrator.title} · {$i18n.layout.title}</title>
+	<title>{$i18n.arbitrator.subtitle} · {$i18n.layout.title}</title>
 </svelte:head>
 
 <AuthGuard />

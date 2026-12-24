@@ -206,7 +206,7 @@
 </script>
 
 <svelte:head>
-	<title>{$i18n.admin.title} · {$i18n.layout.title}</title>
+	<title>{$i18n.admin.subtitle} · {$i18n.layout.title}</title>
 </svelte:head>
 
 <AuthGuard />
