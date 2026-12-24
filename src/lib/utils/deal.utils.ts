@@ -163,7 +163,8 @@ export const dealToken = ({
 	...token
 });
 
-// From the caller's point of view: + when funds flow in, - when out.
+// + for the recipient, - for the payer: the way the deal moves the money when it
+// settles, whatever its status.
 export const signedAmount = (deal: Pick<Deal, 'amount'>, side: DealSide): bigint =>
 	side === 'payer' ? -deal.amount : deal.amount;
 
