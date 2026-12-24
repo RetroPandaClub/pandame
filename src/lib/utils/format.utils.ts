@@ -2,9 +2,9 @@ import { MILLISECOND_IN_NANOSECONDS } from '$lib/constants/app.constants';
 import type { Token } from '$lib/types/token';
 import { Principal } from '@icp-sdk/core/principal';
 
-export const formatTokenAmount = (amount_e8s: bigint, { decimals, symbol }: Token): string => {
-	const negative = amount_e8s < 0n;
-	const abs = negative ? -amount_e8s : amount_e8s;
+export const formatTokenAmount = (units: bigint, { decimals, symbol }: Token): string => {
+	const negative = units < 0n;
+	const abs = negative ? -units : units;
 
 	const factor = 10n ** BigInt(decimals);
 	const whole = abs / factor;

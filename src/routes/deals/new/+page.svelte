@@ -130,7 +130,7 @@
 		error = undefined;
 
 		try {
-			const { funded } = await createAndFundDeal({
+			const deal = await createAndFundDeal({
 				amount,
 				expires_at_ns: expiryNs,
 				...parties,
@@ -142,12 +142,12 @@
 			});
 
 			// Only a tip has a link to share; a two-party deal waits for consent on its page.
-			if (!isClaimableTip(funded, $clockStore)) {
-				await goto(DEAL_ROUTE(funded.id));
+			if (!isClaimableTip(deal, $clockStore)) {
+				await goto(DEAL_ROUTE(deal.id));
 				return;
 			}
 
-			createdDeal = funded;
+			createdDeal = deal;
 		} catch (err) {
 			error = friendlyActionError(err, $i18n, token);
 		} finally {

@@ -35,8 +35,6 @@ interface CreateDealRequest {
 	expiryPolicy?: ExpiryPolicyName;
 }
 
-const opt = <T>(value: T | undefined): [] | [T] => toNullable(value);
-
 // The canister refuses any policy on a tip with `ValidationError`.
 const expiryPolicyArg = ({
 	role,
@@ -54,16 +52,14 @@ const expiryPolicyArg = ({
  * the canister pulls only what it needs and the leftover expires with
  * the deal). A tip pulls only its amount.
  *
- * `{ created, funded }` is kept for call-site compatibility; for
- * two-party deals `funded` is the `Created` snapshot; it flips to
- * `Funded` when the counterparty consents.
+ * A tip comes back `Funded`; a two-party deal `Created`, until the
+ * counterparty consents.
  */
 export const createAndFundDeal = async (
 	request: CreateDealRequest
-): Promise<{ created: EscrowDid.DealView; funded: EscrowDid.DealView }> => {
+): Promise<EscrowDid.DealView> => {
 	const identity = await safeGetIdentityOnce();
 	const token = request.token ?? SETTLEMENT_LEDGER;
-	const ledger = createdLedger(token);
 	const role = inferCreateRole(request);
 
 	const ledgerFee = await ledgerApi.transactionFee({
@@ -76,7 +72,7 @@ export const createAndFundDeal = async (
 		ledgerCanisterId: token.ledgerCanisterId,
 		amount: await createApprovalAmount({ role, amount: request.amount, ledgerFee }),
 		spender: spenderAccount(),
-		expiresAt: request.expires_at_ns
+		expiresAtNs: request.expires_at_ns
 	});
 
 	const created = await escrowApi.createDeal({
@@ -84,19 +80,19 @@ export const createAndFundDeal = async (
 		params: {
 			amount: request.amount,
 			expires_at_ns: request.expires_at_ns,
-			title: opt(request.title),
-			note: opt(request.note),
-			recipient: opt(request.recipient),
-			payer: opt(request.payer),
-			asset: { Icrc: ledger },
-			panel_size: opt(request.panelSize),
+			title: toNullable(request.title),
+			note: toNullable(request.note),
+			recipient: toNullable(request.recipient),
+			payer: toNullable(request.payer),
+			asset: { Icrc: Principal.fromText(token.ledgerCanisterId) },
+			panel_size: toNullable(request.panelSize),
 			expiry_policy: expiryPolicyArg({ role, expiryPolicy: request.expiryPolicy })
 		}
 	});
 
 	reflectDeal(created);
 
-	return { created, funded: created };
+	return created;
 };
 
 /**
@@ -160,7 +156,7 @@ export const consentDeal = async ({ deal }: { deal: Deal }): Promise<EscrowDid.D
 				ledgerFee
 			}),
 			spender: spenderAccount(),
-			expiresAt: deal.expires_at_ns
+			expiresAtNs: deal.expires_at_ns
 		});
 	}
 
@@ -234,9 +230,6 @@ export const getReliability = async ({
 
 	return await escrowApi.getReliability({ identity, principal });
 };
-
-const createdLedger = (token?: TokenLedger): Principal =>
-	Principal.fromText((token ?? SETTLEMENT_LEDGER).ledgerCanisterId);
 
 // Canister calls `icrc2_transfer_from` with no spender subaccount, so
 // allowances must target the default subaccount.
@@ -372,18 +365,11 @@ const createApprovalAmount = async ({
 export const inferCreateRole = (
 	req: Pick<CreateDealRequest, 'recipient' | 'payer'>
 ): CreateRole => {
-	const hasRecipient = req.recipient !== undefined;
-	const hasPayer = req.payer !== undefined;
-	if (!hasRecipient && !hasPayer) {
-		return 'tip-create';
-	}
-	if (hasRecipient && !hasPayer) {
+	if (req.recipient !== undefined) {
 		return 'payer-create';
 	}
-	if (!hasRecipient && hasPayer) {
-		return 'recipient-create';
-	}
-	return 'payer-create';
+
+	return req.payer === undefined ? 'tip-create' : 'recipient-create';
 };
 
 // `undefined` means the caller has nothing to deposit (pure state

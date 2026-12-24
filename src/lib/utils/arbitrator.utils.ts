@@ -3,9 +3,7 @@ import type { Arbitrator, ArbitratorStatus } from '$lib/types/arbitrator';
 import { variantKey } from '$lib/utils/variant.utils';
 import { fromNullable } from '@dfinity/utils';
 
-export const arbitratorStatus = (
-	arbitrator: Pick<Arbitrator, 'status'> | { status: ArbitratorStatus }
-): ArbitratorStatusName =>
+export const arbitratorStatus = (arbitrator: Pick<Arbitrator, 'status'>): ArbitratorStatusName =>
 	variantKey<ArbitratorStatusName>(arbitrator.status as Record<ArbitratorStatusName, unknown>);
 
 const STATUS_BY_NAME: Record<ArbitratorStatusName, ArbitratorStatus> = {

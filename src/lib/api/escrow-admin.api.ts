@@ -23,19 +23,15 @@ export const listArbitrators = async ({
 	identity,
 	offset,
 	limit,
-	status,
-	minScore,
 	...queryParams
 }: {
 	identity: Identity;
 	offset?: bigint;
 	limit?: bigint;
-	status?: EscrowDid.ArbitratorStatus;
-	minScore?: number;
 } & QueryParams): Promise<EscrowDid.ArbitratorProfile[]> => {
 	const { listArbitrators } = await escrowAdminCanister({ identity });
 
-	return await listArbitrators({ offset, limit, status, minScore, ...queryParams });
+	return await listArbitrators({ offset, limit, ...queryParams });
 };
 
 export const deregisterArbitrator = async ({

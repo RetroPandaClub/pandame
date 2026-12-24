@@ -1,7 +1,7 @@
 import type { EscrowDid, EscrowService } from '$declarations';
 import { escrowServices, unwrap } from '$lib/canisters/escrow-services.canister';
 import type { CreateCanisterOptions } from '$lib/types/canister';
-import { Canister, type QueryParams } from '@dfinity/utils';
+import { Canister, fromNullable, toNullable, type QueryParams } from '@dfinity/utils';
 import type { Principal } from '@icp-sdk/core/principal';
 
 export class EscrowAdminCanister extends Canister<EscrowService> {
@@ -19,30 +19,24 @@ export class EscrowAdminCanister extends Canister<EscrowService> {
 	} & QueryParams): Promise<EscrowDid.ArbitratorProfile | undefined> => {
 		const { get_arbitrator } = this.caller(queryParams);
 
-		const result = await get_arbitrator(principal);
-
-		return result.length === 0 ? undefined : result[0];
+		return fromNullable(await get_arbitrator(principal));
 	};
 
 	listArbitrators = async ({
 		offset,
 		limit,
-		status,
-		minScore,
 		...queryParams
 	}: {
 		offset?: bigint;
 		limit?: bigint;
-		status?: EscrowDid.ArbitratorStatus;
-		minScore?: number;
 	} & QueryParams): Promise<EscrowDid.ArbitratorProfile[]> => {
 		const { list_arbitrators } = this.caller(queryParams);
 
 		return await list_arbitrators({
-			offset: offset === undefined ? [] : [offset],
-			limit: limit === undefined ? [] : [limit],
-			status: status === undefined ? [] : [status],
-			min_score: minScore === undefined ? [] : [minScore]
+			offset: toNullable(offset),
+			limit: toNullable(limit),
+			status: [],
+			min_score: []
 		});
 	};
 

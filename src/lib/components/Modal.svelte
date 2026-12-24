@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Backdrop from '$lib/components/Backdrop.svelte';
+	import CloseIcon from '$lib/components/icons/CloseIcon.svelte';
 	import { i18n } from '$lib/stores/i18n.store';
 
 	interface Props {
@@ -41,18 +42,7 @@
 						onclick={onclose}
 						class="hover:text-primary active:text-primary/80"
 					>
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							height="20"
-							width="20"
-							viewBox="0 -960 960 960"
-							fill="currentColor"
-							aria-hidden="true"
-						>
-							<path
-								d="m252-192-60-60 228-228-228-228 60-60 228 228 228-228 60 60-228 228 228 228-60 60-228-228-228 228Z"
-							/>
-						</svg>
+						<span class="flex h-[12px] w-[12px] items-center"><CloseIcon /></span>
 					</button>
 				</header>
 			{/if}
