@@ -203,16 +203,19 @@ describe('deal.services', () => {
 			);
 		});
 
-		it('should send no expiry policy on a tip, which the canister would refuse', async () => {
+		it('should send neither an expiry policy nor a panel on a tip', async () => {
 			await createAndFundDeal({
 				amount,
 				expires_at_ns: expiresAtNs,
 				token: ICP_LEDGER,
+				panelSize: 7,
 				expiryPolicy: 'RefundToPayer'
 			});
 
 			expect(escrowApi.createDeal).toHaveBeenCalledWith(
-				expect.objectContaining({ params: expect.objectContaining({ expiry_policy: [] }) })
+				expect.objectContaining({
+					params: expect.objectContaining({ expiry_policy: [], panel_size: [] })
+				})
 			);
 		});
 

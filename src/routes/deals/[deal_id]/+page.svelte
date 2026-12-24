@@ -236,32 +236,35 @@
 					{consentState(deal.recipient_consent).toLowerCase()}
 				</dd>
 			</div>
-			{#if payerSignature !== undefined}
-				<div class="flex items-baseline justify-between">
-					<dt class="text-body2 text-muted">{$i18n.detail.signature_payer}</dt>
-					<dd class="text-body2 text-default">{signatureLabel(payerSignature)}</dd>
-				</div>
-			{/if}
-			{#if recipientSignature !== undefined}
-				<div class="flex items-baseline justify-between">
-					<dt class="text-body2 text-muted">{$i18n.detail.signature_recipient}</dt>
-					<dd class="text-body2 text-default">{signatureLabel(recipientSignature)}</dd>
-				</div>
-			{/if}
 			<div class="flex items-baseline justify-between">
 				<dt class="text-body2 text-muted">{$i18n.deals.row.your_role}</dt>
 				<dd class="text-body2 text-default capitalize">{mySide}</dd>
 			</div>
-			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.detail.panel_size}</dt>
-				<dd class="text-body2 text-default">
-					{#if panelSize !== undefined}
-						{$i18n.detail.panel_size_value.replace('{n}', String(panelSize))}
-					{:else}
-						{$i18n.detail.panel_size_default}
-					{/if}
-				</dd>
-			</div>
+			<!-- A tip reserves nothing for a dispute: it cannot have one, and nobody signs it. -->
+			{#if deal.fees.dispute_reserve_per_party > 0n}
+				{#if payerSignature !== undefined}
+					<div class="flex items-baseline justify-between">
+						<dt class="text-body2 text-muted">{$i18n.detail.signature_payer}</dt>
+						<dd class="text-body2 text-default">{signatureLabel(payerSignature)}</dd>
+					</div>
+				{/if}
+				{#if recipientSignature !== undefined}
+					<div class="flex items-baseline justify-between">
+						<dt class="text-body2 text-muted">{$i18n.detail.signature_recipient}</dt>
+						<dd class="text-body2 text-default">{signatureLabel(recipientSignature)}</dd>
+					</div>
+				{/if}
+				<div class="flex items-baseline justify-between">
+					<dt class="text-body2 text-muted">{$i18n.detail.panel_size}</dt>
+					<dd class="text-body2 text-default">
+						{#if panelSize !== undefined}
+							{$i18n.detail.panel_size_value.replace('{n}', String(panelSize))}
+						{:else}
+							{$i18n.detail.panel_size_default}
+						{/if}
+					</dd>
+				</div>
+			{/if}
 		</div>
 
 		{#if waitingOnPayer}

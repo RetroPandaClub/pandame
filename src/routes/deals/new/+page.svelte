@@ -249,15 +249,16 @@
 			<TextInput id="expiry" type="datetime-local" bind:value={expiryLocal} />
 		</FormField>
 
-		<div class="flex flex-col gap-[12px]">
-			<span class="text-default text-label font-sans font-medium tracking-[-0.32px]">
-				{$i18n.create.votes_label}
-			</span>
-			<PanelSizePicker bind:value={panelSize} disabled={progress} />
-			<small class="text-muted text-body2">{$i18n.create.votes_panel_hint}</small>
-		</div>
-
+		<!-- A tip is never disputed and nobody consents to it. -->
 		{#if isBound}
+			<div class="motion-safe:animate-pop flex flex-col gap-[12px]">
+				<span class="text-default text-label font-sans font-medium tracking-[-0.32px]">
+					{$i18n.create.votes_label}
+				</span>
+				<PanelSizePicker bind:value={panelSize} disabled={progress} />
+				<small class="text-muted text-body2">{$i18n.create.votes_panel_hint}</small>
+			</div>
+
 			<div class="motion-safe:animate-pop">
 				<ExpiryPolicyPicker bind:value={expiryPolicy} disabled={progress} />
 			</div>
