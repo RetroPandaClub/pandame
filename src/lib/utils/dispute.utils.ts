@@ -23,7 +23,7 @@ export const disputePhase = (
 	variantKey<DisputePhaseName>(dispute.phase as Record<DisputePhaseName, unknown>);
 
 // The windows follow the clock, not only the stored phase: the canister moves a
-// dispute from Evidence to Voting on its next call, not at the deadline.
+// dispute from Evidence to Voting with the first vote, not at the deadline.
 type DisputeClock = Pick<Dispute, 'phase' | 'evidence_deadline_ns' | 'voting_deadline_ns'>;
 
 // The deadline that is live now: evidence first, then voting. A resolved dispute has none.
