@@ -6,10 +6,9 @@
 		alt?: string;
 		fallback?: string;
 		size?: Size;
-		ariaLabel?: string;
 	}
 
-	let { src, alt = '', fallback = '', size = 'md', ariaLabel }: Props = $props();
+	let { src, alt = '', fallback = '', size = 'md' }: Props = $props();
 
 	// Each named size matches a real avatar archetype:
 	//   sm: 32 px, status dot / inline thumbnail
@@ -37,7 +36,7 @@
 	class="border-border-soft bg-primary-light text-primary inline-flex items-center justify-center overflow-hidden rounded-full border font-bold {SIZE[
 		size
 	]}"
-	aria-label={ariaLabel ?? alt ?? fallback}
+	aria-label={alt}
 >
 	{#if src}
 		<img {src} {alt} class="h-full w-full object-cover" />

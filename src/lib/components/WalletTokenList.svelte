@@ -5,14 +5,6 @@
 	import { myBalance } from '$lib/services/balance.services';
 	import { i18n } from '$lib/stores/i18n.store';
 	import { tokensStore } from '$lib/stores/tokens.store';
-	import type { TokenLedger } from '$lib/types/token';
-
-	interface Props {
-		/** Ledgers to surface. Defaults to {@link SUPPORTED_LEDGERS} (one today). */
-		tokens?: readonly TokenLedger[];
-	}
-
-	let { tokens = SUPPORTED_LEDGERS }: Props = $props();
 
 	type RowState =
 		{ status: 'loading' } | { status: 'ready'; balance: bigint } | { status: 'error' };
@@ -21,7 +13,6 @@
 	let states = $state<Record<string, RowState>>({});
 
 	$effect(() => {
-		const list = tokens;
 		const signedIn = $userSignedIn;
 
 		if (!signedIn) {
@@ -33,12 +24,12 @@
 		let cancelled = false;
 
 		const next: Record<string, RowState> = {};
-		for (const token of list) {
+		for (const token of SUPPORTED_LEDGERS) {
 			next[token.ledgerCanisterId] = { status: 'loading' };
 		}
 		states = next;
 
-		for (const token of list) {
+		for (const token of SUPPORTED_LEDGERS) {
 			(async () => {
 				try {
 					const balance = await myBalance({ token });
@@ -69,7 +60,7 @@
 </script>
 
 <ul class="flex flex-col">
-	{#each tokens as token (token.ledgerCanisterId)}
+	{#each SUPPORTED_LEDGERS as token (token.ledgerCanisterId)}
 		{@const state = states[token.ledgerCanisterId]}
 		{@const described = $tokensStore[token.ledgerCanisterId]}
 		<li

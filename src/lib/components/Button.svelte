@@ -16,8 +16,6 @@
 		fullWidth?: boolean;
 		type?: 'button' | 'submit' | 'reset';
 		ariaLabel?: string;
-		leading?: Snippet;
-		trailing?: Snippet;
 	}
 
 	let {
@@ -29,9 +27,7 @@
 		size = 'md',
 		fullWidth = false,
 		type = 'button',
-		ariaLabel,
-		leading,
-		trailing
+		ariaLabel
 	}: Props = $props();
 
 	const VARIANT: Record<Variant, string> = {
@@ -68,13 +64,7 @@
 			class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
 			aria-hidden="true"
 		></span>
-	{:else if leading}
-		{@render leading()}
 	{/if}
 
 	{@render children()}
-
-	{#if trailing && !loading}
-		{@render trailing()}
-	{/if}
 </button>

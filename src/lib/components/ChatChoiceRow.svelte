@@ -1,5 +1,4 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import { i18n } from '$lib/stores/i18n.store';
 
 	type Variant = 'primary' | 'secondary';
@@ -14,9 +13,6 @@
 
 	interface Props {
 		choices: readonly Choice[];
-		ariaLabel?: string;
-		/** Optional snippet for an extra free-form CTA after the choices. */
-		extra?: Snippet;
 		/**
 		 * Wrap pills onto multiple rows instead of keeping them on a
 		 * single line. Used when the row carries more than two choices
@@ -27,7 +23,7 @@
 		wrap?: boolean;
 	}
 
-	let { choices, ariaLabel, extra, wrap = false }: Props = $props();
+	let { choices, wrap = false }: Props = $props();
 
 	// Reply pills pop in one after the other, like a bot finishing its sentence.
 	const POP_STAGGER_MS = 60;
@@ -52,7 +48,7 @@
 		? 'flex-wrap items-start gap-y-[12px]'
 		: 'flex-nowrap'}"
 	role="group"
-	aria-label={ariaLabel ?? $i18n.home.reply_choices_aria}
+	aria-label={$i18n.home.reply_choices_aria}
 >
 	{#each choices as choice, i (choice.id)}
 		<button
@@ -69,8 +65,4 @@
 			{choice.label}
 		</button>
 	{/each}
-
-	{#if extra}
-		{@render extra()}
-	{/if}
 </div>

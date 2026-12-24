@@ -11,7 +11,6 @@
 		placeholder?: string;
 		editable?: boolean;
 		onsave?: (next: string) => void | Promise<void>;
-		ariaLabel?: string;
 	}
 
 	let {
@@ -20,8 +19,7 @@
 		value = $bindable(''),
 		placeholder = '',
 		editable = true,
-		onsave = () => {},
-		ariaLabel
+		onsave = () => {}
 	}: Props = $props();
 
 	let editing = $state(false);
@@ -69,7 +67,7 @@
   the click. `editable={false}` disables the click target and hides
   the pencil, used for read-only rows.
 -->
-<div class="flex items-center justify-between" role="group" aria-label={ariaLabel ?? label}>
+<div class="flex items-center justify-between" role="group" aria-label={label}>
 	<label
 		class="text-default font-serif-ui text-[16px] leading-[24px] font-medium tracking-[-0.32px]"
 		for={id}

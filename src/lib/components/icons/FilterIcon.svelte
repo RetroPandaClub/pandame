@@ -1,24 +1,9 @@
-<script lang="ts">
-	interface Props {
-		ariaLabel?: string;
-	}
-
-	let { ariaLabel }: Props = $props();
-</script>
-
 <!--
   Funnel + horizontal-lines filter glyph (used by FilterChip).
   All paths fill with `currentColor` so the parent button drives
   the colour.
 -->
-<svg
-	class="h-full w-full"
-	viewBox="0 0 21 18"
-	fill="currentColor"
-	role="img"
-	aria-label={ariaLabel}
-	aria-hidden={ariaLabel === undefined ? true : undefined}
->
+<svg class="h-full w-full" viewBox="0 0 21 18" fill="currentColor" aria-hidden="true">
 	<path
 		d="M9.03692 17.9982C8.94994 17.9982 8.8621 17.9818 8.77856 17.9483C8.51849 17.8423 8.34885 17.59 8.34885 17.3093V10.1729L0.178297 1.15138C-0.00426716 0.949005 -0.0516388 0.65879 0.0594579 0.409917C0.169686 0.160184 0.41684 0 0.688971 0H8.42038C8.80102 0 9.1093 0.308286 9.1093 0.688926C9.1093 1.06957 8.80102 1.37785 8.42038 1.37785H2.24253L9.54867 9.44523C9.6632 9.57182 9.72693 9.73716 9.72693 9.90768V15.612L10.942 14.3616V9.90859C10.942 9.52795 11.2503 9.21966 11.6309 9.21966C12.0116 9.21966 12.3199 9.52795 12.3199 9.90859V14.6416C12.3199 14.8207 12.2501 14.9929 12.1253 15.1221L9.53224 17.7916C9.39962 17.9277 9.2205 18 9.03794 18L9.03692 17.9982Z"
 	/>

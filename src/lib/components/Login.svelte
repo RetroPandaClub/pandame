@@ -5,7 +5,6 @@
 
 	interface Props {
 		fullWidth?: boolean;
-		size?: 'sm' | 'md' | 'lg';
 		/**
 		 * Override the default `Sign in` label, e.g. the welcome screen
 		 * uses `Connect` since the user hasn't yet been told what
@@ -14,7 +13,7 @@
 		label?: string;
 	}
 
-	let { fullWidth = false, size = 'md', label }: Props = $props();
+	let { fullWidth = false, label }: Props = $props();
 
 	let progress = $state(false);
 
@@ -32,6 +31,6 @@
 	};
 </script>
 
-<Button onclick={login} loading={progress} {fullWidth} {size}>
+<Button onclick={login} loading={progress} {fullWidth}>
 	{resolvedLabel}
 </Button>

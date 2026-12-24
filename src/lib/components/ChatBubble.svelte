@@ -7,10 +7,9 @@
 	interface Props {
 		side?: Side;
 		children: Snippet;
-		ariaLabel?: string;
 	}
 
-	let { side = 'bot', children, ariaLabel }: Props = $props();
+	let { side = 'bot', children }: Props = $props();
 </script>
 
 <!--
@@ -23,8 +22,6 @@
 	class="flex w-full items-end gap-[18px] {side === 'bot'
 		? 'justify-start'
 		: 'flex-row-reverse justify-start'}"
-	role={ariaLabel !== undefined ? 'group' : undefined}
-	aria-label={ariaLabel}
 >
 	{#if side === 'bot'}
 		<PandaBotAvatar size="md" />

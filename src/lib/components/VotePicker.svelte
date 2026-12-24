@@ -6,23 +6,15 @@
 	interface Props {
 		value: VoteName | undefined;
 		ariaLabel: string;
-		onchange?: (next: VoteName) => void;
 		/**
 		 * The `withdraw_dispute` boundary rejects `Abstain` proposals
 		 * (parties must agree on a verdict, not on "no opinion").
 		 * Hide it from the picker when the picker drives a withdraw flow.
 		 */
 		excludeAbstain?: boolean;
-		disabled?: boolean;
 	}
 
-	let {
-		value = $bindable(undefined),
-		ariaLabel,
-		onchange = () => {},
-		excludeAbstain = false,
-		disabled = false
-	}: Props = $props();
+	let { value = $bindable(undefined), ariaLabel, excludeAbstain = false }: Props = $props();
 
 	interface Option {
 		id: VoteName;
@@ -53,4 +45,4 @@
 	});
 </script>
 
-<RadioCardGroup bind:value {options} {ariaLabel} {onchange} {disabled} />
+<RadioCardGroup bind:value {options} {ariaLabel} />

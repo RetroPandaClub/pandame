@@ -3,10 +3,9 @@
 
 	interface Props {
 		size?: Size;
-		ariaLabel?: string;
 	}
 
-	let { size = 'lg', ariaLabel = 'PandaMe' }: Props = $props();
+	let { size = 'lg' }: Props = $props();
 
 	const SIZE: Record<Size, string> = {
 		sm: 'h-12 w-12',
@@ -20,7 +19,7 @@
 	class="bg-primary-light/55 relative inline-flex items-center justify-center rounded-2xl {SIZE[
 		size
 	]}"
-	aria-label={ariaLabel}
+	aria-label="PandaMe"
 >
 	<img src="/brand/panda.png" alt="" aria-hidden="true" class="h-full w-full object-contain p-2" />
 </figure>
