@@ -157,6 +157,7 @@
 			createdDeal = funded;
 		} catch (err) {
 			error = friendlyActionError(err, $i18n, token);
+			console.error('Failed to create the deal:', err);
 		} finally {
 			progress = false;
 		}
