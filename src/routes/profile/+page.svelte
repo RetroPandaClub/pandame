@@ -168,10 +168,7 @@
 	{/if}
 
 	<nav class="flex flex-col gap-[18px]" aria-label={$i18n.profile.title}>
-		<a
-			href={PROFILE_EDIT_ROUTE}
-			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
-		>
+		<a href={PROFILE_EDIT_ROUTE} class={ROW}>
 			<span class="flex items-center gap-[14px]">
 				<span class="text-primary-stroke flex h-[20px] w-[20px] items-center"><PencilIcon /></span>
 				{$i18n.profile.section_edit}
@@ -179,41 +176,25 @@
 			{@render chevron()}
 		</a>
 
-		<a
-			href={PROFILE_WALLET_ROUTE}
-			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
-		>
+		<a href={PROFILE_WALLET_ROUTE} class={ROW}>
 			{@render row($i18n.profile.wallet_action)}
 		</a>
 
-		<a
-			href={HISTORY_ROUTE}
-			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
-		>
+		<a href={HISTORY_ROUTE} class={ROW}>
 			{@render row($i18n.profile.history_action)}
 		</a>
 
 		{#if $isArbitrator}
-			<a
-				href={PROFILE_ARBITRATOR_ROUTE}
-				class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
-			>
+			<a href={PROFILE_ARBITRATOR_ROUTE} class={ROW}>
 				{@render row($i18n.profile.arbitrator_action)}
 			</a>
 		{/if}
 
-		<a
-			href={PROFILE_ADMIN_ROUTE}
-			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
-		>
+		<a href={PROFILE_ADMIN_ROUTE} class={ROW}>
 			{@render row($i18n.profile.admin_action)}
 		</a>
 
-		<button
-			type="button"
-			onclick={() => (logoutOpen = true)}
-			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
-		>
+		<button type="button" onclick={() => (logoutOpen = true)} class={ROW}>
 			{@render row($i18n.core.text.sign_out)}
 		</button>
 	</nav>
