@@ -135,7 +135,7 @@
 	};
 
 	const pickDefault = () => {
-		onpickeddefault();
+		onpickeddefault?.();
 	};
 
 	const handleLibrary = (event: Event) => {
