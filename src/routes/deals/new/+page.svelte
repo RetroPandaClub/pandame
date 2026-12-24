@@ -22,7 +22,7 @@
 	import { DEAL_ROUTE, dealModeOf, HISTORY_ROUTE } from '$lib/constants/routes.constants';
 	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 	import { settlementToken } from '$lib/derived/tokens.derived';
-	import type { DealMode } from '$lib/enums/deal-mode';
+	import { DealModes, type DealMode } from '$lib/enums/deal-mode';
 	import { EXPIRY_POLICY_DEFAULT, type ExpiryPolicyName } from '$lib/enums/expiry-policy';
 	import { ledgerFee } from '$lib/services/balance.services';
 	import {
@@ -65,8 +65,8 @@
 	let counterparty = $derived(parsePrincipal(counterpartyText));
 	// Pay binds the counterparty as recipient, Receive as payer.
 	let parties = $derived({
-		recipient: mode === 'pay' ? counterparty : undefined,
-		payer: mode === 'receive' ? counterparty : undefined
+		recipient: mode === DealModes.Pay ? counterparty : undefined,
+		payer: mode === DealModes.Receive ? counterparty : undefined
 	});
 	let role = $derived(inferCreateRole(parties));
 	let expiryMs = $derived(Date.parse(expiryLocal));
@@ -198,8 +198,8 @@
 		bind:value={mode}
 		ariaLabel={$i18n.create.mode_aria}
 		tabs={[
-			{ id: 'pay', label: $i18n.create.mode_pay },
-			{ id: 'receive', label: $i18n.create.mode_receive }
+			{ id: DealModes.Pay, label: $i18n.create.mode_pay },
+			{ id: DealModes.Receive, label: $i18n.create.mode_receive }
 		]}
 	/>
 </BrandHeader>
@@ -213,7 +213,9 @@
 		}}
 	>
 		<FormField
-			label={mode === 'pay' ? $i18n.create.recipient_wallet_label : $i18n.create.payer_wallet_label}
+			label={mode === DealModes.Pay
+				? $i18n.create.recipient_wallet_label
+				: $i18n.create.payer_wallet_label}
 			htmlFor="counterparty"
 		>
 			<TextInput id="counterparty" bind:value={counterpartyText} placeholder="abcde-12345-…" />

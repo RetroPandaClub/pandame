@@ -139,7 +139,7 @@ icon library.
 | `app.constants`       | `REPLICA_HOST`, `ZERO`, `*_IN_MS` and `*_IN_NANOSECONDS` scales, `II_MAX_TIME_TO_LIVE_NS`, `II_WINDOW_FEATURES`                                                                                 |
 | `canisters.constants` | `ESCROW_CANISTER_ID` (env override `VITE_ESCROW_CANISTER_ID`), `profilesCanisterId()` (from the mapping or `VITE_PROFILES_CANISTER_ID`), `ICP_LEDGER_CANISTER_ID`, `TESTICP_LEDGER_CANISTER_ID` |
 | `tokens.constants`    | `ICP_LEDGER`, `TESTICP_LEDGER`, `SETTLEMENT_LEDGER`, `SUPPORTED_LEDGERS`: ledger canister ids only                                                                                              |
-| `routes.constants`    | every path but `/` (`DEAL_ROUTE`, `HISTORY_ROUTE`, …), `CLAIM_ROUTE`, `SHARE_URL`                                                                                                               |
+| `routes.constants`    | every path but `/` (`DEAL_ROUTE`, `HISTORY_ROUTE`, …), `CLAIM_ROUTE`, `SHARE_URL`; `dealModeOf` reads the side of a new deal back from its link                                                 |
 | `dispute.constants`   | `PANEL_SIZE_FAST`, `PANEL_SIZE_FAIR`, `PANEL_SIZE_SLOW`, `PANEL_SIZE_DEFAULT`                                                                                                                   |
 
 Canister IDs for deployed canisters are in
@@ -150,6 +150,7 @@ Canister IDs for deployed canisters are in
 
 | Module             | Exports                                                                                                                                           |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deal-mode`        | `DealModes`, `DealMode`: whether the creator of a deal pays or receives                                                                           |
 | `deal-status`      | `DealStatuses`, `DealStatusName`, `TERMINAL_DEAL_STATUSES`, `SETTLED_DEAL_STATUSES`, `REFUNDED_DEAL_STATUSES`, `ConsentStates`, `SignatureStates` |
 | `expiry-policy`    | `ExpiryPolicies`, `ExpiryPolicyName`, `EXPIRY_POLICY_DEFAULT` (the canister's default), `EXPIRY_POLICIES` (display order)                         |
 | `dispute`          | `DisputePhases`, `Votes`, `WITHDRAW_VOTES` **(unused)**, `DisputeOutcomes` and their `*Name` types                                                |
