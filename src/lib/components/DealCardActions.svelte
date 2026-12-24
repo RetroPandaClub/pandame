@@ -22,6 +22,7 @@
 		signatureOf
 	} from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
+	import { emit } from '$lib/utils/events.utils';
 
 	interface Props {
 		deal: Deal;
@@ -46,6 +47,8 @@
 		try {
 			await action();
 		} catch (err) {
+			// The deal may have moved on, or the canister kept part of the action: read it again.
+			emit({ message: 'pandameReloadDeals' });
 			error = friendlyActionError(err, $i18n, $settlementToken);
 			console.error('Deal card action failed:', err);
 		} finally {
