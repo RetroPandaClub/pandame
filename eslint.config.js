@@ -46,7 +46,6 @@ export default tseslint.config(
 		rules: {
 			'@typescript-eslint/consistent-type-definitions': 'error',
 			'@typescript-eslint/no-inferrable-types': 'error',
-			// '@typescript-eslint/no-unnecessary-type-assertion': 'error',
 			'@typescript-eslint/no-unused-vars': [
 				'warn',
 				{
@@ -55,8 +54,6 @@ export default tseslint.config(
 					caughtErrorsIgnorePattern: '^_'
 				}
 			],
-			// '@typescript-eslint/prefer-nullish-coalescing': 'error',
-			// '@typescript-eslint/prefer-reduce-type-parameter': 'error',
 			'arrow-body-style': ['warn', 'as-needed'],
 			curly: 'error',
 			'no-console': ['error', { allow: ['error', 'warn'] }],
@@ -83,8 +80,7 @@ export default tseslint.config(
 	{
 		files: ['**/*.svelte', '*.svelte'],
 		rules: {
-			'import-x/order': ['error', { alphabetize: { order: 'asc' } }],
-			'import-x/no-duplicates': ['error', { 'prefer-inline': true }]
+			'import-x/order': ['error', { alphabetize: { order: 'asc' } }]
 		}
 	},
 	{
