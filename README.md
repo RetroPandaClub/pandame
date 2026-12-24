@@ -4,13 +4,12 @@ PandaMe is a SvelteKit frontend for the standalone **Escrow** Rust
 canister at
 [`AntonioVentilii/escrow`](https://github.com/AntonioVentilii/escrow)
 (checked out locally as `../escrow/`; mainnet
-`umxj5-niaaa-aaaae-af2sq-cai`). It lets a payer lock funds against a
-known recipient, share a tip link to anyone via QR / URL, and reclaim
-unclaimed deals after expiry — all from a single Internet Identity
-session. The UI is a mobile-first
-"phone frame" (max-width 420 px, centred on tablet / desktop) wired to
-a purple-and-green design system that's CSS-variable-themed and ready
-to flip to dark mode in one file.
+`umxj5-niaaa-aaaae-af2sq-cai`). A payer locks funds for a known
+counterparty, or shares a tip link that anyone can claim, and can reclaim
+a tip that expires unclaimed. When the two parties of a deal
+disagree, a panel of arbitrators decides. Everything runs from one Internet
+Identity session. The UI is a mobile-first "phone frame" (at most 420 px
+wide, centred on tablet and desktop).
 
 ## 📖 Project Guidelines & AI Agent Docs
 
@@ -30,40 +29,33 @@ entry point:
 
 ## ⚙️ What's inside
 
-- **History dashboard** (`/`): logged-out shows a connect-wallet
-  welcome screen; logged-in lists every deal the caller is on, with
-  filter chips (All / Active / Settled / Refunded / Cancelled) and a
-  raised "Create" button in the bottom nav.
-- **Create deal flow** (`/deals/new`): full-screen Pay/Receive tabs
-  for amount, currency (ICP today), counterparty principal, expiry,
-  plus a stubbed dispute-jury picker. Triggers
-  `create_deal → icrc2_approve(amount + fee) → fund_deal` end-to-end.
-- **Deal detail** (`/deals/[deal_id]`): live amount, countdown to
-  expiry, counterparty + consent state, lifecycle action bar
-  (Consent / Reject / Cancel / Accept / Reclaim).
-- **Tip / share-link flow**: deals without a bound recipient generate
-  a cryptographic claim code; the post-create modal renders a QR + a
-  copyable URL pointing at `/claim/{deal_id}?code={claim_code}`.
-- **Public claim page** (`/claim/[deal_id]`): previews the deal via
-  `get_claimable_deal`, prompts II sign-in if needed, then runs
-  `accept_deal` to release funds.
-- **Profile** (`/profile`, `/profile/edit`): editable user metadata
-  (username / name / address / email) persisted in a satellite datastore
-  collection (`profiles`), plus a reliability summary read from the
-  escrow canister. `/profile/arbitrator` and `/profile/admin` ship
-  as visual stubs for v2.
-- **Dispute mockup** (`/deals/[deal_id]/dispute`): visual preview of
-  the v2 dispute flow (disabled inputs + warning banner) — the
-  canister has no `Disputed` state yet (see
-  [`AntonioVentilii/escrow#future-expansion`](https://github.com/AntonioVentilii/escrow/blob/main/src/escrow/README.md#future-expansion)).
-- **ICP balance**: the header pill reads the caller's ICP balance
-  from the NNS ledger (`ryjl3-tyaaa-aaaaa-aaaba-cai`).
-- **Authentication**: Internet Identity via `@icp-sdk/auth`.
-- **Theming**: every brand colour resolves through CSS variables, so
-  a dark theme is a single-file change in
-  [`src/app.css`](./src/app.css). Today only the `light` theme ships.
-- **i18n scaffolding**: typed dictionary generated from
-  `src/lib/i18n/*.json` via `npm run i18n`.
+- **Home** (`/`): a welcome screen when signed out, and a chat that leads to
+  creating or finding a deal when signed in.
+- **Create a deal** (`/deals/new`): Pay or Receive, counterparty, amount,
+  expiry, size of the arbitration panel and what happens at expiry, with a
+  summary of the deposit. The app approves it on the ledger
+  (`icrc2_approve`), then `create_deal` pulls it.
+- **Transactions** (`/transactions`): Pending, Active and Disputed tabs with
+  the actions each deal is waiting for. **History** (`/history`) lists every
+  deal with a filter.
+- **Deal** (`/deals/[deal_id]`): amount, deadlines, consents, signatures and
+  the actions open to the viewer.
+- **Dispute** (`/deals/[deal_id]/dispute`): open a dispute, submit evidence,
+  agree on an outcome, vote as an arbitrator, finalize.
+- **Tips**: a deal without a recipient gets a claim code. The app shows it as
+  a QR code and a link to `/claim/{deal_id}?code={claim_code}`, where the
+  recipient claims it with `accept_deal` after signing in.
+- **Profile** (`/profile`): username, name, surname and avatar, stored in the
+  profiles canister of this repository ([`src/profiles/`](./src/profiles/)).
+  `/profile/wallet` shows the balance, `/profile/arbitrator` the arbitrator's
+  record and disputes, `/profile/admin` the controller-only tools.
+- **Settlement token**: ICP under `npm run dev`, and TESTICP, a test token
+  with a faucet, in every deployed build. Its symbol, decimals and fee are
+  read from the ledger.
+- **Theming**: colours are CSS variables in [`src/app.css`](./src/app.css).
+  Only the light theme ships today.
+- **i18n**: typed keys generated from `src/lib/i18n/en.json` with
+  `npm run i18n`. English is the only language today.
 
 ## 🛠️ Technology Stack
 
@@ -76,14 +68,12 @@ entry point:
   `[data-theme]` so dark mode is a one-file swap.
 - **Auth**: [Internet Identity](https://id.ai/) via
   [`@icp-sdk/auth`](https://www.npmjs.com/package/@icp-sdk/auth).
-- **IC client**: [`@dfinity/agent`](https://github.com/dfinity/agent-js),
-  [`@icp-sdk/canisters`](https://github.com/dfinity/icp-sdk-canisters)
-  (ICRC-1 / -2 ledger), [`@icp-sdk/core`](https://github.com/dfinity/icp-sdk),
-  [`@dfinity/utils`](https://github.com/dfinity/ic-js).
-- **Bindings**: [`@icp-sdk/bindgen`](https://github.com/dfinity/icp-sdk-bindgen)
-  (driven by `npm run did`).
-- **E2E**: [Playwright](https://playwright.dev/) (multi-device
-  snapshots).
+- **IC client**: [`@icp-sdk/core`](https://github.com/dfinity/icp-js-core),
+  [`@icp-sdk/canisters`](https://github.com/dfinity/icp-js-canisters)
+  (ICRC-1 and ICRC-2 ledgers) and `@dfinity/utils`.
+- **Bindings**: `@icp-sdk/bindgen`, driven by `npm run did`.
+- **E2E**: [Playwright](https://playwright.dev/) on desktop, mobile and
+  tablet browsers.
 - **Unit tests**: [Vitest](https://vitest.dev/) + jsdom.
 - **QR rendering**: [`qrcode`](https://www.npmjs.com/package/qrcode).
 
@@ -91,29 +81,15 @@ entry point:
 
 ```
 src/
-├── app.{css,html,d.ts}     Theme tokens, base HTML, ambient types
-├── custom-events.d.ts      Custom DOM events typing
-├── routes/                 SvelteKit shell — multiple mobile-first routes:
-│                             /, /claim/[id], /deals/{new,[id],[id]/dispute},
-│                             /profile/{,,edit,arbitrator,admin}, /send
-├── declarations/           Generated Candid bindings (`npm run did`)
-└── lib/
-    ├── actors/             Shared agent / actor manager
-    ├── api/                Identity-passing facades (`*.api.ts`)
-    ├── canisters/          `Canister<S>` wrappers (`*.canister.ts`)
-    ├── components/         Svelte components (Button, BrandHeader, DealCard,
-    │                         AppBottomNav, ShareLinkModal, …) +
-    │                         components/icons/ (single-path SVGs)
-    ├── constants/          App-wide constants & lookup tables
-    ├── derived/            Derived stores
-    ├── enums/              const-object enums
-    ├── env/                Vite env wrappers
-    ├── i18n/               Translation dictionaries (one JSON per locale)
-    ├── services/           Side-effectful orchestration (deal / balance / profile / identity)
-    ├── stores/             Writable / readable Svelte stores
-    ├── types/              TS interfaces / types (incl. generated `i18n.d.ts`)
-    └── utils/              Pure helpers (`*.utils.ts` + colocated `.spec.ts`)
+├── routes/          SvelteKit pages
+├── lib/             App code, one folder per layer
+├── declarations/    Generated Candid bindings
+├── profiles/        The profiles canister (Rust)
+└── app.css          Theme tokens
 ```
+
+Every folder, and where new code goes, is in
+[`docs/ai/frontend/structure.md`](./docs/ai/frontend/structure.md).
 
 Path aliases (declared in the `kit` options of [`vite.config.ts`](./vite.config.ts),
 which SvelteKit passes to Vite and TypeScript):
@@ -127,13 +103,13 @@ which SvelteKit passes to Vite and TypeScript):
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) — version pinned in
+- [Node.js](https://nodejs.org/), at the version pinned in
   [`.node-version`](./.node-version).
-- A Rust toolchain (`rustup target add wasm32-unknown-unknown`) — for the
+- A Rust toolchain (`rustup target add wasm32-unknown-unknown`), for the
   profiles canister, and for building the upstream escrow canister into a
   local network.
 - The [`dfx`](https://internetcomputer.org/docs/current/developer-docs/setup/install/)
-  CLI — required only the first time you set up a local network, to deploy
+  CLI, required only the first time you set up a local network, to deploy
   the upstream escrow canister into it. See
   [`.agents/workflows/deployment.md`](./.agents/workflows/deployment.md).
 
@@ -142,7 +118,7 @@ which SvelteKit passes to Vite and TypeScript):
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/AntonioVentilii/pandame.git
+   git clone https://github.com/RetroPandaClub/pandame.git
    cd pandame
    ```
 
@@ -152,68 +128,29 @@ which SvelteKit passes to Vite and TypeScript):
    npm install
    ```
 
-3. (Optional) regenerate Candid bindings against the latest upstream
-   `escrow.did`:
-
-   ```bash
-   npm run did
-   ```
-
 ### Local development
 
-The Juno emulator is a **fully self-contained local IC replica** — it
-does not proxy calls to mainnet. Internet Identity, the ICP ledger and
-the satellite that hosts pandame's `profiles` datastore all run inside
-the local Docker container. The escrow Rust canister is **not**
-pre-installed there, so a working local setup needs the upstream
-[`../escrow/`](https://github.com/AntonioVentilii/escrow) repo built and deployed into the same local
-replica.
+The local network is a self-contained replica started by `icp`; it does not
+reach mainnet. The escrow canister is not part of it, so the first setup also
+builds it from [`../escrow/`](https://github.com/AntonioVentilii/escrow).
 
-1. **Start the local network:**
+```bash
+npx icp network start -d   # the local network, on port 5987
+npm run dev:setup          # first run: build and deploy the escrow canister
+npm run deploy:local       # deploy the frontend and the profiles canister
+npm run dev                # the app on http://localhost:5173
+```
 
-   ```bash
-   npx icp network start -d
-   ```
+`dev:setup` writes the escrow canister ID to `.env.local`. The ID of the
+profiles canister is printed by `deploy:local`: add it there as
+`VITE_PROFILES_CANISTER_ID`. The dev server reads it from there; the copy
+deployed on the local network was built without it, so run `deploy:local`
+again if you want to use that one. The full runbook, test tokens and
+troubleshooting included, is
+[`.agents/workflows/deployment.md`](./.agents/workflows/deployment.md).
 
-   The IC HTTP gateway is exposed on `http://127.0.0.1:5987`.
-
-2. **Deploy this project's canisters into the local network:**
-
-   ```bash
-   npm run deploy:local
-   ```
-
-   Copy the printed `profiles` canister ID into `.env.local` as
-   `VITE_PROFILES_CANISTER_ID` — a fresh network assigns a new one each time,
-   and the app refuses to start without it rather than calling the wrong
-   canister.
-
-3. **First run only — deploy the escrow canister into the local
-   network.** Pandame's [`dfx.json`](./dfx.json) points `dfx` at the same
-   gateway (`--network local`) so the escrow wasm built from
-   `../escrow/` lands inside the same replica the dashboard talks to:
-
-   ```bash
-   npm run dev:setup
-   ```
-
-   The script prints the assigned local canister ID; copy it into a
-   `.env.local` at the repo root as `VITE_ESCROW_CANISTER_ID=<id>`.
-
-4. **Start the dev server** in a new terminal:
-
-   ```bash
-   npm run dev
-   ```
-
-   The app boots at <http://localhost:5173>. Vite proxies `/api/*` to the
-   local gateway, so the agent in the browser reaches the replica via the same
-   origin as the dev server. User profiles come from the profiles canister,
-   whose source is in [`src/profiles/`](./src/profiles/).
-
-> Don't run `dfx start`. Pandame's `dfx.json` targets the same port 5987 as
-> the icp local network — running a separate replica on port 4943 will collide
-> and confuse you.
+> Don't run `dfx start`: a second replica breaks the `/api` proxy. `dfx` is
+> only used to deploy the escrow canister into the local network.
 
 ### Quality gates
 
@@ -253,8 +190,7 @@ npm run e2e       # playwright
 
 Routine releases publish the frontend with `npm run deploy:assets` (`icp sync`)
 and upgrade the profiles canister with `npm run deploy:profiles`. The frontend
-is the asset canister `wqhtf-fqaaa-aaaal-amssq-cai` (Juno's satellite until
-2026-11-02); profiles live in `uoa62-6aaaa-aaaai-aye4q-cai`. IDs are mapped in
+is the asset canister `wqhtf-fqaaa-aaaal-amssq-cai`; profiles live in `uoa62-6aaaa-aaaai-aye4q-cai`. IDs are mapped in
 [`.icp/data/mappings/ic.ids.json`](./.icp/data/mappings/ic.ids.json), which is
 committed on purpose. See
 [`.agents/workflows/deployment.md`](./.agents/workflows/deployment.md)
@@ -266,11 +202,10 @@ and deploys it with `deploy.yml`.
 
 ## ✨ Links & Resources
 
-- [Escrow canister docs](https://github.com/AntonioVentilii/escrow/blob/main/src/escrow/README.md)
-  — deal lifecycle, ICRC-7 NFT views, scaling roadmap.
-- [Tip flow walkthrough](https://github.com/AntonioVentilii/escrow/blob/main/TIPS.md) — sequence diagrams for
+- [Escrow canister docs](https://github.com/AntonioVentilii/escrow/blob/main/src/escrow/README.md):
+  deal lifecycle, ICRC-7 NFT views, scaling roadmap.
+- [Tip flow walkthrough](https://github.com/AntonioVentilii/escrow/blob/main/TIPS.md): sequence diagrams for
   the share-link flow.
-- [Juno documentation](https://juno.build)
 - [SvelteKit documentation](https://kit.svelte.dev/)
 - [Tailwind CSS documentation](https://tailwindcss.com/)
 - Discuss on [Discord](https://discord.gg/wHZ57Z2RAG) or
