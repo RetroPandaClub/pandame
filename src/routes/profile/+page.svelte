@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Principal } from '@icp-sdk/core/principal';
-	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import Avatar from '$lib/components/Avatar.svelte';
@@ -157,11 +156,8 @@
 	{/if}
 
 	<nav class="flex flex-col gap-[18px]" aria-label={$i18n.profile.title}>
-		<button
-			type="button"
-			onclick={async () => {
-				await goto(PROFILE_EDIT_ROUTE);
-			}}
+		<a
+			href={PROFILE_EDIT_ROUTE}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
 			<span class="flex items-center gap-[14px]">
@@ -169,53 +165,41 @@
 				{$i18n.profile.section_edit}
 			</span>
 			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
-		</button>
+		</a>
 
-		<button
-			type="button"
-			onclick={async () => {
-				await goto(PROFILE_WALLET_ROUTE);
-			}}
+		<a
+			href={PROFILE_WALLET_ROUTE}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
 			<span>{$i18n.profile.wallet_action}</span>
 			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
-		</button>
+		</a>
 
-		<button
-			type="button"
-			onclick={async () => {
-				await goto(HISTORY_ROUTE);
-			}}
+		<a
+			href={HISTORY_ROUTE}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
 			<span>{$i18n.profile.history_action}</span>
 			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
-		</button>
+		</a>
 
 		{#if $isArbitrator}
-			<button
-				type="button"
-				onclick={async () => {
-					await goto(PROFILE_ARBITRATOR_ROUTE);
-				}}
+			<a
+				href={PROFILE_ARBITRATOR_ROUTE}
 				class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 			>
 				<span>{$i18n.profile.arbitrator_action}</span>
 				<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
-			</button>
+			</a>
 		{/if}
 
-		<button
-			type="button"
-			onclick={async () => {
-				await goto(PROFILE_ADMIN_ROUTE);
-			}}
+		<a
+			href={PROFILE_ADMIN_ROUTE}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
 			<span>{$i18n.profile.admin_action}</span>
 			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
-		</button>
+		</a>
 
 		<button
 			type="button"

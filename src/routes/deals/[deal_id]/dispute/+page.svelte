@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { fromNullable } from '@dfinity/utils';
 	import { Principal } from '@icp-sdk/core/principal';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
@@ -246,7 +245,7 @@
 		wrap('finalizeDispute', () => finalizeDispute({ disputeId: id }));
 	};
 
-	const back = () => goto(dealId === undefined ? HISTORY_ROUTE : DEAL_ROUTE(dealId));
+	let backHref = $derived(dealId === undefined ? HISTORY_ROUTE : DEAL_ROUTE(dealId));
 
 	function parseDealId(text: string): bigint | undefined {
 		try {
@@ -323,7 +322,7 @@
 
 <BrandHeader title={$i18n.dispute.title}>
 	{#snippet leading()}
-		<BrandHeaderBackButton ariaLabel={$i18n.dispute.cancel_cta} onclick={back} />
+		<BrandHeaderBackButton ariaLabel={$i18n.dispute.cancel_cta} href={backHref} />
 	{/snippet}
 
 	{#snippet trailing()}
@@ -350,7 +349,7 @@
 		</div>
 
 		<div class="mt-auto flex gap-3">
-			<Button variant="ghost" fullWidth onclick={back}>{$i18n.dispute.cancel_cta}</Button>
+			<Button variant="ghost" fullWidth href={backHref}>{$i18n.dispute.cancel_cta}</Button>
 			<Button fullWidth onclick={onOpenDispute} disabled={progress}>
 				{$i18n.dispute.open_cta}
 			</Button>
@@ -548,7 +547,7 @@
 		{/if}
 
 		<div class="mt-auto">
-			<Button variant="ghost" fullWidth onclick={back}>{$i18n.dispute.back_to_deal}</Button>
+			<Button variant="ghost" fullWidth href={backHref}>{$i18n.dispute.back_to_deal}</Button>
 		</div>
 	{/if}
 </Sheet>

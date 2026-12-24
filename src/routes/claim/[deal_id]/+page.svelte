@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { fromNullable } from '@dfinity/utils';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Backdrop from '$lib/components/Backdrop.svelte';
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
@@ -102,7 +101,7 @@
 
 <BrandHeader title={$i18n.claim.title}>
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={() => goto('/')} />
+		<BrandHeaderBackButton href="/" />
 	{/snippet}
 </BrandHeader>
 
@@ -146,7 +145,7 @@
 				</div>
 			</dl>
 
-			<Button fullWidth onclick={() => goto('/')}>{$i18n.core.text.open_dashboard}</Button>
+			<Button fullWidth href="/">{$i18n.core.text.open_dashboard}</Button>
 		</div>
 	{:else if preview !== undefined}
 		<div

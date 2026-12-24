@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { fromNullable } from '@dfinity/utils';
 	import { Principal } from '@icp-sdk/core/principal';
-	import { goto } from '$app/navigation';
 	import Backdrop from '$lib/components/Backdrop.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { DISPUTE_ROUTE } from '$lib/constants/routes.constants';
@@ -107,8 +106,6 @@
 	const onSignNo = () => wrap('signNo', () => signNo({ dealId: deal.id }));
 	const onReclaim = () => wrap('reclaimDeal', () => reclaimDeal({ dealId: deal.id }));
 
-	const onViewDispute = () => goto(DISPUTE_ROUTE(deal.id));
-
 	function parsePrincipal(text: string | undefined): Principal | undefined {
 		if (text === undefined || text.length === 0) {
 			return undefined;
@@ -146,7 +143,7 @@
 		</Button>
 	{/if}
 	{#if canViewDispute}
-		<Button variant="secondary" onclick={onViewDispute} disabled={progress}>
+		<Button variant="secondary" href={DISPUTE_ROUTE(deal.id)}>
 			{$i18n.deals.actions.view_dispute}
 		</Button>
 	{/if}

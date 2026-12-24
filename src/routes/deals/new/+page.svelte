@@ -188,7 +188,7 @@
 
 <BrandHeader title={$i18n.layout.title}>
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={() => goto('/')} />
+		<BrandHeaderBackButton href="/" />
 	{/snippet}
 
 	{#snippet trailing()}

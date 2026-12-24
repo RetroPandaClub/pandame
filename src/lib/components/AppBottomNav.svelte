@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import BottomNav from '$lib/components/BottomNav.svelte';
 	import HomeIcon from '$lib/components/icons/HomeIcon.svelte';
@@ -26,11 +25,10 @@
      when on that route, `text-default` otherwise. -->
 <BottomNav ariaLabel={$i18n.nav.aria_label}>
 	{#snippet left()}
-		<button
-			type="button"
+		<a
+			href={TRANSACTIONS_ROUTE}
 			aria-label={transactionsAriaLabel}
 			aria-current={isActive(TRANSACTIONS_ROUTE) ? 'page' : undefined}
-			onclick={() => goto(TRANSACTIONS_ROUTE)}
 			class="press-spring relative flex h-[26px] w-[26px] items-center justify-center {isActive(
 				TRANSACTIONS_ROUTE
 			)
@@ -49,15 +47,14 @@
 					</span>
 				{/key}
 			{/if}
-		</button>
+		</a>
 	{/snippet}
 
 	{#snippet right()}
-		<button
-			type="button"
+		<a
+			href={PROFILE_ROUTE}
 			aria-label={$i18n.nav.profile}
 			aria-current={isActive(PROFILE_ROUTE) ? 'page' : undefined}
-			onclick={() => goto(PROFILE_ROUTE)}
 			class="press-spring flex h-[28px] w-[28px] items-center justify-center {isActive(
 				PROFILE_ROUTE
 			)
@@ -65,20 +62,19 @@
 				: 'text-default'}"
 		>
 			<ProfileIcon />
-		</button>
+		</a>
 	{/snippet}
 
 	{#snippet center()}
-		<button
-			type="button"
+		<a
+			href="/"
 			aria-label={$i18n.nav.home}
 			aria-current={isActive('/') ? 'page' : undefined}
-			onclick={() => goto('/')}
 			class="text-default press-spring flex h-full w-full items-center justify-center rounded-full"
 		>
 			<span class="flex h-[20px] w-[20px] items-center justify-center">
 				<HomeIcon />
 			</span>
-		</button>
+		</a>
 	{/snippet}
 </BottomNav>

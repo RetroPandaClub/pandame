@@ -8,6 +8,8 @@
 
 	interface Props {
 		children: Snippet;
+		/** Where it leads: renders a link, which has no disabled or loading state. */
+		href?: string;
 		onclick?: () => void | Promise<void>;
 		disabled?: boolean;
 		loading?: boolean;
@@ -22,6 +24,7 @@
 
 	let {
 		children,
+		href,
 		onclick,
 		disabled = false,
 		loading = false,
@@ -51,18 +54,12 @@
 	};
 
 	let isDisabled = $derived(disabled || loading);
+	let classes = $derived(
+		`press-spring inline-flex items-center justify-center gap-2 font-sans font-semibold ${VARIANT[variant]} ${SIZE[size]} ${fullWidth ? 'w-full' : ''} ${isDisabled ? 'cursor-not-allowed opacity-40' : ''}`
+	);
 </script>
 
-<button
-	{type}
-	{onclick}
-	disabled={isDisabled}
-	aria-label={ariaLabel}
-	aria-busy={loading || undefined}
-	class="press-spring inline-flex items-center justify-center gap-2 font-sans font-semibold {VARIANT[
-		variant
-	]} {SIZE[size]} {fullWidth ? 'w-full' : ''} {isDisabled ? 'cursor-not-allowed opacity-40' : ''}"
->
+{#snippet content()}
 	{#if loading}
 		<span
 			class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
@@ -77,4 +74,21 @@
 	{#if trailing && !loading}
 		{@render trailing()}
 	{/if}
-</button>
+{/snippet}
+
+{#if href !== undefined}
+	<a {href} aria-label={ariaLabel} class={classes}>
+		{@render content()}
+	</a>
+{:else}
+	<button
+		{type}
+		{onclick}
+		disabled={isDisabled}
+		aria-label={ariaLabel}
+		aria-busy={loading || undefined}
+		class={classes}
+	>
+		{@render content()}
+	</button>
+{/if}

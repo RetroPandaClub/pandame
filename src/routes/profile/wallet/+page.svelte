@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
@@ -19,7 +18,7 @@
 
 <BrandHeader title={$i18n.wallet.title} subtitle={$i18n.wallet.subtitle} tone="success">
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={() => goto(PROFILE_ROUTE)} />
+		<BrandHeaderBackButton href={PROFILE_ROUTE} />
 	{/snippet}
 
 	{#snippet trailing()}
