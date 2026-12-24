@@ -28,13 +28,13 @@
 	import { dealsStore } from '$lib/stores/deals.store';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
-	import type { Deal } from '$lib/types/deal';
+	import type { Deal, DealSide } from '$lib/types/deal';
 	import {
-		consentState,
+		consentOf,
 		dealToken,
 		isExpired,
 		sideOf,
-		signatureState,
+		signatureOf,
 		signedAmount
 	} from '$lib/utils/deal.utils';
 	import { emit } from '$lib/utils/events.utils';
@@ -102,37 +102,12 @@
 				: undefined
 	});
 
-	// `undefined` when the viewer isn't a party (public preview); the
-	// card just won't expose any inline actions.
-	const myConsentOf = (deal: Deal) => {
-		const side = sideOf(deal, $userPrincipal);
-		if (side === 'unknown') {
-			return undefined;
-		}
-		return side === 'payer'
-			? consentState(deal.payer_consent)
-			: consentState(deal.recipient_consent);
-	};
+	const otherSide = (side: DealSide): DealSide =>
+		side === 'payer' ? 'recipient' : side === 'recipient' ? 'payer' : 'unknown';
 
-	const theirConsentOf = (deal: Deal) => {
-		const side = sideOf(deal, $userPrincipal);
-		if (side === 'unknown') {
-			return undefined;
-		}
-		return side === 'payer'
-			? consentState(deal.recipient_consent)
-			: consentState(deal.payer_consent);
-	};
-
-	const mySignatureOf = (deal: Deal) => {
-		const side = sideOf(deal, $userPrincipal);
-		if (side === 'unknown') {
-			return undefined;
-		}
-		return side === 'payer'
-			? signatureState(deal.payer_signature)
-			: signatureState(deal.recipient_signature);
-	};
+	const myConsentOf = (deal: Deal) => consentOf(deal, sideOf(deal, $userPrincipal));
+	const theirConsentOf = (deal: Deal) => consentOf(deal, otherSide(sideOf(deal, $userPrincipal)));
+	const mySignatureOf = (deal: Deal) => signatureOf(deal, sideOf(deal, $userPrincipal));
 
 	$effect(() => {
 		emit({ message: 'pandameReloadDeals' });

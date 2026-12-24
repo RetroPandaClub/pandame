@@ -2,13 +2,7 @@ import { userPrincipal } from '$lib/derived/user.derived';
 import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
 import { dealsStore } from '$lib/stores/deals.store';
 import type { Deal } from '$lib/types/deal';
-import {
-	consentState,
-	dealStatus,
-	isTerminal,
-	sideOf,
-	signatureState
-} from '$lib/utils/deal.utils';
+import { consentOf, dealStatus, isTerminal, sideOf, signatureOf } from '$lib/utils/deal.utils';
 import type { Principal } from '@icp-sdk/core/principal';
 import { derived } from 'svelte/store';
 
@@ -43,27 +37,15 @@ export const cancelledDeals = derived(
 
 const needsMyAction = (deal: Deal, principal: Principal): boolean => {
 	const side = sideOf(deal, principal);
-	if (side === 'unknown') {
-		return false;
+
+	switch (dealStatus(deal)) {
+		case DealStatuses.Created:
+			return consentOf(deal, side) === ConsentStates.Pending;
+		case DealStatuses.Funded:
+			return signatureOf(deal, side) === SignatureStates.Empty;
+		default:
+			return false;
 	}
-
-	const status = dealStatus(deal);
-
-	if (status === DealStatuses.Created) {
-		const consent =
-			side === 'payer' ? consentState(deal.payer_consent) : consentState(deal.recipient_consent);
-		return consent === ConsentStates.Pending;
-	}
-
-	if (status === DealStatuses.Funded) {
-		const signature =
-			side === 'payer'
-				? signatureState(deal.payer_signature)
-				: signatureState(deal.recipient_signature);
-		return signature === SignatureStates.Empty;
-	}
-
-	return false;
 };
 
 export const dealsAttentionCount = derived([dealsStore, userPrincipal], ([deals, principal]) =>

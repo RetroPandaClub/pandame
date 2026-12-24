@@ -125,6 +125,29 @@ export const sideOf = (
 	return 'unknown';
 };
 
+// `undefined` for a viewer who is not a party.
+export const consentOf = (
+	deal: Pick<Deal, 'payer_consent' | 'recipient_consent'>,
+	side: DealSide
+): ConsentState | undefined => {
+	if (side === 'unknown') {
+		return undefined;
+	}
+
+	return consentState(side === 'payer' ? deal.payer_consent : deal.recipient_consent);
+};
+
+export const signatureOf = (
+	deal: Pick<Deal, 'payer_signature' | 'recipient_signature'>,
+	side: DealSide
+): SignatureState | undefined => {
+	if (side === 'unknown') {
+		return undefined;
+	}
+
+	return signatureState(side === 'payer' ? deal.payer_signature : deal.recipient_signature);
+};
+
 export const isFullyConsented = (
 	deal: Pick<Deal, 'payer_consent' | 'recipient_consent'>
 ): boolean =>
@@ -140,7 +163,8 @@ export const dealToken = ({
 	...token
 });
 
-// From the caller's point of view: + when funds flow in, - when out.
+// + for the recipient, - for the payer: the way the deal moves the money when it
+// settles, whatever its status.
 export const signedAmount = (deal: Pick<Deal, 'amount'>, side: DealSide): bigint =>
 	side === 'payer' ? -deal.amount : deal.amount;
 
