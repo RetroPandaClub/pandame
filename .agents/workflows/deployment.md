@@ -181,8 +181,9 @@ compatible one, for example
 - **Profile reads or writes fail locally.** `VITE_PROFILES_CANISTER_ID` in
   `.env.local` is unset or stale: a fresh local network assigns new IDs.
   Re-run `npm run deploy:local` and copy the printed ID.
-- **Sign-in silently fails locally.** `npx icp network start -d` is usually
-  not running.
+- **You are signed in, but nothing loads locally.** `npx icp network start -d`
+  is usually not running. The sign-in itself goes to Internet Identity on
+  mainnet, so it works without it.
 - **`adapter-static` warns about `index.html`.** Someone re-enabled
   `prerender` in `+layout.ts`; revert it.
 - **CORS or 404 on the local network.** A `dfx start` replica is running.
