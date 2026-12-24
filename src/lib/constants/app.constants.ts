@@ -22,14 +22,8 @@ export const DAY_IN_NANOSECONDS = 24n * HOUR_IN_NANOSECONDS;
 export const WEEK_IN_NANOSECONDS = 7n * DAY_IN_NANOSECONDS;
 
 // Internet Identity
-//
-// The identity provider is the `@icp-sdk/auth` default, https://id.ai
-// (Internet Identity 2.0), the same one the Juno SDK defaulted to, so
-// principals are unchanged. II 2.0 is also what provides One-Click sign-in
-// with Google, Apple and Microsoft.
 
-// Matches the session length the Juno SDK applied, so dropping it does not
-// silently extend how long a delegation stays valid.
+// Short on purpose: whoever holds the device can move funds while it lasts.
 export const II_MAX_TIME_TO_LIVE_NS = 4n * HOUR_IN_NANOSECONDS;
 
 // Popup dimensions II expects; the taller/narrower variant is what id.ai uses.

@@ -1,6 +1,5 @@
-// Avatars are stored inline in the profile doc; center-crop +
-// downscale + JPEG-compress here keeps the payload well under Juno's
-// 2 MB doc limit so reads stay fast.
+// Avatars are stored inline in the profile, so every read of a profile
+// carries one: crop, downscale and compress keep it small.
 
 const DEFAULT_MAX_SIZE = 512;
 const DEFAULT_QUALITY = 0.85;

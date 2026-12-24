@@ -5,26 +5,14 @@ import type { User } from '$lib/types/user';
 import { isNullish, nonNullish } from '@dfinity/utils';
 import type { Identity } from '@icp-sdk/core/agent';
 
-/**
- * Sign-in, sign-out and session restore.
- *
- * Replaces `signIn` / `signOut` / `onAuthStateChange` from `@junobuild/core`.
- * The delegation is a plain Internet Identity delegation against this app's
- * origin (the same thing the Juno SDK obtained, from the same provider), so
- * the principal the satellite sees, and therefore every existing document, is
- * unchanged.
- *
- * The identity provider is left at the SDK default, `https://id.ai` (Internet
- * Identity 2.0), which is also what the Juno SDK defaulted to.
- */
+// No derivation origin is set, so Internet Identity derives each principal from
+// the origin the app is served from. Another origin would give every user a new
+// principal, without their deals, funds and profile.
 
 /**
- * One-Click sign-in providers supported by Internet Identity 2.0.
- *
- * Passing one makes the SDK add an `openid` search param to the II URL; II
- * runs the OIDC flow against that provider and returns a delegation
- * indistinguishable from a passkey-based II sign-in. This is what replaces
- * Juno's own Google sign-in.
+ * One-Click sign-in providers of Internet Identity 2.0. II runs the OIDC flow
+ * and returns a delegation like any other, so nothing after the sign-in depends
+ * on the provider.
  */
 export type OpenIdProvider = 'google' | 'apple' | 'microsoft';
 
@@ -34,15 +22,8 @@ const toUser = (identity: Identity): User => {
 	return { key, owner: key };
 };
 
-/**
- * Signs the user out when the delegation expires.
- *
- * `initAuth` runs once, so without this the store would stay populated after
- * the delegation's four-hour lifetime: the UI would keep presenting a signed-in
- * user while every canister call failed with an expired identity. The Juno SDK
- * ran an auth worker that fired `junoSignOutAuthTimer` for exactly this; the
- * timer below is what replaces it.
- */
+// `initAuth` runs once, so without this timer the UI would keep presenting a
+// signed-in user after the delegation expired, while every canister call failed.
 let signOutTimer: ReturnType<typeof setTimeout> | undefined;
 
 const clearScheduledSignOut = () => {
@@ -128,9 +109,8 @@ export const initAuth = syncAuth;
 /**
  * Re-checks the delegation whenever this tab becomes visible or focused.
  *
- * This is what replaces Juno's auth worker for the cross-tab case: it caught
- * a sign-out elsewhere, and dropping it left the UI able to disagree with
- * storage. Returns a teardown function for `onMount`.
+ * A sign-out in another tab empties the shared storage, and without this the UI
+ * of this one would disagree with it. Returns a teardown function for `onMount`.
  */
 export const watchAuth = (): (() => void) => {
 	const reconcile = () => {

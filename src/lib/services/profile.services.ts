@@ -6,13 +6,6 @@ import { defaultAvatarUrlForPrincipal } from '$lib/utils/avatar.utils';
 import { fromNullable, isNullish, nonNullish, toNullable } from '@dfinity/utils';
 import { Principal } from '@icp-sdk/core/principal';
 
-/**
- * Profiles live in the profiles canister, which replaced the satellite's
- * `profiles` Datastore collection. Reads are public, so they go through the
- * anonymous identity when signed out; writes are owner-only and the canister
- * derives the owner from the caller.
- */
-
 const toUserProfile = (profile: ProfilesDid.Profile): UserProfile => ({
 	owner: profile.owner.toText(),
 	username: profile.username,

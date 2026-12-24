@@ -13,16 +13,7 @@ type SignInAuthClientOptions = Pick<
 	'identityProvider' | 'windowOpenerFeatures' | 'derivationOrigin' | 'openIdProvider'
 >;
 
-/**
- * Owns the Internet Identity `AuthClient` and the delegation it stores.
- *
- * This replaces the session handling that `@junobuild/core` used to do behind
- * `signIn` / `signOut` / `onAuthStateChange`. The resulting delegation is an
- * ordinary II delegation, so the principal the satellite sees is unchanged:
- * existing users keep their documents.
- *
- * Modelled on the equivalent provider in `oisy-wallet`.
- */
+/** Owns the Internet Identity `AuthClient` and the delegation it stores. */
 export class AuthClientProvider {
 	static #instance: AuthClientProvider;
 

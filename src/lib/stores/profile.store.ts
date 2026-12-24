@@ -16,12 +16,5 @@ const initProfile = (): ProfileStore => {
 	};
 };
 
-/**
- * The currently-signed-in user's profile. `undefined` until the first
- * `getProfile` call resolves.
- *
- * This used to wrap a Juno `Doc`, whose `version` was the optimistic-concurrency
- * token for writes. The profiles canister keys by caller instead, so there is
- * no version to carry around and the profile is stored directly.
- */
+/** The signed-in user's profile. `undefined` until the first `getProfile` call resolves. */
 export const profileStore = initProfile();

@@ -17,9 +17,6 @@ export const ESCROW_CANISTER_ID = Principal.fromText(
 );
 
 /**
- * Profiles canister: what used to be the satellite's `profiles` Datastore
- * collection.
- *
  * Resolved on use rather than at module load, and with no fallback. A
  * wrong-but-plausible default (the management canister, say) would send every
  * profile call somewhere harmless-looking and fail at the wire boundary; a
@@ -43,17 +40,16 @@ export const profilesCanisterId = (): Principal => {
 	return Principal.fromText(canisterId);
 };
 
-// Mainnet ICP ledger. The Juno emulator pre-installs the same ID, so
-// no override is needed for local dev.
+// Mainnet ICP ledger. A local network has it under the same id, so local
+// development needs no override.
 const ICP_LEDGER_CANISTER_ID_DEFAULT = 'ryjl3-tyaaa-aaaaa-aaaba-cai';
 
 export const ICP_LEDGER_CANISTER_ID =
 	viteEnvString('VITE_ICP_LEDGER_CANISTER_ID') ?? ICP_LEDGER_CANISTER_ID_DEFAULT;
 
 // Test ICP ledger from https://github.com/dfinity/ledger-faucet: a
-// mainnet-deployed clone of the ICP ledger backed by a faucet so
-// deployed satellites can exercise the full escrow + ICRC-2 flow
-// without moving real ICP.
+// mainnet clone of the ICP ledger with a faucet, so deployed builds
+// exercise the full escrow + ICRC-2 flow without moving real ICP.
 const TESTICP_LEDGER_CANISTER_ID_DEFAULT = 'xafvr-biaaa-aaaai-aql5q-cai';
 
 export const TESTICP_LEDGER_CANISTER_ID =
