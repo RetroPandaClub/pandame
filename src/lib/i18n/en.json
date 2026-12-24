@@ -29,7 +29,7 @@
 		"aria_label": "Primary navigation",
 		"home": "Home",
 		"transactions": "Transactions",
-		"transactions_attention": "Transactions, {count} need your attention",
+		"transactions_attention": "Transactions, waiting for you: {count}",
 		"profile": "Profile"
 	},
 	"home": {
