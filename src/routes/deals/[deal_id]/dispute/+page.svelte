@@ -142,23 +142,33 @@
 
 	// Some dispute actions mutate the parent deal (e.g. `open_dispute`
 	// flips `Funded` → `Disputed`); refresh local `deal` so the page
-	// reflects it.
-	const wrap = async (op: string, action: () => Promise<Dispute>) => {
+	// reflects it. Resolves to whether the action went through, so a form
+	// keeps what the user typed when it did not.
+	const wrap = async (op: string, action: () => Promise<Dispute>): Promise<boolean> => {
 		progress = true;
 		error = undefined;
 
 		try {
 			dispute = await action();
+		} catch (err) {
+			error = err instanceof Error ? err.message : String(err);
+			console.error(`${op} failed:`, err);
+			progress = false;
+			return false;
+		}
 
+		try {
 			if (dealId !== undefined) {
 				deal = await getDeal({ dealId });
 			}
 		} catch (err) {
 			error = err instanceof Error ? err.message : String(err);
-			console.error(`${op} failed:`, err);
+			console.error(`refresh after ${op} failed:`, err);
 		} finally {
 			progress = false;
 		}
+
+		return true;
 	};
 
 	const onOpenDispute = () => {
@@ -169,7 +179,7 @@
 		wrap('openDispute', () => openDispute({ dealId: id }));
 	};
 
-	const onSubmitEvidence = () => {
+	const onSubmitEvidence = async () => {
 		if (dispute === undefined) {
 			return;
 		}
@@ -193,18 +203,20 @@
 		}
 
 		const id = dispute.id;
-		wrap('submitEvidence', () =>
+		const submitted = await wrap('submitEvidence', () =>
 			submitEvidence({
 				disputeId: id,
 				note: note.length === 0 ? undefined : note,
 				artefactUrl: url.length === 0 ? undefined : url,
 				artefactSha256: hashBytes
 			})
-		).then(() => {
+		);
+
+		if (submitted) {
 			evidenceNote = '';
 			evidenceUrl = '';
 			evidenceHash = '';
-		});
+		}
 	};
 
 	const onWithdraw = () => {
@@ -216,16 +228,18 @@
 		wrap('withdrawDispute', () => withdrawDispute({ disputeId: id, proposal }));
 	};
 
-	const onRetractWithdraw = () => {
+	const onRetractWithdraw = async () => {
 		if (dispute === undefined) {
 			return;
 		}
 		const id = dispute.id;
-		wrap('withdrawDispute', () => withdrawDispute({ disputeId: id, proposal: undefined })).then(
-			() => {
-				withdrawProposal = undefined;
-			}
+		const retracted = await wrap('withdrawDispute', () =>
+			withdrawDispute({ disputeId: id, proposal: undefined })
 		);
+
+		if (retracted) {
+			withdrawProposal = undefined;
+		}
 	};
 
 	const onCastVote = () => {
