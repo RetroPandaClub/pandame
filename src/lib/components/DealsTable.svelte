@@ -33,8 +33,7 @@
 				// "funds released to recipient" from the user's PoV.
 				return SETTLED_DEAL_STATUSES.includes(status);
 			case 'refunded':
-				// Collapse `Refunded` + `ArbitratedRefunded` (incl. the
-				// no-quorum fallback): both mean "funds back to payer".
+				// Collapse `Refunded` + `ArbitratedRefunded`: both mean "funds back to payer".
 				return REFUNDED_DEAL_STATUSES.includes(status);
 			case 'cancelled':
 				return status === DealStatuses.Cancelled || status === DealStatuses.Rejected;

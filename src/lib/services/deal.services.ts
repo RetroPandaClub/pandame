@@ -342,10 +342,9 @@ export type PreApprovalCall =
 
 /**
  * Allowance the caller must grant before the matching `create_deal` /
- * `consent_deal` call. The `+1` tail covers an ICRC-2 approve
- * rounding edge: `icrc2_approve` charges its ledger fee from the
- * allowance itself, so an off-by-one would later trap as
- * `CreationFeeRequired` / `DisputeReserveRequired`. Create roles take
+ * `consent_deal` call: what the canister pulls, plus the ledger fee of
+ * each `icrc2_transfer_from`, plus one base unit of headroom. The fee of
+ * the approve itself comes out of the balance. Create roles take
  * the deposit from the live fee schedule (no deal snapshot yet);
  * consent roles read the exact reserve off the deal.
  */

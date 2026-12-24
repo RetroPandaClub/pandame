@@ -31,8 +31,8 @@ export const kit: Config = {
  * The canister IDs `icp` records when it deploys, so a build carries the real
  * ones instead of a hard-coded guess.
  *
- * `.env.local` still wins — a fresh local network assigns new IDs every time —
- * which is why this only fills in what is not already set.
+ * An ID in the mapping wins over the same variable in `.env.local`, which
+ * serves the canisters that `icp` does not deploy, such as escrow.
  */
 const canisterIdsFromMapping = (mode: string): Record<string, string> => {
 	// Everything that is not an explicit local build targets mainnet.

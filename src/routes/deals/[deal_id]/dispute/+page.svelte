@@ -506,7 +506,7 @@
 			</div>
 		{/if}
 
-		<!-- ── Finalize (anyone, after voting deadline) ──────────────────── -->
+		<!-- ── Finalize (after the voting deadline) ──────────────────── -->
 		{#if canFinalize}
 			<div class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-md border p-4">
 				<h2 class="text-body1 text-default font-bold">{$i18n.dispute.finalize_title}</h2>

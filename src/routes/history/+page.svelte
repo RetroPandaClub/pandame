@@ -23,9 +23,8 @@
 	const isDealFilter = (value: string | null): value is DealFilter =>
 		value !== null && (FILTER_ORDER as readonly string[]).includes(value);
 
-	// `?filter=` is the contract used by the home chatbot's "See your
-	// deals" branch (and by any future deep-link). Anything we don't
-	// recognise falls back to the safe `all` view rather than throwing.
+	// `?filter=` lets a link open one filter. An unknown value falls back to
+	// `all` rather than throwing.
 	const initialFilter = (): DealFilter => {
 		const raw = page.url.searchParams.get('filter');
 		return isDealFilter(raw) ? raw : 'all';

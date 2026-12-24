@@ -46,22 +46,22 @@ enforces the UI and utils boundaries
 `+layout.ts` sets `ssr = false` and `prerender = false`; `adapter-static`
 emits an `index.html` fallback so deep links work.
 [`+layout.svelte`](../../../src/routes/+layout.svelte) is the 420 px phone
-frame and mounts `Auth`, `DevAuth` and `DealsLoader` once.
+frame and mounts `Auth`, `DevAuth`, `DealsLoader` and `TokensLoader` once.
 
-| Route                      | Access | Page                                                                                                |
-| -------------------------- | ------ | --------------------------------------------------------------------------------------------------- |
-| `/`                        | both   | `WelcomeScreen` when signed out, the chat wizard when signed in                                     |
-| `/claim/[deal_id]?code=…`  | public | Claim a tip from the QR or share link                                                               |
-| `/deals/new`               | auth   | Create a deal (Pay / Receive, panel size, fee summary)                                              |
-| `/deals/[deal_id]`         | auth   | Deal detail with `DealActions`                                                                      |
-| `/deals/[deal_id]/dispute` | auth   | Open, evidence, vote, withdraw, finalize, outcome                                                   |
-| `/history`                 | auth   | All deals with a `FilterChip` (`?filter=`)                                                          |
-| `/transactions`            | auth   | Pending / Active / Disputed tabs (`?tab=`, rewritten as the user switches, so back reopens it)      |
-| `/profile`                 | auth   | Profile, avatar, links to the pages below                                                           |
-| `/profile/edit`            | auth   | Edit username, name, surname, avatar                                                                |
-| `/profile/wallet`          | auth   | Balances per supported token                                                                        |
-| `/profile/arbitrator`      | auth   | Arbitrator profile, assigned disputes, self-deregister (link shown when `$isArbitrator`)            |
-| `/profile/admin`           | auth   | Controller-only arbitrator curation and treasury (the canister rejects others with `NotAuthorised`) |
+| Route                      | Access | Page                                                                                           |
+| -------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
+| `/`                        | both   | `WelcomeScreen` when signed out, the chat wizard when signed in                                |
+| `/claim/[deal_id]?code=…`  | public | Claim a tip from the QR or share link                                                          |
+| `/deals/new`               | auth   | Create a deal (Pay / Receive, panel size, fee summary)                                         |
+| `/deals/[deal_id]`         | auth   | Deal detail with `DealActions`                                                                 |
+| `/deals/[deal_id]/dispute` | auth   | Open, evidence, vote, withdraw, finalize, outcome                                              |
+| `/history`                 | auth   | All deals with a `FilterChip` (`?filter=`)                                                     |
+| `/transactions`            | auth   | Pending / Active / Disputed tabs (`?tab=`, rewritten as the user switches, so back reopens it) |
+| `/profile`                 | auth   | Profile, avatar, links to the pages below                                                      |
+| `/profile/edit`            | auth   | Edit username, name, surname, avatar                                                           |
+| `/profile/wallet`          | auth   | Balances per supported token                                                                   |
+| `/profile/arbitrator`      | auth   | Arbitrator profile, assigned disputes, self-deregister (link shown when `$isArbitrator`)       |
+| `/profile/admin`           | auth   | Controller-only arbitrator curation and treasury (the canister rejects everyone else)          |
 
 Auth routes start with `<AuthGuard />`. A new route needs a reason and a
 question first.

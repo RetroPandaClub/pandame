@@ -25,8 +25,8 @@ export const ESCROW_CANISTER_ID = Principal.fromText(
  *
  * `vite.config.ts` injects it at build time from
  * `.icp/data/mappings/<env>.ids.json`, so a production build carries the real
- * ID; locally, `.env.local` overrides it because a fresh network assigns a new
- * one each time.
+ * ID. An ID from the mapping wins over one in `.env.local`, which is read only
+ * where there is no mapping yet.
  */
 export const profilesCanisterId = (): Principal => {
 	const canisterId = viteEnvString('VITE_PROFILES_CANISTER_ID');
