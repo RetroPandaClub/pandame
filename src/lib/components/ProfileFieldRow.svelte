@@ -80,14 +80,14 @@
 
 	{#if editing}
 		<div class="flex items-center gap-[8px]">
-			<!-- svelte-ignore a11y_autofocus -->
+			<!-- The tap that opened the row asked for this field, so it takes the focus. -->
 			<input
 				{id}
 				type="text"
 				bind:value={draft}
 				maxlength={PROFILE_TEXT_MAX_LENGTH}
 				{placeholder}
-				autofocus
+				{@attach (input) => input.focus()}
 				onkeydown={onKeydown}
 				class="text-success font-serif-ui border-success/40 focus:border-success max-w-[140px] min-w-[100px] border-b text-right text-[16px] leading-none font-medium tracking-[-0.32px]"
 			/>
