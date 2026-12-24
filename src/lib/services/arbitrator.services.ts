@@ -26,11 +26,7 @@ let loadedFor: string | undefined;
  * can distinguish "not loaded yet" (`undefined`) from "loaded, no
  * profile" (`null`).
  */
-export const ensureArbitrator = async ({
-	principal
-}: {
-	principal: Principal;
-}): Promise<EscrowDid.ArbitratorProfile | null> => {
+export const ensureArbitrator = async ({ principal }: { principal: Principal }): Promise<void> => {
 	const read = ++latestRead;
 
 	if (loadedFor !== principal.toText()) {
@@ -43,8 +39,6 @@ export const ensureArbitrator = async ({
 	if (read === latestRead) {
 		arbitratorStore.set(profile);
 	}
-
-	return profile;
 };
 
 export const listArbitrators = async ({
