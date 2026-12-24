@@ -6,15 +6,7 @@ import {
 	type SignatureState
 } from '$lib/enums/deal-status';
 import { ExpiryPolicies, type ExpiryPolicyName } from '$lib/enums/expiry-policy';
-import type {
-	ClaimableDeal,
-	ConsentKey,
-	Deal,
-	DealSide,
-	DealStatusKey,
-	ExpiryPolicy,
-	SignatureKey
-} from '$lib/types/deal';
+import type { ClaimableDeal, Deal, DealSide, ExpiryPolicy } from '$lib/types/deal';
 import type { Dispute } from '$lib/types/dispute';
 import type { Token } from '$lib/types/token';
 import { disputeDeadline } from '$lib/utils/dispute.utils';
@@ -24,13 +16,13 @@ import type { Principal } from '@icp-sdk/core/principal';
 
 export const dealStatus = (
 	deal: Pick<Deal, 'status'> | Pick<ClaimableDeal, 'status'>
-): DealStatusName => variantKey<DealStatusKey>(deal.status) as DealStatusName;
+): DealStatusName => variantKey<DealStatusName>(deal.status as Record<DealStatusName, unknown>);
 
 export const consentState = (consent: Deal['payer_consent']): ConsentState =>
-	variantKey<ConsentKey>(consent) as ConsentState;
+	variantKey<ConsentState>(consent as Record<ConsentState, unknown>);
 
 export const signatureState = (signature: Deal['payer_signature']): SignatureState =>
-	variantKey<SignatureKey>(signature) as SignatureState;
+	variantKey<SignatureState>(signature as Record<SignatureState, unknown>);
 
 export const isTerminal = (status: DealStatusName): boolean =>
 	TERMINAL_DEAL_STATUSES.includes(status);

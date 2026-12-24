@@ -4,7 +4,6 @@ import { writable, type Readable } from 'svelte/store';
 interface DisputesStore extends Readable<Dispute[] | undefined> {
 	set: (disputes: Dispute[]) => void;
 	upsert: (dispute: Dispute) => void;
-	remove: (id: bigint) => void;
 	reset: () => void;
 }
 
@@ -31,7 +30,6 @@ const initDisputes = (): DisputesStore => {
 
 				return next;
 			}),
-		remove: (id) => update((current) => current?.filter((d) => d.id !== id) ?? current),
 		reset: () => set(undefined)
 	};
 };

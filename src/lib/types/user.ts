@@ -11,7 +11,6 @@ import type { CanisterIdText } from '$lib/types/canister';
  */
 export interface User {
 	key: CanisterIdText;
-	owner: CanisterIdText;
 }
 
 export type UserOption = User | undefined | null;

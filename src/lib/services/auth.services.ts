@@ -31,7 +31,7 @@ export type OpenIdProvider = 'google' | 'apple' | 'microsoft';
 const toUser = (identity: Identity): User => {
 	const key = identity.getPrincipal().toText();
 
-	return { key, owner: key };
+	return { key };
 };
 
 /**
