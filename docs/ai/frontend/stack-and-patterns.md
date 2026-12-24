@@ -8,7 +8,7 @@ Stack: SvelteKit 3 (SPA, `adapter-static`), Svelte 5 runes, TypeScript,
 Tailwind v4 (no `tailwind.config.ts`), `@icp-sdk/auth` for Internet Identity,
 `@icp-sdk/core/agent` + `@dfinity/utils` `Canister<S>` for canisters,
 `@icp-sdk/canisters/ledger/icrc` for ledgers, `@icp-sdk/bindgen` for
-bindings, `@dfinity/zod-schemas` for canister ID validation, `qrcode` for
+bindings, `@dfinity/zod-schemas` for the type of a canister ID, `qrcode` for
 share links.
 
 ## Components (Svelte 5)

@@ -8,6 +8,8 @@ import type { OnNavigate } from '$app/navigation';
 export const isPageTransition = ({ from, to, type }: Pick<OnNavigate, 'from' | 'to' | 'type'>) =>
 	type !== 'popstate' && from !== null && to !== null && from.url.pathname !== to.url.pathname;
 
+type PageNavigation = Pick<OnNavigate, 'from' | 'to' | 'type' | 'complete'>;
+
 /**
  * The `onNavigate` callback of the root layout: the View Transition snapshots
  * the old page, then waits for the new one to render.
@@ -17,8 +19,6 @@ export const isPageTransition = ({ from, to, type }: Pick<OnNavigate, 'from' | '
  * so resolving it would render that page over the newer one. Its `complete`
  * promise rejects when SvelteKit aborts it, so that is handled up front.
  */
-type PageNavigation = Pick<OnNavigate, 'from' | 'to' | 'type' | 'complete'>;
-
 export const pageTransitions = () => {
 	let latest: PageNavigation | undefined;
 

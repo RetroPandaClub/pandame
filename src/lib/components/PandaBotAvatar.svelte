@@ -16,7 +16,7 @@
 </script>
 
 <!--
-  Disc fill `#e0e2ff` is intentional: slightly bluer than
+  The fill of the disc is intentional: slightly bluer than
   `--color-primary-light` so the disc stands out from the light
   sheet behind the chat.
 -->

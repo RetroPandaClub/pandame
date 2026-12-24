@@ -24,7 +24,7 @@ src/
     ├── constants/       *.constants.ts: IDs, tokens, routes, time scales
     ├── derived/         *.derived.ts: derived stores
     ├── enums/           const-object enums and the lists built from them
-    ├── env/             app.env.ts: isDev / isProd / isSkylab
+    ├── env/             app.env.ts: which build this is
     ├── i18n/            en.json, the only locale
     ├── providers/       auth-client.providers.ts: the AuthClient and its storage
     ├── services/        *.services.ts: orchestration, identity, store writes, events
@@ -37,7 +37,7 @@ Dependencies point one way:
 `routes` → `components` → `services` → `api` → `canisters` → `actors`.
 `stores`, `derived`, `utils`, `constants`, `enums`, `types` are leaves any
 layer may import. `$declarations` is imported only by `api`, `canisters`,
-`services`, `types` and `enums`, never by `components` or `routes`. ESLint
+`services` and `types`, never by `components` or `routes`. ESLint
 enforces the UI and utils boundaries
 ([quality gate](../pr-and-ci.md#the-quality-gate-inside-lint)).
 

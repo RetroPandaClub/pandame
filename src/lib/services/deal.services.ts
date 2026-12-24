@@ -49,10 +49,8 @@ const expiryPolicyArg = ({
 
 /**
  * Every create needs a pre-approval because `create_deal` pulls the
- * creator's deposit in the same call. Two-party amounts aren't known
- * until the deal is created, so we over-approve worst-case (harmless:
- * the canister pulls only what it needs and the leftover expires with
- * the deal). A tip pulls only its amount.
+ * creator's deposit in the same call. It covers exactly what the canister
+ * pulls, worked out from the live fees; a tip pulls only its amount.
  *
  * `{ created, funded }` is kept for call-site compatibility; for
  * two-party deals `funded` is the `Created` snapshot; it flips to
