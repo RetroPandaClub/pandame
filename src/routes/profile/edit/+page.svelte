@@ -4,6 +4,7 @@
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
+	import Button from '$lib/components/Button.svelte';
 	import ProfileFieldRow from '$lib/components/ProfileFieldRow.svelte';
 	import ProfilePhoto from '$lib/components/ProfilePhoto.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
@@ -21,8 +22,14 @@
 	let name = $state('');
 	let surname = $state('');
 
+	let loadFailed = $state(false);
+
+	const load = async () => {
+		loadFailed = !(await loadProfile($userPrincipalText));
+	};
+
 	$effect(() => {
-		loadProfile($userPrincipalText);
+		load();
 	});
 
 	const showStored = () => {
@@ -69,6 +76,11 @@
 
 <Sheet paddingClass="px-[25px] pt-[80px] pb-[120px]" class="gap-[18px]">
 	<ProfilePhoto />
+
+	{#if loadFailed && profile === undefined}
+		<p class="text-body2 text-danger" role="alert">{$i18n.profile.load_error}</p>
+		<Button variant="secondary" onclick={load}>{$i18n.core.text.try_again}</Button>
+	{/if}
 
 	<div class="flex flex-col gap-[22px]">
 		<ProfileFieldRow

@@ -68,7 +68,7 @@ export const upsertProfile = async (profile: UserProfile): Promise<UserProfile> 
 	return toUserProfile(saved);
 };
 
-let loading: { principal: string; done: Promise<void> } | undefined;
+let loading: { principal: string; done: Promise<boolean> } | undefined;
 
 /**
  * Keeps `profileStore` on the profile of `principal`, `undefined` when signed out.
@@ -76,12 +76,14 @@ let loading: { principal: string; done: Promise<void> } | undefined;
  * Only the latest call lands, so a late answer cannot show the profile of a
  * user who has left. A second call for the same user joins the first: for a
  * new user both would try to create the profile, and one would be refused.
+ *
+ * Answers whether the profile could be read, so a page can say when it was not.
  */
-export const loadProfile = async (principal: string | undefined): Promise<void> => {
+export const loadProfile = async (principal: string | undefined): Promise<boolean> => {
 	if (principal === undefined) {
 		loading = undefined;
 		profileStore.reset();
-		return;
+		return true;
 	}
 
 	if (get(profileStore)?.owner !== principal) {
@@ -99,8 +101,12 @@ export const loadProfile = async (principal: string | undefined): Promise<void> 
 			if (loading === current) {
 				profileStore.set(profile);
 			}
+
+			return true;
 		} catch (err) {
 			console.error('Failed to load the profile:', err);
+
+			return false;
 		} finally {
 			if (loading === current) {
 				loading = undefined;
@@ -108,11 +114,11 @@ export const loadProfile = async (principal: string | undefined): Promise<void> 
 		}
 	};
 
-	const current = { principal, done: Promise.resolve() };
+	const current = { principal, done: Promise.resolve(true) };
 	loading = current;
 	current.done = load();
 
-	await current.done;
+	return await current.done;
 };
 
 type ProfileChanges = Partial<Pick<UserProfile, 'username' | 'name' | 'surname' | 'avatar_url'>>;
