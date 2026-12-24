@@ -1,6 +1,5 @@
 <script lang="ts">
 	import UploadCTA from '$lib/components/UploadCTA.svelte';
-	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userPrincipal } from '$lib/derived/user.derived';
 	import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
 	import {
@@ -49,7 +48,7 @@
 		} catch (err) {
 			// The deal may have moved on, or the canister kept part of the action: read it again.
 			emit({ message: 'pandameReloadDeals' });
-			error = friendlyActionError(err, $i18n, $settlementToken);
+			error = friendlyActionError(err, $i18n);
 			console.error('Deal card action failed:', err);
 		} finally {
 			progress = false;
