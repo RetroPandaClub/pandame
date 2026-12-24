@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
@@ -13,7 +12,7 @@
 	import PlusIcon from '$lib/components/icons/PlusIcon.svelte';
 	import { isArbitrator } from '$lib/derived/arbitrator.derived';
 	import { profileDisplayName } from '$lib/derived/profile.derived';
-	import { userPrincipalShort, userPrincipalText } from '$lib/derived/user.derived';
+	import { userPrincipal, userPrincipalShort, userPrincipalText } from '$lib/derived/user.derived';
 	import { ensureArbitrator } from '$lib/services/arbitrator.services';
 	import { ensureProfile, upsertProfile } from '$lib/services/profile.services';
 	import { arbitratorStore } from '$lib/stores/arbitrator.store';
@@ -36,7 +35,6 @@
 		const text = principalText;
 		if (text === undefined || text.length === 0) {
 			profileStore.reset();
-			arbitratorStore.reset();
 			return;
 		}
 		(async () => {
@@ -47,15 +45,20 @@
 				console.error('Failed to ensure profile:', err);
 			}
 		})();
-		(async () => {
-			try {
-				const principal = Principal.fromText(text);
-				await ensureArbitrator({ principal });
-			} catch (err) {
-				// Non-fatal: the user simply isn't surfaced as an arbitrator.
-				console.error('Failed to load arbitrator profile:', err);
-			}
-		})();
+	});
+
+	$effect(() => {
+		const principal = $userPrincipal;
+
+		if (principal === undefined) {
+			arbitratorStore.reset();
+			return;
+		}
+
+		// Non-fatal: the user simply isn't surfaced as an arbitrator.
+		ensureArbitrator({ principal }).catch((err) =>
+			console.error('Failed to load arbitrator profile:', err)
+		);
 	});
 
 	const saveAvatarUrl = async (text: string, nextUrl: string) => {
