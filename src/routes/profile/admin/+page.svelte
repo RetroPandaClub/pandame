@@ -213,7 +213,7 @@
 
 <BrandHeader title={$i18n.admin.title} subtitle={$i18n.admin.subtitle}>
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={back} />
+		<BrandHeaderBackButton ariaLabel={$i18n.profile.back_aria} onclick={back} />
 	{/snippet}
 
 	{#snippet trailing()}

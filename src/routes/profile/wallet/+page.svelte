@@ -18,7 +18,7 @@
 
 <BrandHeader title={$i18n.wallet.title} subtitle={$i18n.wallet.subtitle} tone="success">
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={() => goto('/profile')} />
+		<BrandHeaderBackButton ariaLabel={$i18n.profile.back_aria} onclick={() => goto('/profile')} />
 	{/snippet}
 
 	{#snippet trailing()}

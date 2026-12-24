@@ -299,6 +299,7 @@ interface I18nProfile {
 	username_placeholder: string;
 	name_placeholder: string;
 	surname_placeholder: string;
+	back_aria: string;
 }
 
 interface I18nWallet {

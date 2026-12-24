@@ -117,7 +117,7 @@
 
 <BrandHeader title={$i18n.arbitrator.title} subtitle={$i18n.arbitrator.subtitle} tone="success">
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={back} />
+		<BrandHeaderBackButton ariaLabel={$i18n.profile.back_aria} onclick={back} />
 	{/snippet}
 
 	{#snippet trailing()}

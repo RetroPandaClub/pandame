@@ -12,7 +12,7 @@
 </script>
 
 <!-- White-on-tint back chevron for any BrandHeader.leading slot.
-     44 × 24 keeps the touch target ≥ 44 px while preserving the
+     44 × 44 keeps the touch target ≥ 44 px while preserving the
      24 px visual icon size used across the app's tinted headers. -->
 <button
 	type="button"
