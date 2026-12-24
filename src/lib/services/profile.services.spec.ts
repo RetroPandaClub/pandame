@@ -238,13 +238,34 @@ describe('profile.services', () => {
 			expect(get(profileStore)).toBeUndefined();
 		});
 
-		it('should leave the store alone when the canister refuses the write', async () => {
-			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
-			const before = await getProfile(principal);
-			profileStore.set(before);
-			vi.mocked(profilesApi.setProfile).mockRejectedValue(new Error('stale version'));
+		it('should succeed on the next try after another tab saved first', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValueOnce(stored());
+			profileStore.set(await getProfile(principal));
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(
+				stored({ username: 'tab2', version: 8n })
+			);
+			vi.mocked(profilesApi.setProfile).mockRejectedValueOnce(new Error('stale version'));
 
 			await expect(updateProfile({ name: 'Grace' })).rejects.toThrow('stale version');
+			expect(get(profileStore)).toMatchObject({ username: 'tab2', version: 8n });
+
+			await updateProfile({ name: 'Grace' });
+			expect(vi.mocked(profilesApi.setProfile).mock.lastCall?.[0].profile).toMatchObject({
+				username: 'tab2',
+				name: 'Grace',
+				version: [8n]
+			});
+		});
+
+		it('should keep what it shows when the profile cannot be read again either', async () => {
+			vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+			vi.mocked(profilesApi.getProfile).mockResolvedValueOnce(stored());
+			const before = await getProfile(principal);
+			profileStore.set(before);
+			vi.mocked(profilesApi.setProfile).mockRejectedValue(new Error('offline'));
+			vi.mocked(profilesApi.getProfile).mockRejectedValue(new Error('offline'));
+
+			await expect(updateProfile({ name: 'Grace' })).rejects.toThrow('offline');
 			expect(get(profileStore)).toBe(before);
 		});
 	});
