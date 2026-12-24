@@ -98,7 +98,6 @@ describe('deal.services', () => {
 				expect.objectContaining({
 					amount: preApprovalAmount({
 						role: 'recipient-consent',
-						amount,
 						disputeReservePerParty: reserve,
 						ledgerFee
 					}),
