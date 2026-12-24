@@ -5,7 +5,11 @@ import { ESCROW_CANISTER_ID } from '$lib/constants/canisters.constants';
 import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 import { ConsentStates } from '$lib/enums/deal-status';
 import type { ExpiryPolicyName } from '$lib/enums/expiry-policy';
-import { getIdentityOrAnonymous, safeGetIdentityOnce } from '$lib/services/identity.services';
+import {
+	getIdentityOrAnonymous,
+	getIdentityOrGuest,
+	safeGetIdentityOnce
+} from '$lib/services/identity.services';
 import { dealsStore } from '$lib/stores/deals.store';
 import type { Deal, ExpiryPolicy, FeeSchedule } from '$lib/types/deal';
 import type { TokenLedger } from '$lib/types/token';
@@ -220,7 +224,8 @@ export const getDeal = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid
 	return await escrowApi.getDeal({ identity, dealId });
 };
 
-// The deal's creator and parties read it without `claimCode`; anyone else needs it.
+// The deal's creator and parties read it without `claimCode`; anyone else needs it,
+// signed in or not.
 export const getClaimableDeal = async ({
 	dealId,
 	claimCode
@@ -228,7 +233,7 @@ export const getClaimableDeal = async ({
 	dealId: bigint;
 	claimCode?: string;
 }): Promise<EscrowDid.ClaimableDealView> => {
-	const identity = await safeGetIdentityOnce();
+	const identity = await getIdentityOrGuest();
 
 	return await escrowApi.getClaimableDeal({ identity, dealId, claimCode });
 };

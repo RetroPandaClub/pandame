@@ -11,7 +11,7 @@ import {
 	listAllMyDeals,
 	preApprovalAmount
 } from '$lib/services/deal.services';
-import { safeGetIdentityOnce } from '$lib/services/identity.services';
+import { getIdentityOrGuest, safeGetIdentityOnce } from '$lib/services/identity.services';
 import type { FeeSchedule } from '$lib/types/deal';
 import { ESCROW_LIST_PAGE_SIZE } from '$lib/utils/pagination.utils';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
@@ -23,7 +23,8 @@ vi.mock('$lib/api/icrc-ledger.api');
 vi.mock('$lib/stores/deals.store', () => ({ dealsStore: { upsert: vi.fn() } }));
 vi.mock('$lib/services/identity.services', () => ({
 	safeGetIdentityOnce: vi.fn(() => Promise.resolve(Ed25519KeyIdentity.generate())),
-	getIdentityOrAnonymous: vi.fn(() => Promise.resolve(Ed25519KeyIdentity.generate()))
+	getIdentityOrAnonymous: vi.fn(() => Promise.resolve(Ed25519KeyIdentity.generate())),
+	getIdentityOrGuest: vi.fn(() => Promise.resolve(Ed25519KeyIdentity.generate()))
 }));
 
 const ledgerFee = 10_000n;
@@ -246,6 +247,17 @@ describe('deal.services', () => {
 
 			expect(escrowApi.getClaimableDeal).toHaveBeenCalledWith(
 				expect.objectContaining({ dealId: 7n, claimCode: 'abc' })
+			);
+		});
+
+		it('should let a signed-out visitor read the preview', async () => {
+			const guest = Ed25519KeyIdentity.generate();
+			vi.mocked(getIdentityOrGuest).mockResolvedValueOnce(guest);
+
+			await expect(getClaimableDeal({ dealId: 7n, claimCode: 'abc' })).resolves.toBe(preview);
+
+			expect(escrowApi.getClaimableDeal).toHaveBeenCalledWith(
+				expect.objectContaining({ identity: guest })
 			);
 		});
 

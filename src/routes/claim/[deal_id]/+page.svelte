@@ -13,10 +13,11 @@
 	import PandaMark from '$lib/components/PandaMark.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import { settlementToken } from '$lib/derived/tokens.derived';
-	import { userSignedIn } from '$lib/derived/user.derived';
+	import { userPrincipalText, userSignedIn } from '$lib/derived/user.derived';
 	import { acceptDeal, getClaimableDeal } from '$lib/services/deal.services';
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { userStore } from '$lib/stores/user.store';
 	import type { ClaimableDeal, Deal } from '$lib/types/deal';
 	import { dealStatus, dealToken, isExpired } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
@@ -30,9 +31,16 @@
 	let loadError: string | undefined = $state(undefined);
 	let claimError: string | undefined = $state(undefined);
 
+	// `undefined` until the session is restored: reading then would preview as a guest first.
+	let sessionKnown = $derived($userStore !== undefined);
+	// Without a code only the deal's own parties can read it, so they have to sign in first.
+	let signInFirst = $derived(sessionKnown && !$userSignedIn && claimCode === undefined);
+
 	const reload = async () => {
 		preview = undefined;
 		loadError = undefined;
+		claimed = undefined;
+		claimError = undefined;
 
 		if (dealId === undefined) {
 			loadError = $i18n.detail.not_found;
@@ -40,14 +48,23 @@
 			return;
 		}
 
-		if (!$userSignedIn) {
+		if (!sessionKnown || signInFirst) {
 			return;
 		}
 
+		// An answer for whoever was here before must not show to whoever is here now.
+		const reader = $userPrincipalText;
+
 		try {
-			preview = await getClaimableDeal({ dealId, claimCode });
+			const loaded = await getClaimableDeal({ dealId, claimCode });
+
+			if (reader === $userPrincipalText) {
+				preview = loaded;
+			}
 		} catch (err) {
-			loadError = friendlyActionError(err, $i18n, $settlementToken);
+			if (reader === $userPrincipalText) {
+				loadError = friendlyActionError(err, $i18n, $settlementToken);
+			}
 		}
 	};
 
@@ -63,10 +80,18 @@
 		progress = true;
 		claimError = undefined;
 
+		const claimant = $userPrincipalText;
+
 		try {
-			claimed = await acceptDeal({ dealId, claimCode });
+			const accepted = await acceptDeal({ dealId, claimCode });
+
+			if (claimant === $userPrincipalText) {
+				claimed = accepted;
+			}
 		} catch (err) {
-			claimError = friendlyActionError(err, $i18n, $settlementToken);
+			if (claimant === $userPrincipalText) {
+				claimError = friendlyActionError(err, $i18n, $settlementToken);
+			}
 			console.error('acceptDeal failed:', err);
 		} finally {
 			progress = false;
@@ -107,7 +132,7 @@
 </BrandHeader>
 
 <Sheet paddingClass="px-6 pt-6 pb-10" class="gap-5">
-	{#if !$userSignedIn}
+	{#if signInFirst}
 		<div class="flex flex-1 flex-col items-center justify-center gap-6 text-center">
 			<PandaMark size="lg" />
 			<h2 class="text-h6 text-default font-bold">{$i18n.claim.signin_title}</h2>
@@ -119,6 +144,9 @@
 			<h2 class="text-h6 text-default font-bold">{$i18n.claim.load_error_title}</h2>
 			<p class="text-body2 text-default">{loadError}</p>
 			<Button variant="secondary" onclick={reload}>{$i18n.core.text.try_again}</Button>
+			{#if !$userSignedIn}
+				<Login fullWidth />
+			{/if}
 		</div>
 	{:else if claimed !== undefined}
 		<div class="flex flex-col items-center gap-5 text-center">
@@ -202,6 +230,9 @@
 
 		{#if isExpired(preview, $clockStore)}
 			<p class="text-body2 text-muted" role="note">{$i18n.errors.deal_expired}</p>
+		{:else if !$userSignedIn}
+			<p class="text-body2 text-muted">{$i18n.claim.signin_description}</p>
+			<Login fullWidth />
 		{:else}
 			<Button onclick={claim} loading={progress} fullWidth>
 				{$i18n.claim.submit}

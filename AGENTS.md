@@ -72,7 +72,8 @@ Read it. What PandaMe adds on top:
    [`Auth.svelte`](./src/lib/components/Auth.svelte). Everything else reads
    `userStore` or `userSignedIn`. Services take identity from
    [`identity.services.ts`](./src/lib/services/identity.services.ts):
-   `safeGetIdentityOnce` for actions, `getIdentityOrAnonymous` for public reads.
+   `safeGetIdentityOnce` for actions, `getIdentityOrAnonymous` for public reads,
+   `getIdentityOrGuest` for reads behind a code (the claim preview).
 3. **Theme tokens only.** No raw colour anywhere: no `bg-[#hex]`, no `rgba()`
    in markup, no `text-white` / `bg-black`, no `dark:` variants, no inline
    colour styles. Missing colour or coloured shadow: add a token to `@theme`
