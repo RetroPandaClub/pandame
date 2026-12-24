@@ -46,17 +46,10 @@ Two flavours:
    npm run dev:setup
    ```
 
-   The script first checks that the gateway on port 5987 answers. Its
-   messages still say "Juno emulator" and suggest `juno emulator start`:
-   ignore that and start the network with `npx icp network start -d` (step
-   2), then rerun the script. It builds `escrow.wasm` from `../escrow/` with
-   `cargo`, runs `dfx deploy escrow --network local` and prints the canister
-   ID. Add it to
-   `.env.local` (gitignored):
-
-   ```bash
-   echo "VITE_ESCROW_CANISTER_ID=<id>" >> .env.local
-   ```
+   The script checks that the gateway on port 5987 answers, builds
+   `escrow.wasm` from `../escrow/` with `cargo`, runs
+   `dfx deploy escrow --network local` and writes the canister ID to
+   `.env.local` (gitignored) as `VITE_ESCROW_CANISTER_ID`.
 
 4. **Deploy this repo's canisters** into the local network:
 
@@ -77,8 +70,8 @@ Two flavours:
    The app runs on <http://localhost:5173>. Vite proxies `/api/*` to port
    5987, so the agent reaches the local replica through the dev-server origin.
 
-6. After signing in with Internet Identity the wallet is empty. Mint local ICP
-   into it (and into other test principals):
+6. After signing in with Internet Identity the wallet is empty. Send local ICP
+   to it (and into other test principals):
 
    ```bash
    npm run dev:tokens -- <principal>           # 10 ICP (default)
@@ -86,10 +79,10 @@ Two flavours:
    npm run dev:tokens -- <p1> <p2> <p3> 5      # 5 ICP to each
    ```
 
-   [`scripts/send-tokens.sh`](../../scripts/send-tokens.sh) calls
-   `http://localhost:5999/ledger/transfer/`, which mints from the anonymous
-   identity (the local ICP ledger's minter on PocketIC). Pass
-   `--ledger-id <canister-id>` for another ICRC-1 ledger.
+   [`scripts/send-tokens.sh`](../../scripts/send-tokens.sh) sends them with
+   `icp token transfer` from the current `icp` identity, which the local
+   network seeds with ICP. Pass `--ledger-id <canister-id>` for another
+   ICRC-1 ledger.
 
 7. Profiles live in the profiles canister: publicly readable, writable only by
    their owner, with the owner taken from the caller. Escrow and ledger state
@@ -188,7 +181,7 @@ compatible one, for example
 - **CORS or 404 on the local network.** A `dfx start` replica is running.
   Stop everything, then `npx icp network start -d` only.
 - **`canister not found` (`IC0301`) calling escrow.** `npm run dev:setup` has
-  not run, or `VITE_ESCROW_CANISTER_ID` is stale. Redeploy and copy the ID.
+  not run, or `VITE_ESCROW_CANISTER_ID` is stale. Run it again: it writes the new ID.
 - **`InsufficientFunds` / "sender not allowed to spend the requested amount".**
   The local wallet is empty: `npm run dev:tokens -- <principal>` (step 6).
 

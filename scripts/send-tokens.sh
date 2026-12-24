@@ -4,9 +4,7 @@
 # `icp token transfer`.
 #
 # `icp network start` seeds the managed identities with ICP and cycles, so the
-# current identity can act as the faucet. This replaced the Juno emulator's
-# admin endpoint at `http://localhost:5999/ledger/transfer/`, which no longer
-# exists now that the local network is a plain icp-cli replica.
+# current identity can act as the faucet.
 #
 # Usage (from repo root):
 #   ./scripts/send-tokens.sh                                # prompts for principal, sends 10 ICP
