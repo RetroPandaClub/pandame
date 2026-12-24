@@ -125,8 +125,10 @@ route / component
   `dealsAttentionCount` combines `dealsStore` and `userStore`; pure, no I/O.
 - **Loader component:** [`DealsLoader.svelte`](../../../src/lib/components/DealsLoader.svelte)
   is behaviour-only, mounted once in `+layout.svelte`: a 30 s `setInterval`
-  emits `pandameReloadDeals` (`:43`) and the one `<svelte:window>` listener
-  (`:48`) refreshes deals and disputes. A new "refresh on a cadence and after
+  emits `pandameReloadDeals` and the one `<svelte:window>` listener calls
+  [`reloadLists`](../../../src/lib/services/lists-refresh.services.ts), which
+  drops an answer that a later read or a change of user overtook. Nothing else
+  sets the whole lists: emit the event, or await `reloadLists`. A new "refresh on a cadence and after
   actions" concern gets its own loader component, not more code in
   `Auth.svelte`.
 - **One open deal:** a page that shows a single deal keeps it in step with

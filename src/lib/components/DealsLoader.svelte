@@ -1,41 +1,17 @@
 <script lang="ts">
-	import { userSignedIn } from '$lib/derived/user.derived';
-	import { listAllMyDeals } from '$lib/services/deal.services';
-	import { listAllMyDisputes } from '$lib/services/dispute.services';
-	import { dealsStore } from '$lib/stores/deals.store';
-	import { disputesStore } from '$lib/stores/disputes.store';
+	import { userPrincipalText } from '$lib/derived/user.derived';
+	import { reloadLists, resetLists } from '$lib/services/lists-refresh.services';
 	import { emit } from '$lib/utils/events.utils';
 
 	const POLL_INTERVAL_MS = 30_000;
 
-	// One canister failing doesn't poison the other store.
-	const reloadDealsAndDisputes = async () => {
-		const [deals, disputes] = await Promise.all([
-			listAllMyDeals().catch((err) => {
-				console.error('Failed to refresh deals:', err);
-				return undefined;
-			}),
-			listAllMyDisputes().catch((err) => {
-				console.error('Failed to refresh disputes:', err);
-				return undefined;
-			})
-		]);
-
-		if (deals !== undefined) {
-			dealsStore.set(deals);
-		}
-
-		if (disputes !== undefined) {
-			disputesStore.set(disputes);
-		}
-	};
-
-	// Reset on sign-out so the next session shows loading, not the
-	// previous user's data.
+	// Keyed by the principal, not by "signed in": a sign-in made in another tab
+	// can replace the user of this one without a sign-out in between.
 	$effect(() => {
-		if (!$userSignedIn) {
-			dealsStore.reset();
-			disputesStore.reset();
+		const principal = $userPrincipalText;
+		resetLists();
+
+		if (principal === undefined) {
 			return;
 		}
 
@@ -45,4 +21,4 @@
 	});
 </script>
 
-<svelte:window onpandameReloadDeals={reloadDealsAndDisputes} />
+<svelte:window onpandameReloadDeals={reloadLists} />
