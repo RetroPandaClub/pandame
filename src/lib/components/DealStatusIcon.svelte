@@ -1,4 +1,6 @@
 <script lang="ts">
+	import CheckIcon from '$lib/components/icons/CheckIcon.svelte';
+	import CloseIcon from '$lib/components/icons/CloseIcon.svelte';
 	import { DealStatuses, type DealStatusName } from '$lib/enums/deal-status';
 
 	interface Props {
@@ -36,31 +38,9 @@
 		aria-label={status}
 	>
 		{#if spec.glyph === 'check'}
-			<svg
-				viewBox="0 0 24 24"
-				class="h-3.5 w-3.5"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="3"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				<polyline points="5,12 10,17 19,7" />
-			</svg>
+			<span class="flex h-3.5 w-3.5"><CheckIcon /></span>
 		{:else if spec.glyph === 'cross'}
-			<svg
-				viewBox="0 0 24 24"
-				class="h-3.5 w-3.5"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="3"
-				stroke-linecap="round"
-				aria-hidden="true"
-			>
-				<line x1="6" y1="6" x2="18" y2="18" />
-				<line x1="6" y1="18" x2="18" y2="6" />
-			</svg>
+			<span class="flex h-3.5 w-3.5"><CloseIcon /></span>
 		{:else if spec.glyph === 'swap'}
 			<svg
 				viewBox="0 0 24 24"

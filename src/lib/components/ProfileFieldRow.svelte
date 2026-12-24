@@ -23,7 +23,7 @@
 	}: Props = $props();
 
 	let editing = $state(false);
-	let draft = $state(value);
+	let draft = $state('');
 
 	const startEdit = () => {
 		draft = value;
