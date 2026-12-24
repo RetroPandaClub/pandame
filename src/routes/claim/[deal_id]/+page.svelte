@@ -158,7 +158,7 @@
 			</header>
 
 			{#if note !== undefined}
-				<p class="text-body1 text-default">{note}</p>
+				<p class="text-body1 text-default whitespace-pre-wrap">{note}</p>
 			{/if}
 
 			<dl class="border-border-soft flex flex-col gap-2 border-t pt-3">

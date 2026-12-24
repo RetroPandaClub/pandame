@@ -292,7 +292,7 @@
 		{#if note !== undefined}
 			<div class="border-border-soft bg-bg-elevated flex flex-col gap-2 rounded-xl border p-4">
 				<dt class="text-body2 text-muted">{$i18n.detail.note_label}</dt>
-				<dd class="text-body1 text-default">{note}</dd>
+				<dd class="text-body1 text-default whitespace-pre-wrap">{note}</dd>
 			</div>
 		{/if}
 
