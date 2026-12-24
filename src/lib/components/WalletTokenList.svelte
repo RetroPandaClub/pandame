@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Money from '$lib/components/Money.svelte';
 	import { SUPPORTED_LEDGERS } from '$lib/constants/tokens.constants';
-	import { userSignedIn } from '$lib/derived/user.derived';
+	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { myBalance } from '$lib/services/balance.services';
 	import { i18n } from '$lib/stores/i18n.store';
 	import { tokensStore } from '$lib/stores/tokens.store';
@@ -22,9 +22,8 @@
 
 	$effect(() => {
 		const list = tokens;
-		const signedIn = $userSignedIn;
-
-		if (!signedIn) {
+		// Keyed by the principal: a sign-in in another tab can replace the user without a sign-out.
+		if ($userPrincipalText === undefined) {
 			states = {};
 			return;
 		}

@@ -14,9 +14,14 @@ export const getArbitrator = async ({
 	return await escrowApi.getArbitrator({ identity, principal });
 };
 
+// Raised by every read, so an answer lands only while its read is the latest.
+let latestRead = 0;
+let loadedFor: string | undefined;
+
 /**
  * Loads the signed-in user's arbitrator profile (if any) into
- * `arbitratorStore`. Idempotent: safe to call from any route's
+ * `arbitratorStore`, emptying it first when the user is not the one it was
+ * loaded for. Idempotent: safe to call from any route's
  * `$effect`. Maps "not registered" to a `null` store value so the UI
  * can distinguish "not loaded yet" (`undefined`) from "loaded, no
  * profile" (`null`).
@@ -26,9 +31,18 @@ export const ensureArbitrator = async ({
 }: {
 	principal: Principal;
 }): Promise<EscrowDid.ArbitratorProfile | null> => {
+	const read = ++latestRead;
+
+	if (loadedFor !== principal.toText()) {
+		loadedFor = principal.toText();
+		arbitratorStore.reset();
+	}
+
 	const profile = (await getArbitrator({ principal })) ?? null;
 
-	arbitratorStore.set(profile);
+	if (read === latestRead) {
+		arbitratorStore.set(profile);
+	}
 
 	return profile;
 };

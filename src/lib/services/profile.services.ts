@@ -83,6 +83,10 @@ export const loadProfile = async (principal: string | undefined): Promise<void> 
 		return;
 	}
 
+	if (get(profileStore)?.owner !== principal) {
+		profileStore.reset();
+	}
+
 	if (loading?.principal === principal) {
 		return await loading.done;
 	}
@@ -130,6 +134,11 @@ const writeChanges = async ({
 	}
 
 	const saved = await upsertProfile({ ...current, ...changes });
+
+	// Saved for a user who has left: the store belongs to the next one by now.
+	if ((loading?.principal ?? get(profileStore)?.owner ?? owner) !== owner) {
+		return;
+	}
 
 	// A read that started before this write would bring the old version back.
 	loading = undefined;

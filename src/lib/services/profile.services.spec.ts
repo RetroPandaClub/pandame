@@ -95,6 +95,17 @@ describe('profile.services', () => {
 			expect(get(profileStore)).toBeUndefined();
 		});
 
+		it('should not show the profile of the last user while the next one loads', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+			profileStore.set({ ...(await getProfile(principal)), owner: '2vxsx-fae' });
+
+			const loading = loadProfile(principal);
+
+			expect(get(profileStore)).toBeUndefined();
+			await loading;
+			expect(get(profileStore)?.owner).toBe(principal);
+		});
+
 		it('should create the profile of a new user once when two callers ask for it', async () => {
 			vi.mocked(profilesApi.getProfile).mockResolvedValue(undefined);
 
@@ -206,6 +217,21 @@ describe('profile.services', () => {
 
 			expect(waiting.status).toBe('rejected');
 			expect(profilesApi.setProfile).toHaveBeenCalledOnce();
+		});
+
+		it('should not show a profile saved for a user who has left', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+			const mine = await getProfile(principal);
+			const next = { ...mine, owner: '2vxsx-fae' };
+			profileStore.set(mine);
+			vi.mocked(profilesApi.setProfile).mockImplementationOnce(() => {
+				profileStore.set(next);
+				return Promise.resolve(stored({ version: 4n }));
+			});
+
+			await updateProfile({ name: 'Grace' });
+
+			expect(get(profileStore)).toBe(next);
 		});
 
 		it('should leave the store alone when the canister refuses the write', async () => {
