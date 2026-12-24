@@ -3,6 +3,7 @@
 	import DisputePhaseBadge from '$lib/components/DisputePhaseBadge.svelte';
 	import Money from '$lib/components/Money.svelte';
 	import { settlementToken } from '$lib/derived/tokens.derived';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Dispute } from '$lib/types/dispute';
 	import type { Token } from '$lib/types/token';
@@ -20,7 +21,7 @@
 	let { dispute, href, amount, token }: Props = $props();
 
 	let phase = $derived(disputePhase(dispute));
-	let deadline = $derived(disputeDeadline(dispute, $i18n));
+	let deadline = $derived(disputeDeadline({ dispute, nowNs: $clockStore, t: $i18n }));
 </script>
 
 {#snippet body()}
@@ -42,18 +43,22 @@
 		</div>
 	{/if}
 
-	<div class="flex items-baseline justify-between px-[18px] pt-[4px]">
-		<span class="text-default font-sans text-[14px] font-normal">
-			{$i18n.dispute.field_arbitration_fee}
-		</span>
-		<Money amount={dispute.arbitration_fee} {token} size="sm" />
-	</div>
+	<div class="pb-[14px]">
+		<div class="flex items-baseline justify-between px-[18px] pt-[4px]">
+			<span class="text-default font-sans text-[14px] font-normal">
+				{$i18n.dispute.field_arbitration_fee}
+			</span>
+			<Money amount={dispute.arbitration_fee} {token} size="sm" />
+		</div>
 
-	<div class="flex items-center justify-between px-[18px] pt-[4px] pb-[14px]">
-		<span class="text-default font-sans text-[14px] font-normal">
-			{deadline.label}
-		</span>
-		<Countdown expiresAtNs={deadline.deadlineNs} />
+		{#if deadline !== undefined}
+			<div class="flex items-center justify-between px-[18px] pt-[4px]">
+				<span class="text-default font-sans text-[14px] font-normal">
+					{deadline.label}
+				</span>
+				<Countdown expiresAtNs={deadline.deadlineNs} />
+			</div>
+		{/if}
 	</div>
 {/snippet}
 

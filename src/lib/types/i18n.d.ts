@@ -112,7 +112,6 @@ interface I18nDispute {
 	field_arbitration_fee: string;
 	field_evidence_deadline: string;
 	field_voting_deadline: string;
-	field_resolved_at: string;
 	field_opened_by: string;
 	new_round_title: string;
 	new_round_description: string;

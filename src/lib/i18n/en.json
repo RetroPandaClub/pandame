@@ -102,7 +102,6 @@
 		"field_arbitration_fee": "Arbitration fee",
 		"field_evidence_deadline": "Evidence closes in",
 		"field_voting_deadline": "Voting closes in",
-		"field_resolved_at": "Resolved",
 		"field_opened_by": "Opened by",
 		"new_round_title": "New voting round",
 		"new_round_description": "The last round ended without a majority, so the panel votes again until the new voting deadline. Arbitrators who did not vote or abstained were replaced; the votes already cast still count.",

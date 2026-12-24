@@ -65,10 +65,12 @@ export const dealDispute = (
 export const dealCountdown = ({
 	deal,
 	dispute,
+	nowNs,
 	t
 }: {
 	deal: Pick<Deal, 'status' | 'expires_at_ns'>;
 	dispute: Dispute | undefined;
+	nowNs: bigint;
 	t: I18n;
 }): ReturnType<typeof disputeDeadline> | undefined => {
 	const status = dealStatus(deal);
@@ -81,7 +83,7 @@ export const dealCountdown = ({
 		return { label: t.deals.row.expires, deadlineNs: deal.expires_at_ns };
 	}
 
-	return dispute === undefined ? undefined : disputeDeadline(dispute, t);
+	return dispute === undefined ? undefined : disputeDeadline({ dispute, nowNs, t });
 };
 
 // Before the deal loads only its id is known, so `title` is optional.

@@ -5,6 +5,7 @@
 	import Countdown from '$lib/components/Countdown.svelte';
 	import DealStatusIcon from '$lib/components/DealStatusIcon.svelte';
 	import Money from '$lib/components/Money.svelte';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import { userStore } from '$lib/stores/user.store';
@@ -43,7 +44,12 @@
 	let closed = $derived(isTerminal(status));
 	// The list poll loads disputes with deals, so a card reads the store and never fetches.
 	let countdown = $derived(
-		dealCountdown({ deal, dispute: dealDispute(deal, $disputesStore), t: $i18n })
+		dealCountdown({
+			deal,
+			dispute: dealDispute(deal, $disputesStore),
+			nowNs: $clockStore,
+			t: $i18n
+		})
 	);
 	let closedAt = $derived.by(() => {
 		const ns = closedAtNs(deal);
