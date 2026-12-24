@@ -129,19 +129,19 @@
 				choices={[
 					{
 						id: 'see-pending',
-						label: $i18n.home.choice_see_pending,
+						label: $i18n.transactions.tab_pending,
 						variant: seeDeal === 'pending' ? 'primary' : 'secondary',
 						onclick: chooseSeeDeal('pending')
 					},
 					{
 						id: 'see-active',
-						label: $i18n.home.choice_see_active,
+						label: $i18n.transactions.tab_active,
 						variant: seeDeal === 'active' ? 'primary' : 'secondary',
 						onclick: chooseSeeDeal('active')
 					},
 					{
 						id: 'see-disputed',
-						label: $i18n.home.choice_see_disputed,
+						label: $i18n.transactions.tab_disputed,
 						variant: seeDeal === 'disputed' ? 'primary' : 'secondary',
 						onclick: chooseSeeDeal('disputed')
 					},
@@ -164,13 +164,13 @@
 				choices={[
 					{
 						id: 'pay',
-						label: $i18n.home.choice_pay,
+						label: $i18n.create.mode_pay,
 						variant: mode === 'pay' ? 'primary' : 'secondary',
 						onclick: choosePay
 					},
 					{
 						id: 'receive',
-						label: $i18n.home.choice_receive,
+						label: $i18n.create.mode_receive,
 						variant: mode === 'receive' ? 'primary' : 'secondary',
 						onclick: chooseReceive
 					}

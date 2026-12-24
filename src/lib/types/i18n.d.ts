@@ -54,13 +54,8 @@ interface I18nHome {
 	bot_see_deal_filter: string;
 	choice_create: string;
 	choice_history: string;
-	choice_pay: string;
-	choice_receive: string;
 	choice_guided: string;
 	choice_expert: string;
-	choice_see_pending: string;
-	choice_see_active: string;
-	choice_see_disputed: string;
 	choice_see_history: string;
 	help_label: string;
 }
@@ -121,9 +116,6 @@ interface I18nDispute {
 	outcome_refunded: string;
 	outcome_withdrawn_settled: string;
 	outcome_withdrawn_refunded: string;
-	tally_cc: string;
-	tally_ic: string;
-	tally_abstain: string;
 	withdraw_title: string;
 	withdraw_description: string;
 	withdraw_my_proposal: string;
