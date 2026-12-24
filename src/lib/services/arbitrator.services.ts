@@ -26,11 +26,7 @@ let loadedFor: string | undefined;
  * can distinguish "not loaded yet" (`undefined`) from "loaded, no
  * profile" (`null`).
  */
-export const ensureArbitrator = async ({
-	principal
-}: {
-	principal: Principal;
-}): Promise<EscrowDid.ArbitratorProfile | null> => {
+export const ensureArbitrator = async ({ principal }: { principal: Principal }): Promise<void> => {
 	const read = ++latestRead;
 
 	if (loadedFor !== principal.toText()) {
@@ -43,8 +39,13 @@ export const ensureArbitrator = async ({
 	if (read === latestRead) {
 		arbitratorStore.set(profile);
 	}
+};
 
-	return profile;
+/** On sign-out: empties the store, and drops any read still out. */
+export const resetArbitrator = (): void => {
+	latestRead++;
+	loadedFor = undefined;
+	arbitratorStore.reset();
 };
 
 export const listArbitrators = async ({
@@ -63,10 +64,14 @@ export const listArbitrators = async ({
 	return await escrowApi.listArbitrators({ identity, offset, limit, status, minScore });
 };
 
-export const deregisterArbitrator = async (): Promise<EscrowDid.ArbitratorProfile> => {
+export const deregisterArbitrator = async (): Promise<void> => {
 	const identity = await safeGetIdentityOnce();
 
-	return await escrowApi.deregisterArbitrator({ identity });
+	const updated = await escrowApi.deregisterArbitrator({ identity });
+
+	// A read that started before would bring the old status back.
+	latestRead++;
+	arbitratorStore.set(updated);
 };
 
 export const adminRegisterArbitrator = async ({
