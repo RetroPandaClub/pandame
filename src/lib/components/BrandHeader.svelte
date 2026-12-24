@@ -9,7 +9,7 @@
 		subtitle?: string;
 		/**
 		 * Header tint. `primary` = brand purple (default). `success` =
-		 * brand green, for the profile and the pages under it.
+		 * brand green, for the profile and the user's pages under it.
 		 */
 		tone?: Tone;
 		leading?: Snippet;

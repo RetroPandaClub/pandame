@@ -11,10 +11,11 @@
  *                   confirmations, Arbitrator role chrome.
  *  - Neutral surfaces + a "Blu Night" body-text colour.
  *
- * Three font families (matched to design system usage):
+ * Four font families (matched to design system usage):
  *  - Poppins: primary copy, headings, button labels.
  *  - Inter: the tabs and the rows of the profile (`font-serif-ui`).
  *  - Roboto: vote-quorum picker numbers + sub-labels (only).
+ *  - JetBrains Mono: principals, hashes and amounts.
  *
  * App code should always reach for the **semantic** tokens
  * (`bg-primary`, `text-default`, `border-border-soft`, `font-sans`,
@@ -157,7 +158,7 @@
 	--color-border-soft: #ece5fb;
 	--color-border-strong: #632ae8;
 
-	/* Typography: three families. `font-sans` is the default body /
+	/* Typography: four families. `font-sans` is the default body /
 	 * heading face. `font-serif-ui` (Inter) is for the tabs
 	 * and the rows of the profile, which read better with its tighter
 	 * rhythm. `font-numeric` (Roboto) is reserved
