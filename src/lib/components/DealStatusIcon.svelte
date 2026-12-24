@@ -32,7 +32,7 @@
 <!-- Re-keyed so a status change pops the new badge in. -->
 {#key status}
 	<span
-		class="text-default-inverse motion-safe:animate-pop inline-flex h-[24px] w-[24px] items-center justify-center rounded-full {spec.class}"
+		class="text-default-inverse motion-safe:animate-pop inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full {spec.class}"
 		role="img"
 		aria-label={ariaLabel ?? status}
 	>
