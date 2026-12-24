@@ -5,11 +5,11 @@
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import ProfileFieldRow from '$lib/components/ProfileFieldRow.svelte';
+	import ProfileLoader from '$lib/components/ProfileLoader.svelte';
 	import ProfilePhoto from '$lib/components/ProfilePhoto.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
-	import { userPrincipalText } from '$lib/derived/user.derived';
-	import { loadProfile, updateProfile } from '$lib/services/profile.services';
+	import { updateProfile } from '$lib/services/profile.services';
 	import { i18n } from '$lib/stores/i18n.store';
 	import { profileStore } from '$lib/stores/profile.store';
 
@@ -21,17 +21,10 @@
 	let name = $state('');
 	let surname = $state('');
 
-	$effect(() => {
-		loadProfile($userPrincipalText);
-	});
-
 	const showStored = () => {
-		if (profile === undefined) {
-			return;
-		}
-		username = profile.username;
-		name = profile.name;
-		surname = profile.surname;
+		username = profile?.username ?? '';
+		name = profile?.name ?? '';
+		surname = profile?.surname ?? '';
 	};
 
 	$effect(showStored);
@@ -69,6 +62,8 @@
 
 <Sheet paddingClass="px-[25px] pt-[80px] pb-[120px]" class="gap-[18px]">
 	<ProfilePhoto />
+
+	<ProfileLoader />
 
 	<div class="flex flex-col gap-[22px]">
 		<ProfileFieldRow

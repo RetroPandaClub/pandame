@@ -294,6 +294,7 @@ interface I18nProfile {
 	username_placeholder: string;
 	name_placeholder: string;
 	surname_placeholder: string;
+	load_error: string;
 }
 
 interface I18nWallet {

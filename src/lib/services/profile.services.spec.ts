@@ -108,6 +108,17 @@ describe('profile.services', () => {
 			expect(get(profileStore)?.owner).toBe(principal);
 		});
 
+		it('should tell when the profile could not be read', async () => {
+			vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+			vi.mocked(profilesApi.getProfile).mockRejectedValueOnce(new Error('offline'));
+
+			expect(await loadProfile(principal)).toBe(false);
+			expect(get(profileStore)).toBeUndefined();
+
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+			expect(await loadProfile(principal)).toBe(true);
+		});
+
 		it('should create the profile of a new user once when two callers ask for it', async () => {
 			vi.mocked(profilesApi.getProfile).mockResolvedValue(undefined);
 
