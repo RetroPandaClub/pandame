@@ -13,7 +13,7 @@
 	import PandaMark from '$lib/components/PandaMark.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import { settlementToken } from '$lib/derived/tokens.derived';
-	import { userSignedIn } from '$lib/derived/user.derived';
+	import { userPrincipalText, userSignedIn } from '$lib/derived/user.derived';
 	import { acceptDeal, getClaimableDeal } from '$lib/services/deal.services';
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
@@ -39,6 +39,8 @@
 	const reload = async () => {
 		preview = undefined;
 		loadError = undefined;
+		claimed = undefined;
+		claimError = undefined;
 
 		if (dealId === undefined) {
 			loadError = $i18n.detail.not_found;
@@ -50,17 +52,17 @@
 			return;
 		}
 
-		// A guest's answer that lands after the sign-in must not replace the user's.
-		const asSignedIn = $userSignedIn;
+		// An answer for whoever was here before must not show to whoever is here now.
+		const reader = $userPrincipalText;
 
 		try {
 			const loaded = await getClaimableDeal({ dealId, claimCode });
 
-			if (asSignedIn === $userSignedIn) {
+			if (reader === $userPrincipalText) {
 				preview = loaded;
 			}
 		} catch (err) {
-			if (asSignedIn === $userSignedIn) {
+			if (reader === $userPrincipalText) {
 				loadError = friendlyActionError(err, $i18n, $settlementToken);
 			}
 		}
@@ -78,10 +80,18 @@
 		progress = true;
 		claimError = undefined;
 
+		const claimant = $userPrincipalText;
+
 		try {
-			claimed = await acceptDeal({ dealId, claimCode });
+			const accepted = await acceptDeal({ dealId, claimCode });
+
+			if (claimant === $userPrincipalText) {
+				claimed = accepted;
+			}
 		} catch (err) {
-			claimError = friendlyActionError(err, $i18n, $settlementToken);
+			if (claimant === $userPrincipalText) {
+				claimError = friendlyActionError(err, $i18n, $settlementToken);
+			}
 			console.error('acceptDeal failed:', err);
 		} finally {
 			progress = false;
@@ -138,7 +148,7 @@
 				<Login fullWidth />
 			{/if}
 		</div>
-	{:else if claimed !== undefined && $userSignedIn}
+	{:else if claimed !== undefined}
 		<div class="flex flex-col items-center gap-5 text-center">
 			<PandaMark size="lg" />
 			<h2 class="text-h5 text-success font-bold">{$i18n.claim.settled_title}</h2>

@@ -13,8 +13,8 @@ export const getIdentityOrAnonymous = async (): Promise<Identity> =>
 // One per page load: the agent cache keeps an agent for every identity it sees.
 let guest: Identity | undefined;
 
-// For reads the canister refuses to the anonymous principal but owes to anyone
-// who holds the right code. The key lives in memory only and owns nothing.
+// For reads the canister grants to anyone holding the code, except the anonymous
+// principal. The key lives in memory only and owns nothing.
 export const getIdentityOrGuest = async (): Promise<Identity> =>
 	(await getIdentity()) ?? (guest ??= Ed25519KeyIdentity.generate());
 
