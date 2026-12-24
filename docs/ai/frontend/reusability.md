@@ -175,7 +175,7 @@ Canister IDs for deployed canisters are in
 | Module       | Exports                                                                                                                       |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `deal`       | `Deal`, `ClaimableDeal`, `DealError`, `ExpiryPolicy`, `DealStatusKey`, `ConsentKey`, `SignatureKey`, `DealSide`, `DealFilter` |
-| `dispute`    | `Dispute`, `DisputeTally`, `DisputeOutcome`, `DisputePhase`, `Vote`, `Evidence`                                               |
+| `dispute`    | `Dispute`, `DisputeTally`, `DisputeOutcome`, `Vote`, `Evidence`                                                               |
 | `arbitrator` | `Arbitrator`, `ArbitratorStatus`                                                                                              |
 | `profile`    | `UserProfile`, `emptyProfile`                                                                                                 |
 | `token`      | `Token`                                                                                                                       |
