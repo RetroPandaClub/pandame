@@ -28,6 +28,7 @@
 
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
+	let loadError: string | undefined = $state(undefined);
 
 	let arbitrator: Arbitrator | null | undefined = $derived($arbitratorStore);
 
@@ -57,9 +58,12 @@
 			return;
 		}
 
+		loadError = undefined;
+
 		try {
 			await ensureArbitrator({ principal });
 		} catch (err) {
+			loadError = friendlyActionError(err, $i18n);
 			console.error('Failed to refresh arbitrator profile:', err);
 		}
 
@@ -114,8 +118,17 @@
 </BrandHeader>
 
 <Sheet paddingClass="px-[19px] pt-[26px] pb-[120px]" class="gap-[20px]">
+	{#if loadError !== undefined}
+		<p class="border-danger bg-danger/10 text-body2 text-danger rounded-md border p-2" role="alert">
+			{loadError}
+		</p>
+		<Button variant="secondary" onclick={reload}>{$i18n.core.text.try_again}</Button>
+	{/if}
+
 	{#if arbitrator === undefined}
-		<p class="text-body2 text-muted" aria-live="polite">{$i18n.arbitrator.loading}</p>
+		{#if loadError === undefined}
+			<p class="text-body2 text-muted" aria-live="polite">{$i18n.arbitrator.loading}</p>
+		{/if}
 	{:else if arbitrator === null}
 		<EmptyState
 			title={$i18n.arbitrator.not_registered_title}
