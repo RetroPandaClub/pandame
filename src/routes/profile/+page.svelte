@@ -3,34 +3,22 @@
 	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
-	import Avatar from '$lib/components/Avatar.svelte';
-	import AvatarUploadSheet from '$lib/components/AvatarUploadSheet.svelte';
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import LogoutConfirmModal from '$lib/components/LogoutConfirmModal.svelte';
+	import ProfilePhoto from '$lib/components/ProfilePhoto.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import PencilIcon from '$lib/components/icons/PencilIcon.svelte';
-	import PlusIcon from '$lib/components/icons/PlusIcon.svelte';
 	import { isArbitrator } from '$lib/derived/arbitrator.derived';
-	import { profileDisplayName } from '$lib/derived/profile.derived';
-	import { userPrincipalShort, userPrincipalText } from '$lib/derived/user.derived';
+	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { ensureArbitrator } from '$lib/services/arbitrator.services';
-	import { ensureProfile, upsertProfile } from '$lib/services/profile.services';
+	import { ensureProfile } from '$lib/services/profile.services';
 	import { arbitratorStore } from '$lib/stores/arbitrator.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import { profileStore } from '$lib/stores/profile.store';
-	import { defaultAvatarUrlForPrincipal } from '$lib/utils/avatar.utils';
-	import { AvatarPipelineError, fileToAvatarDataUrl } from '$lib/utils/image.utils';
 
 	let principalText = $derived($userPrincipalText);
 	let logoutOpen = $state(false);
-
-	let profile = $derived($profileStore);
-	let avatarUrl = $derived(profile?.avatar_url);
-
-	let avatarSheetOpen = $state(false);
-	let avatarUploading = $state(false);
-	let avatarError: string | undefined = $state(undefined);
 
 	$effect(() => {
 		const text = principalText;
@@ -57,59 +45,6 @@
 			}
 		})();
 	});
-
-	const saveAvatarUrl = async (text: string, nextUrl: string) => {
-		const updated = await upsertProfile({
-			...(profile ?? { owner: text, username: '', name: '', surname: '' }),
-			avatar_url: nextUrl,
-			owner: text
-		});
-		profileStore.set(updated);
-	};
-
-	const onAvatarPicked = async (file: File) => {
-		const text = principalText;
-		if (text === undefined || text.length === 0) {
-			return;
-		}
-		avatarError = undefined;
-		avatarUploading = true;
-		try {
-			const dataUrl = await fileToAvatarDataUrl(file);
-			await saveAvatarUrl(text, dataUrl);
-			avatarSheetOpen = false;
-		} catch (err) {
-			if (err instanceof AvatarPipelineError) {
-				avatarError =
-					err.reason === 'too-large'
-						? $i18n.profile.avatar_too_large
-						: $i18n.profile.avatar_invalid;
-			} else {
-				avatarError = $i18n.profile.edit_save_error;
-			}
-			console.error('Failed to set avatar:', err);
-		} finally {
-			avatarUploading = false;
-		}
-	};
-
-	const onAvatarPickedDefault = async () => {
-		const text = principalText;
-		if (text === undefined || text.length === 0) {
-			return;
-		}
-		avatarError = undefined;
-		avatarUploading = true;
-		try {
-			await saveAvatarUrl(text, defaultAvatarUrlForPrincipal(text));
-			avatarSheetOpen = false;
-		} catch (err) {
-			avatarError = $i18n.profile.edit_save_error;
-			console.error('Failed to set default avatar:', err);
-		} finally {
-			avatarUploading = false;
-		}
-	};
 </script>
 
 <svelte:head>
@@ -125,29 +60,7 @@
 </BrandHeader>
 
 <Sheet paddingClass="px-[34px] pt-[80px] pb-[120px]" class="gap-[28px]">
-	<div class="absolute -top-[60px] left-1/2 -translate-x-1/2">
-		<div class="relative">
-			<Avatar
-				size="xl"
-				src={avatarUrl}
-				alt={$profileDisplayName || $userPrincipalShort}
-				fallback={$profileDisplayName || $userPrincipalShort}
-			/>
-			<button
-				type="button"
-				class="bg-primary-stroke text-default-inverse shadow-deal-card absolute right-[6px] bottom-[6px] flex h-[30px] w-[30px] items-center justify-center rounded-full disabled:opacity-40"
-				aria-label={$i18n.profile.add_avatar_aria}
-				disabled={avatarUploading}
-				onclick={() => (avatarSheetOpen = true)}
-			>
-				<span class="flex h-[15px] w-[15px] items-center"><PlusIcon /></span>
-			</button>
-		</div>
-	</div>
-
-	{#if avatarError !== undefined}
-		<p class="text-danger text-body2 text-center" role="alert">{avatarError}</p>
-	{/if}
+	<ProfilePhoto />
 
 	<nav class="flex flex-col gap-[18px]" aria-label={$i18n.profile.title}>
 		<button
@@ -222,13 +135,5 @@
 </Sheet>
 
 <AppBottomNav />
-
-<AvatarUploadSheet
-	open={avatarSheetOpen}
-	busy={avatarUploading}
-	onclose={() => (avatarSheetOpen = false)}
-	onpicked={onAvatarPicked}
-	onpickeddefault={onAvatarPickedDefault}
-/>
 
 <LogoutConfirmModal open={logoutOpen} onclose={() => (logoutOpen = false)} />

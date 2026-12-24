@@ -1,10 +1,12 @@
 import type { ProfilesDid } from '$declarations';
 import { getProfile as getProfileApi, setProfile } from '$lib/api/profiles.api';
 import { getIdentityOrAnonymous, safeGetIdentityOnce } from '$lib/services/identity.services';
+import { profileStore } from '$lib/stores/profile.store';
 import { emptyProfile, type UserProfile } from '$lib/types/profile';
 import { defaultAvatarUrlForPrincipal } from '$lib/utils/avatar.utils';
 import { fromNullable, isNullish, nonNullish, toNullable } from '@dfinity/utils';
 import { Principal } from '@icp-sdk/core/principal';
+import { get } from 'svelte/store';
 
 /**
  * Profiles live in the profiles canister, which replaced the satellite's
@@ -55,6 +57,17 @@ export const upsertProfile = async (profile: UserProfile): Promise<UserProfile> 
 	});
 
 	return toUserProfile(saved);
+};
+
+// Changes some fields of the signed-in user's profile, on top of what the store
+// holds, and puts the saved profile (with its new version) back in the store.
+export const updateProfile = async (
+	changes: Partial<Pick<UserProfile, 'username' | 'name' | 'surname' | 'avatar_url'>>
+): Promise<void> => {
+	const identity = await safeGetIdentityOnce();
+	const current = get(profileStore) ?? emptyProfile(identity.getPrincipal().toText());
+
+	profileStore.set(await upsertProfile({ ...current, ...changes }));
 };
 
 // First-load-on-sign-in path: guarantees a deterministic DiceBear `avatar_url`

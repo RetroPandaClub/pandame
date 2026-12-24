@@ -1,0 +1,107 @@
+import type { ProfilesDid } from '$declarations';
+import * as profilesApi from '$lib/api/profiles.api';
+import { ensureProfile, getProfile, updateProfile } from '$lib/services/profile.services';
+import { profileStore } from '$lib/stores/profile.store';
+import { defaultAvatarUrlForPrincipal } from '$lib/utils/avatar.utils';
+import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
+import { get } from 'svelte/store';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { identity } = await vi.hoisted(async () => {
+	const { Ed25519KeyIdentity } = await import('@icp-sdk/core/identity');
+	return { identity: Ed25519KeyIdentity.generate() as Ed25519KeyIdentity };
+});
+
+vi.mock('$lib/api/profiles.api');
+vi.mock('$lib/services/identity.services', () => ({
+	safeGetIdentityOnce: () => Promise.resolve(identity),
+	getIdentityOrAnonymous: () => Promise.resolve(identity)
+}));
+
+describe('profile.services', () => {
+	const owner = identity.getPrincipal();
+	const principal = owner.toText();
+
+	const stored = (overrides: Partial<ProfilesDid.Profile> = {}): ProfilesDid.Profile => ({
+		owner,
+		username: 'ada',
+		name: 'Ada',
+		surname: '',
+		avatar_url: ['data:image/jpeg;base64,AA'],
+		created_at: 1n,
+		updated_at: 1n,
+		version: 3n,
+		...overrides
+	});
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		profileStore.reset();
+		vi.mocked(profilesApi.setProfile).mockImplementation(({ profile }) =>
+			Promise.resolve(stored({ ...profile, version: 4n }))
+		);
+	});
+
+	it('should give an empty profile to a principal the canister does not know', async () => {
+		vi.mocked(profilesApi.getProfile).mockResolvedValue(undefined);
+
+		expect(await getProfile(principal)).toEqual({
+			owner: principal,
+			username: '',
+			name: '',
+			surname: ''
+		});
+	});
+
+	describe('ensureProfile', () => {
+		it('should not write a profile that has an avatar', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+
+			expect((await ensureProfile(principal)).version).toBe(3n);
+			expect(profilesApi.setProfile).not.toHaveBeenCalled();
+		});
+
+		it('should create the profile of a new user with the default avatar', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(undefined);
+
+			await ensureProfile(principal);
+
+			expect(profilesApi.setProfile).toHaveBeenCalledWith({
+				identity,
+				profile: {
+					username: '',
+					name: '',
+					surname: '',
+					avatar_url: [defaultAvatarUrlForPrincipal(principal)],
+					version: []
+				}
+			});
+		});
+	});
+
+	describe('updateProfile', () => {
+		it('should keep the other fields, send the version read and store the new one', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+			profileStore.set(await getProfile(principal));
+
+			await updateProfile({ surname: 'Lovelace' });
+
+			expect(vi.mocked(profilesApi.setProfile).mock.calls[0][0].profile).toMatchObject({
+				username: 'ada',
+				surname: 'Lovelace',
+				version: [3n]
+			});
+			expect(get(profileStore)).toMatchObject({ surname: 'Lovelace', version: 4n });
+		});
+
+		it('should leave the store alone when the canister refuses the write', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+			const before = await getProfile(principal);
+			profileStore.set(before);
+			vi.mocked(profilesApi.setProfile).mockRejectedValue(new Error('stale version'));
+
+			await expect(updateProfile({ name: 'Grace' })).rejects.toThrow('stale version');
+			expect(get(profileStore)).toBe(before);
+		});
+	});
+});
