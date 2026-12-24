@@ -86,9 +86,9 @@
 	let visibleDeals = $derived.by(() => {
 		const filtered = dealsInTransactionsTab({ deals: $dealsStore, tab, principal });
 		switch (tab) {
-			case 'pending':
+			case TransactionsTabs.Pending:
 				return filtered.sort((a, b) => compareBigInt(b.created_at_ns, a.created_at_ns));
-			case 'active':
+			case TransactionsTabs.Active:
 				return filtered.sort((a, b) => compareBigInt(a.expires_at_ns, b.expires_at_ns));
 			default:
 				return filtered;
@@ -190,18 +190,18 @@
 
 	let emptyDescription = $derived.by(() => {
 		switch (tab) {
-			case 'pending':
+			case TransactionsTabs.Pending:
 				return $i18n.transactions.empty_pending;
-			case 'active':
+			case TransactionsTabs.Active:
 				return $i18n.transactions.empty_active;
-			case 'disputed':
+			case TransactionsTabs.Disputed:
 				return $i18n.transactions.empty_disputed;
 		}
 	});
 
-	let listLoaded = $derived(tab === 'disputed' ? $disputesLoaded : $dealsLoaded);
+	let listLoaded = $derived(tab === TransactionsTabs.Disputed ? $disputesLoaded : $dealsLoaded);
 	let listEmpty = $derived(
-		tab === 'disputed' ? visibleDisputes.length === 0 : visibleDeals.length === 0
+		tab === TransactionsTabs.Disputed ? visibleDisputes.length === 0 : visibleDeals.length === 0
 	);
 </script>
 
@@ -233,7 +233,7 @@
 		<DealListSkeleton />
 	{:else if listEmpty}
 		<EmptyState title={$i18n.transactions.empty_title} description={emptyDescription} />
-	{:else if tab === 'disputed'}
+	{:else if tab === TransactionsTabs.Disputed}
 		<ul class="flex flex-col gap-[16px]">
 			{#each visibleDisputes as dispute, i (dispute.id)}
 				{@const deal = $dealsStore?.find(({ id }) => id === dispute.deal_id)}
@@ -247,7 +247,7 @@
 				</li>
 			{/each}
 		</ul>
-	{:else if tab === 'pending'}
+	{:else if tab === TransactionsTabs.Pending}
 		<ul class="flex flex-col gap-[16px]">
 			{#each visibleDeals as deal, i (deal.id)}
 				<li in:riseIn|global={{ index: i }} out:fadeOut animate:closeGap>
