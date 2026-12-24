@@ -87,6 +87,7 @@
 	// every bound deal (recipient or payer pre-bound). Tips skip it.
 	let isBound = $derived(role !== 'tip-create');
 	let fees = $state<FeeSchedule | undefined>(undefined);
+	let costFailed = $state(false);
 
 	// Loaded only once a counterparty is set: a tip has no fee to show.
 	$effect(() => {
@@ -97,7 +98,8 @@
 		return retryUntilLoaded({
 			name: 'the fee schedule',
 			load: getFees,
-			onload: (schedule) => (fees = schedule)
+			onload: (schedule) => (fees = schedule),
+			onfail: () => (costFailed = true)
 		});
 	});
 
@@ -107,7 +109,8 @@
 		retryUntilLoaded({
 			name: 'the ledger fee',
 			load: () => ledgerFee({ token: SETTLEMENT_LEDGER }),
-			onload: (fee) => (transferFee = fee)
+			onload: (fee) => (transferFee = fee),
+			onfail: () => (costFailed = true)
 		})
 	);
 
@@ -279,6 +282,9 @@
 					{shown(totalAmount) ?? $i18n.deals.row.none}
 				</dd>
 			</dl>
+			{#if costFailed && deposit === undefined}
+				<p class="text-danger text-body2" role="alert">{$i18n.create.cost_error}</p>
+			{/if}
 		</section>
 
 		<FormField label={$i18n.create.title_deal_label} htmlFor="title-deal">

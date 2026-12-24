@@ -334,6 +334,7 @@
 		"mode_aria": "Deal direction",
 		"payer_wallet_label": "Payer wallet",
 		"recipient_wallet_label": "Recipient wallet",
+		"cost_error": "We couldn't read the fees. Trying again…",
 		"currency_error": "We couldn't read the currency from its ledger. Trying again…",
 		"currency_label": "Currency",
 		"amount_label": "Amount",
