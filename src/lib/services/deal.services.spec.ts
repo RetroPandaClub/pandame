@@ -101,7 +101,7 @@ describe('deal.services', () => {
 						disputeReservePerParty: reserve,
 						ledgerFee
 					}),
-					expiresAt: expiresAtNs
+					expiresAtNs: expiresAtNs
 				})
 			);
 			expect(vi.mocked(ledgerApi.approve).mock.calls[0][0].amount).toBeLessThan(amount);
@@ -237,7 +237,7 @@ describe('deal.services', () => {
 			await createAndFundDeal({ amount, expires_at_ns: expiresAtNs, token: ICP_LEDGER });
 
 			expect(ledgerApi.approve).toHaveBeenCalledWith(
-				expect.objectContaining({ amount: amount + ledgerFee + 1n, expiresAt: expiresAtNs })
+				expect.objectContaining({ amount: amount + ledgerFee + 1n, expiresAtNs: expiresAtNs })
 			);
 			expect(vi.mocked(ledgerApi.approve).mock.invocationCallOrder[0]).toBeLessThan(
 				vi.mocked(escrowApi.createDeal).mock.invocationCallOrder[0]

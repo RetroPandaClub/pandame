@@ -6,7 +6,7 @@ import {
 	type SignatureState
 } from '$lib/enums/deal-status';
 import { ExpiryPolicies, type ExpiryPolicyName } from '$lib/enums/expiry-policy';
-import type { ClaimableDeal, Deal, DealSide, ExpiryPolicy } from '$lib/types/deal';
+import type { Deal, DealSide, ExpiryPolicy } from '$lib/types/deal';
 import type { Dispute } from '$lib/types/dispute';
 import type { Token } from '$lib/types/token';
 import { disputeDeadline } from '$lib/utils/dispute.utils';
@@ -14,9 +14,8 @@ import { variantKey } from '$lib/utils/variant.utils';
 import { fromNullable } from '@dfinity/utils';
 import type { Principal } from '@icp-sdk/core/principal';
 
-export const dealStatus = (
-	deal: Pick<Deal, 'status'> | Pick<ClaimableDeal, 'status'>
-): DealStatusName => variantKey<DealStatusName>(deal.status as Record<DealStatusName, unknown>);
+export const dealStatus = (deal: Pick<Deal, 'status'>): DealStatusName =>
+	variantKey<DealStatusName>(deal.status as Record<DealStatusName, unknown>);
 
 export const consentState = (consent: Deal['payer_consent']): ConsentState =>
 	variantKey<ConsentState>(consent as Record<ConsentState, unknown>);
@@ -117,10 +116,7 @@ export const sideOf = (
 };
 
 // What the deal shows its amounts in: the symbol, name and decimals its ledger had at create time, so a later ledger change or another selected token does not restate it.
-export const dealToken = ({
-	token,
-	asset
-}: Pick<Deal, 'token' | 'asset'> | Pick<ClaimableDeal, 'token' | 'asset'>): Token => ({
+export const dealToken = ({ token, asset }: Pick<Deal, 'token' | 'asset'>): Token => ({
 	ledgerCanisterId: asset.Icrc.toText(),
 	...token
 });

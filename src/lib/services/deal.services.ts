@@ -72,7 +72,7 @@ export const createAndFundDeal = async (
 		ledgerCanisterId: token.ledgerCanisterId,
 		amount: await createApprovalAmount({ role, amount: request.amount, ledgerFee }),
 		spender: spenderAccount(),
-		expiresAt: request.expires_at_ns
+		expiresAtNs: request.expires_at_ns
 	});
 
 	const created = await escrowApi.createDeal({
@@ -156,7 +156,7 @@ export const consentDeal = async ({ deal }: { deal: Deal }): Promise<EscrowDid.D
 				ledgerFee
 			}),
 			spender: spenderAccount(),
-			expiresAt: deal.expires_at_ns
+			expiresAtNs: deal.expires_at_ns
 		});
 	}
 

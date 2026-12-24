@@ -15,13 +15,13 @@ export const approve = async ({
 	ledgerCanisterId,
 	amount,
 	spender,
-	expiresAt: expires_at
+	expiresAtNs: expires_at
 }: {
 	identity: Identity;
 	ledgerCanisterId: CanisterIdText;
 	amount: bigint;
 	spender: IcrcAccount;
-	expiresAt: bigint;
+	expiresAtNs: bigint;
 }): Promise<IcrcLedgerDid.BlockIndex> => {
 	const { approve } = await ledgerCanister({ identity, ledgerCanisterId });
 
