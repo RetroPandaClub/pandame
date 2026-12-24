@@ -116,7 +116,19 @@
 			avatarUploading = false;
 		}
 	};
+
+	const ROW =
+		'text-default border-border-soft flex items-center justify-between border-b py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70';
 </script>
+
+{#snippet row(label: string)}
+	<span>{label}</span>
+	{@render chevron()}
+{/snippet}
+
+{#snippet chevron()}
+	<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
+{/snippet}
 
 <svelte:head>
 	<title>{$i18n.profile.title} · {$i18n.layout.title}</title>
@@ -164,23 +176,21 @@
 				<span class="text-primary-stroke flex h-[20px] w-[20px] items-center"><PencilIcon /></span>
 				{$i18n.profile.section_edit}
 			</span>
-			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
+			{@render chevron()}
 		</a>
 
 		<a
 			href={PROFILE_WALLET_ROUTE}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
-			<span>{$i18n.profile.wallet_action}</span>
-			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
+			{@render row($i18n.profile.wallet_action)}
 		</a>
 
 		<a
 			href={HISTORY_ROUTE}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
-			<span>{$i18n.profile.history_action}</span>
-			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
+			{@render row($i18n.profile.history_action)}
 		</a>
 
 		{#if $isArbitrator}
@@ -188,8 +198,7 @@
 				href={PROFILE_ARBITRATOR_ROUTE}
 				class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 			>
-				<span>{$i18n.profile.arbitrator_action}</span>
-				<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
+				{@render row($i18n.profile.arbitrator_action)}
 			</a>
 		{/if}
 
@@ -197,8 +206,7 @@
 			href={PROFILE_ADMIN_ROUTE}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
-			<span>{$i18n.profile.admin_action}</span>
-			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
+			{@render row($i18n.profile.admin_action)}
 		</a>
 
 		<button
@@ -206,8 +214,7 @@
 			onclick={() => (logoutOpen = true)}
 			class="text-default flex items-center justify-between border-b border-[var(--color-border-soft)] py-[14px] font-sans text-[18px] font-normal transition-opacity hover:opacity-70"
 		>
-			<span>{$i18n.core.text.sign_out}</span>
-			<span class="text-subtle font-sans text-[20px]" aria-hidden="true">›</span>
+			{@render row($i18n.core.text.sign_out)}
 		</button>
 	</nav>
 </Sheet>
