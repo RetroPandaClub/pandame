@@ -48,19 +48,19 @@
 		transactionsTabCounts
 	} from '$lib/utils/transactions.utils';
 
-	// Stale `?tab=` links (including the legacy `?tab=created`) fall back to the default.
-	const initialTab = (): TransactionsTabName => {
+	// The URL holds the tab, so coming back to this page (browser back or the iOS
+	// edge swipe) reopens the one the user left. A stale `?tab=` link, and one
+	// without a tab, open the default.
+	let tab: TransactionsTabName = $derived.by(() => {
 		const raw = page.url.searchParams.get('tab');
+
 		return isTransactionsTab(raw) ? raw : TransactionsTabs.Pending;
-	};
+	});
 
-	let tab: TransactionsTabName = $state(initialTab());
-
-	// Keep the tab in the URL, so coming back to this page (browser back or the
-	// iOS edge swipe) reopens the tab the user left. A replacing, non-resetting
-	// navigation: no new history entry, no scroll or focus jump. Not `shallow`:
-	// going back to a shallow entry from another page renders the wrong page.
-	const rememberTab = (next: TransactionsTabName) => {
+	// A replacing, non-resetting navigation: no new history entry, no scroll or
+	// focus jump. Not `shallow`: going back to a shallow entry from another page
+	// renders the wrong page.
+	const openTab = (next: TransactionsTabName) => {
 		const url = new URL(page.url.href);
 		url.searchParams.set('tab', next);
 		goto(url, { replace: true, reset: false });
@@ -217,8 +217,8 @@
 	{/snippet}
 
 	<Tabs
-		bind:value={tab}
-		onchange={rememberTab}
+		value={tab}
+		onchange={openTab}
 		ariaLabel={$i18n.transactions.tabs_aria}
 		tabs={[
 			tabOf(TransactionsTabs.Pending, $i18n.transactions.tab_pending),
