@@ -2,7 +2,7 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit, type Config } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
@@ -29,31 +29,33 @@ export const kit: Config = {
 
 /**
  * The canister IDs `icp` records when it deploys, so a build carries the real
- * ones instead of a hard-coded guess.
+ * ones instead of a hard-coded guess. It keeps those of a local network in its
+ * cache, and those of mainnet in a file that is committed.
  *
- * `.env.local` still wins — a fresh local network assigns new IDs every time —
- * which is why this only fills in what is not already set.
+ * An ID in the mapping wins over the same variable in `.env.local`, which
+ * serves the canisters that `icp` does not deploy, such as escrow.
  */
 const canisterIdsFromMapping = (mode: string): Record<string, string> => {
 	// Everything that is not an explicit local build targets mainnet.
-	const environment = mode === 'development' || mode === 'skylab' ? 'local' : 'ic';
+	const path =
+		mode === 'development' || mode === 'skylab'
+			? '.icp/cache/mappings/local.ids.json'
+			: '.icp/data/mappings/ic.ids.json';
 
-	try {
-		const mapping: Record<string, string> = JSON.parse(
-			readFileSync(resolve(`.icp/data/mappings/${environment}.ids.json`), 'utf-8')
-		);
-
-		return Object.fromEntries(
-			Object.entries(mapping).map(([name, id]) => [
-				`import.meta.env.VITE_${name.toUpperCase()}_CANISTER_ID`,
-				JSON.stringify(id)
-			])
-		);
-	} catch {
-		// No mapping yet (nothing deployed to that environment). The constants
-		// module throws with a clearer message than a missing-file trace.
+	// Nothing deployed there yet. The constants module says so when an ID is
+	// needed, more clearly than a missing-file trace.
+	if (!existsSync(resolve(path))) {
 		return {};
 	}
+
+	const mapping: Record<string, string> = JSON.parse(readFileSync(resolve(path), 'utf-8'));
+
+	return Object.fromEntries(
+		Object.entries(mapping).map(([name, id]) => [
+			`import.meta.env.VITE_${name.toUpperCase()}_CANISTER_ID`,
+			JSON.stringify(id)
+		])
+	);
 };
 
 export default defineConfig(({ mode }) => ({

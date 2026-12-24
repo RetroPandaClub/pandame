@@ -26,17 +26,15 @@ export const ESCROW_CANISTER_ID = Principal.fromText(
  * module-level throw would take down the whole app, and every test that
  * transitively imports this file, in any environment without the ID.
  *
- * `vite.config.ts` injects it at build time from
- * `.icp/data/mappings/<env>.ids.json`, so a production build carries the real
- * ID; locally, `.env.local` overrides it because a fresh network assigns a new
- * one each time.
+ * `vite.config.ts` injects it from the IDs `icp` records when it deploys, to a
+ * local network or to mainnet.
  */
 export const profilesCanisterId = (): Principal => {
 	const canisterId = viteEnvString('VITE_PROFILES_CANISTER_ID');
 
 	if (isNullish(canisterId) || canisterId.length === 0) {
 		throw new Error(
-			'VITE_PROFILES_CANISTER_ID is not set. Deploy the profiles canister and commit its mapping, or set it in .env.local for local development.'
+			'VITE_PROFILES_CANISTER_ID is not set. Deploy the profiles canister first: locally with `npm run deploy:local`, then restart the dev server; on mainnet, commit its mapping.'
 		);
 	}
 
