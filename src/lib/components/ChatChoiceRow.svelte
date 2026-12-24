@@ -8,7 +8,7 @@
 		id: string;
 		label: string;
 		disabled?: boolean;
-		onclick?: () => void | Promise<void>;
+		onclick?: () => void;
 		/** Where it leads: renders a link. */
 		href?: string;
 		/** A choice that opens the next question, and whether it is the one taken. */
