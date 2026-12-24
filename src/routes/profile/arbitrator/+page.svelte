@@ -22,6 +22,7 @@
 	import type { Dispute } from '$lib/types/dispute';
 	import { arbitratorScore, arbitratorStatus } from '$lib/utils/arbitrator.utils';
 	import { isOnPanel } from '$lib/utils/dispute.utils';
+	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 	import { nsToDate } from '$lib/utils/format.utils';
 	import { closeGap, fadeOut, riseIn } from '$lib/utils/motion.utils';
 
@@ -86,7 +87,7 @@
 			const updated = await deregisterArbitrator();
 			arbitratorStore.set(updated);
 		} catch (err) {
-			error = err instanceof Error ? err.message : String(err);
+			error = friendlyActionError(err, $i18n);
 			console.error('Failed to deregister:', err);
 		} finally {
 			progress = false;

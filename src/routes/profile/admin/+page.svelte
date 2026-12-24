@@ -24,6 +24,7 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Arbitrator } from '$lib/types/arbitrator';
 	import { arbitratorScore, arbitratorStatus, statusFromName } from '$lib/utils/arbitrator.utils';
+	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 	import { formatTokenAmount, nsToDate, parseTokenAmount } from '$lib/utils/format.utils';
 	import { parsePrincipal } from '$lib/utils/parse.utils';
 
@@ -56,7 +57,7 @@
 		try {
 			treasuryAmount = await treasuryBalance({ token: SETTLEMENT_LEDGER });
 		} catch (err) {
-			error = err instanceof Error ? err.message : String(err);
+			error = friendlyActionError(err, $i18n);
 			console.error('Failed to read treasury balance:', err);
 		} finally {
 			treasuryLoading = false;
@@ -96,7 +97,7 @@
 			treasuryAmountText = '';
 			await reloadTreasury();
 		} catch (err) {
-			error = err instanceof Error ? err.message : String(err);
+			error = friendlyActionError(err, $i18n);
 			console.error('Failed to withdraw from treasury:', err);
 		} finally {
 			progress = false;
@@ -116,7 +117,7 @@
 			const list = await listArbitrators({ limit: 100n });
 			arbitrators = list;
 		} catch (err) {
-			error = err instanceof Error ? err.message : String(err);
+			error = friendlyActionError(err, $i18n);
 			console.error('Failed to load arbitrators:', err);
 		} finally {
 			loading = false;
@@ -144,7 +145,7 @@
 			registerInput = '';
 			await reload();
 		} catch (err) {
-			error = err instanceof Error ? err.message : String(err);
+			error = friendlyActionError(err, $i18n);
 			console.error('Failed to register arbitrator:', err);
 		} finally {
 			progress = false;
@@ -162,7 +163,7 @@
 			});
 			await reload();
 		} catch (err) {
-			error = err instanceof Error ? err.message : String(err);
+			error = friendlyActionError(err, $i18n);
 			console.error('Failed to set arbitrator status:', err);
 		} finally {
 			progress = false;
