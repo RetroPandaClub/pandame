@@ -2,6 +2,7 @@
 	import CheckIcon from '$lib/components/icons/CheckIcon.svelte';
 	import CloseIcon from '$lib/components/icons/CloseIcon.svelte';
 	import PencilIcon from '$lib/components/icons/PencilIcon.svelte';
+	import { PROFILE_TEXT_MAX_LENGTH } from '$lib/constants/profile.constants';
 	import { i18n } from '$lib/stores/i18n.store';
 
 	interface Props {
@@ -84,6 +85,7 @@
 				{id}
 				type="text"
 				bind:value={draft}
+				maxlength={PROFILE_TEXT_MAX_LENGTH}
 				{placeholder}
 				autofocus
 				onkeydown={onKeydown}

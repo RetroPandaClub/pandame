@@ -138,6 +138,7 @@ icon library.
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `app.constants`       | `REPLICA_HOST`, `ZERO`, `*_IN_MS` and `*_IN_NANOSECONDS` scales, `II_MAX_TIME_TO_LIVE_NS`, `II_WINDOW_FEATURES`                                                                                 |
 | `canisters.constants` | `ESCROW_CANISTER_ID` (env override `VITE_ESCROW_CANISTER_ID`), `profilesCanisterId()` (from the mapping or `VITE_PROFILES_CANISTER_ID`), `ICP_LEDGER_CANISTER_ID`, `TESTICP_LEDGER_CANISTER_ID` |
+| `profile.constants`   | `PROFILE_TEXT_MAX_LENGTH`, the limit of the profiles canister                                                                                                                                   |
 | `tokens.constants`    | `ICP_LEDGER`, `TESTICP_LEDGER`, `SETTLEMENT_LEDGER`, `SUPPORTED_LEDGERS`: ledger canister ids only                                                                                              |
 | `routes.constants`    | `DEAL_ROUTE`, `CLAIM_ROUTE`, `SHARE_URL`                                                                                                                                                        |
 | `dispute.constants`   | `PANEL_SIZE_FAST`, `PANEL_SIZE_FAIR`, `PANEL_SIZE_SLOW`, `PANEL_SIZE_DEFAULT`                                                                                                                   |
