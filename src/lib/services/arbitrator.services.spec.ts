@@ -81,6 +81,7 @@ describe('arbitrator.services', () => {
 		);
 
 		const late = ensureArbitrator({ principal: ada });
+		await vi.waitFor(() => expect(escrowApi.getArbitrator).toHaveBeenCalled());
 		resetArbitrator();
 		answer(profile(ada));
 		await late;
