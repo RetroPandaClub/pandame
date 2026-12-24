@@ -17,13 +17,13 @@
 # Only `--local` is supported; the live ICP ledger has no faucet.
 
 SCRIPTS_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib"
+# utils.sh reads and consumes the arguments it is sourced with, and `source`
+# without any hands it ours: give it none, and keep the principals and amounts.
+ARGS=("$@")
+set --
 # shellcheck source=scripts/lib/utils.sh
 source "$SCRIPTS_LIB/utils.sh"
-
-if [[ "$NETWORK" != "local" ]]; then
-	echo "error: send-tokens.sh only supports --local. Got --$NETWORK." >&2
-	exit 1
-fi
+set -- ${ARGS[@]+"${ARGS[@]}"}
 
 # Mirrors $lib/constants/canisters.constants.ts (ICP_LEDGER_CANISTER_ID).
 DEFAULT_LEDGER_ID="ryjl3-tyaaa-aaaaa-aaaba-cai"
@@ -52,8 +52,8 @@ while [[ $# -gt 0 ]]; do
 			fi
 			shift 2
 			;;
-		--local | --staging | local | staging)
-			# Already consumed by utils.sh; ignore here.
+		--local | local)
+			# The only network there is; accepted so it can be named.
 			shift
 			;;
 		--*)
