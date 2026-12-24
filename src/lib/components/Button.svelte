@@ -3,7 +3,7 @@
 
 	type Variant = 'primary' | 'secondary' | 'ghost';
 
-	// `sm` in a dialog or a chat reply, `md` everywhere else.
+	// `sm` for the pair of the sign-out dialog, `md` everywhere else.
 	type Size = 'sm' | 'md';
 
 	interface Props {
