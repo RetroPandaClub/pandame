@@ -38,9 +38,10 @@ export const ensureArbitrator = async ({
 export const listAllArbitrators = async (): Promise<EscrowDid.ArbitratorProfile[]> => {
 	const identity = await safeGetIdentityOnce();
 
-	return await readAllPages(({ offset, limit }) =>
-		escrowApi.listArbitrators({ identity, offset, limit })
-	);
+	return await readAllPages({
+		readPage: ({ offset, limit }) => escrowApi.listArbitrators({ identity, offset, limit }),
+		idOf: ({ principal }) => principal.toText()
+	});
 };
 
 export const deregisterArbitrator = async (): Promise<EscrowDid.ArbitratorProfile> => {

@@ -65,9 +65,10 @@ export const listMyDisputes = async ({
 export const listAllMyDisputes = async (): Promise<EscrowDid.DisputeView[]> => {
 	const identity = await safeGetIdentityOnce();
 
-	return await readAllPages(({ offset, limit }) =>
-		escrowApi.listMyDisputes({ identity, offset, limit })
-	);
+	return await readAllPages({
+		readPage: ({ offset, limit }) => escrowApi.listMyDisputes({ identity, offset, limit }),
+		idOf: ({ id }) => id
+	});
 };
 
 export const submitEvidence = async ({

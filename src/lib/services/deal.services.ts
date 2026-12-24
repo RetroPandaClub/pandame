@@ -209,9 +209,10 @@ export const listMyDeals = async ({
 export const listAllMyDeals = async (): Promise<EscrowDid.DealView[]> => {
 	const identity = await safeGetIdentityOnce();
 
-	return await readAllPages(({ offset, limit }) =>
-		escrowApi.listMyDeals({ identity, offset, limit })
-	);
+	return await readAllPages({
+		readPage: ({ offset, limit }) => escrowApi.listMyDeals({ identity, offset, limit }),
+		idOf: ({ id }) => id
+	});
 };
 
 export const getDeal = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.DealView> => {
