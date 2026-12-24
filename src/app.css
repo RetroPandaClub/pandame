@@ -97,10 +97,8 @@
 	--color-*: initial;
 
 	/* Static (theme-independent) base tokens: never override. */
-	--color-inherit: inherit;
 	--color-transparent: transparent;
 	--color-current: currentColor;
-	--color-black: rgb(0 0 0);
 	--color-white: rgb(255 255 255);
 
 	/* Brand-aware tokens. The values declared in `@theme` are the
