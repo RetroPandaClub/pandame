@@ -109,20 +109,17 @@
 			return;
 		}
 
-		// Hand `fileToAvatarDataUrl` a generous source: it owns the final resize + size budget.
-		const side = Math.min(w, h);
-		const sx = (w - side) / 2;
-		const sy = (h - side) / 2;
+		// The whole frame: `fileToAvatarDataUrl` crops and scales it.
 		const canvas = document.createElement('canvas');
-		canvas.width = side;
-		canvas.height = side;
+		canvas.width = w;
+		canvas.height = h;
 		const ctx = canvas.getContext('2d');
 		if (ctx === null) {
 			cameraError = $i18n.profile.avatar_camera_unavailable;
 			mode = 'error';
 			return;
 		}
-		ctx.drawImage(videoEl, sx, sy, side, side, 0, 0, side, side);
+		ctx.drawImage(videoEl, 0, 0);
 
 		canvas.toBlob(
 			(blob) => {
