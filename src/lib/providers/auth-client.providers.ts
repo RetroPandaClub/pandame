@@ -11,7 +11,7 @@ import { DelegationChain, isDelegationValid } from '@icp-sdk/core/identity';
 
 type SignInAuthClientOptions = Pick<
 	AuthClientCreateOptions,
-	'identityProvider' | 'windowOpenerFeatures' | 'derivationOrigin' | 'openIdProvider'
+	'windowOpenerFeatures' | 'openIdProvider'
 >;
 
 /**

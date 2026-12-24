@@ -3,8 +3,8 @@
 
 	type Variant = 'primary' | 'secondary' | 'ghost';
 
-	// `xs` inline CTA · `sm` chat-reply pill · `md` canonical CTA · `lg` hero CTA.
-	type Size = 'xs' | 'sm' | 'md' | 'lg';
+	// `sm` for the pair of the sign-out dialog, `md` everywhere else.
+	type Size = 'sm' | 'md';
 
 	interface Props {
 		children: Snippet;
@@ -14,10 +14,7 @@
 		variant?: Variant;
 		size?: Size;
 		fullWidth?: boolean;
-		type?: 'button' | 'submit' | 'reset';
-		ariaLabel?: string;
-		leading?: Snippet;
-		trailing?: Snippet;
+		type?: 'button' | 'submit';
 	}
 
 	let {
@@ -28,10 +25,7 @@
 		variant = 'primary',
 		size = 'md',
 		fullWidth = false,
-		type = 'button',
-		ariaLabel,
-		leading,
-		trailing
+		type = 'button'
 	}: Props = $props();
 
 	const VARIANT: Record<Variant, string> = {
@@ -44,10 +38,8 @@
 	};
 
 	const SIZE: Record<Size, string> = {
-		xs: 'h-[31px] px-[14px] text-[11.4px] rounded-[9px]',
 		sm: 'h-9 px-[18px] text-[12px] rounded-button',
-		md: 'h-[40px] px-[20px] text-[12px] rounded-button',
-		lg: 'h-[54px] px-[28px] text-body1 rounded-button'
+		md: 'h-[40px] px-[20px] text-[12px] rounded-button'
 	};
 
 	let isDisabled = $derived(disabled || loading);
@@ -57,7 +49,6 @@
 	{type}
 	{onclick}
 	disabled={isDisabled}
-	aria-label={ariaLabel}
 	aria-busy={loading || undefined}
 	class="press-spring inline-flex items-center justify-center gap-2 font-sans font-semibold {VARIANT[
 		variant
@@ -68,13 +59,7 @@
 			class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
 			aria-hidden="true"
 		></span>
-	{:else if leading}
-		{@render leading()}
 	{/if}
 
 	{@render children()}
-
-	{#if trailing && !loading}
-		{@render trailing()}
-	{/if}
 </button>

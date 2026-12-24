@@ -15,51 +15,31 @@
 
 	interface Props {
 		value: number;
-		onchange?: (next: number) => void;
-		options?: readonly Option[];
-		ariaLabel?: string;
 		disabled?: boolean;
 	}
 
-	let {
-		value = $bindable(PANEL_SIZE_DEFAULT),
-		onchange = () => {},
-		options,
-		ariaLabel,
-		disabled = false
-	}: Props = $props();
+	let { value = $bindable(PANEL_SIZE_DEFAULT), disabled = false }: Props = $props();
 
-	let resolvedOptions = $derived.by((): readonly Option[] => {
-		if (options !== undefined) {
-			return options;
+	let options = $derived<readonly Option[]>([
+		{
+			votes: PANEL_SIZE_FAST,
+			title: $i18n.create.panel_fast_title,
+			subtitle: $i18n.create.panel_fast_subtitle
+		},
+		{
+			votes: PANEL_SIZE_FAIR,
+			title: $i18n.create.panel_fair_title,
+			subtitle: $i18n.create.panel_fair_subtitle
+		},
+		{
+			votes: PANEL_SIZE_SLOW,
+			title: $i18n.create.panel_slow_title,
+			subtitle: $i18n.create.panel_slow_subtitle
 		}
-		return [
-			{
-				votes: PANEL_SIZE_FAST,
-				title: $i18n.create.panel_fast_title,
-				subtitle: $i18n.create.panel_fast_subtitle
-			},
-			{
-				votes: PANEL_SIZE_FAIR,
-				title: $i18n.create.panel_fair_title,
-				subtitle: $i18n.create.panel_fair_subtitle
-			},
-			{
-				votes: PANEL_SIZE_SLOW,
-				title: $i18n.create.panel_slow_title,
-				subtitle: $i18n.create.panel_slow_subtitle
-			}
-		];
-	});
-
-	let resolvedAriaLabel = $derived(ariaLabel ?? $i18n.create.panel_aria_label);
+	]);
 
 	const select = (votes: number) => () => {
-		if (disabled) {
-			return;
-		}
 		value = votes;
-		onchange(votes);
 	};
 </script>
 
@@ -75,10 +55,10 @@
 -->
 <div
 	role="radiogroup"
-	aria-label={resolvedAriaLabel}
+	aria-label={$i18n.create.panel_aria_label}
 	class="flex items-center justify-center gap-[22px]"
 >
-	{#each resolvedOptions as option (option.votes)}
+	{#each options as option (option.votes)}
 		{@const active = value === option.votes}
 		{@const outer = active ? 102 : 83.571}
 		{@const inner = active ? 90.667 : 74.286}

@@ -17,18 +17,9 @@
 		trailing?: Snippet;
 		/** Slot below the title row, typically a Tabs / FilterChip strip. */
 		children?: Snippet;
-		ariaLabel?: string;
 	}
 
-	let {
-		title,
-		subtitle,
-		tone = 'primary',
-		leading,
-		trailing,
-		children,
-		ariaLabel
-	}: Props = $props();
+	let { title, subtitle, tone = 'primary', leading, trailing, children }: Props = $props();
 
 	const TONE_BG: Record<Tone, string> = {
 		primary: 'bg-primary',
@@ -49,7 +40,7 @@
 	]} text-default-inverse vt-brand-header relative px-[20px] pt-[max(env(safe-area-inset-top),31px)] {children
 		? 'pb-[57px]'
 		: 'pb-[110px]'}"
-	aria-label={ariaLabel ?? title}
+	aria-label={title}
 >
 	<div
 		aria-hidden="true"

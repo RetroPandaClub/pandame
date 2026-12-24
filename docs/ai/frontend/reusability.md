@@ -15,24 +15,24 @@ do not write a second one.
 
 | Component                 | Use it for                                                                                          |
 | ------------------------- | --------------------------------------------------------------------------------------------------- |
-| `Avatar`                  | Round image with initials fallback; sizes `sm` / `md` / `lg` / `xl`                                 |
+| `Avatar`                  | Round image with initials fallback; sizes `md` / `xl`                                               |
 | `Backdrop`                | Full-screen dim, optional `spinner`                                                                 |
 | `BottomNav`               | Rounded bottom card with `left` / `center` / `right` snippets and the raised centre button          |
 | `BrandHeader`             | Full-bleed header, `tone="primary" \| "success"`, `leading` / `trailing` snippets, children strip   |
 | `BrandHeaderBackButton`   | The back button for `BrandHeader.leading` (not `IconButton`, whose colour is wrong on tint)         |
-| `Button`                  | CTA: `primary` / `secondary` / `ghost`, `xs` to `lg`, `loading`, `fullWidth`, icon snippets         |
-| `ChatBubble`              | `side="bot" \| "user"` speech bubble for the home wizard                                            |
+| `Button`                  | CTA: `primary` / `secondary` / `ghost`, `sm` / `md`, `loading`, `fullWidth`                         |
+| `ChatBubble`              | What the bot says in the home wizard                                                                |
 | `ChatChoiceRow`           | Row of reply pills from `choices: { id, label, variant?, onclick }[]`                               |
 | `Chip` **(unused)**       | Small badge or filter pill; `<button>` when `onclick` is set                                        |
 | `CopyablePrincipal`       | Short principal as a button that copies the full one; check plus "Copied!", optional `trailing`     |
-| `Countdown`               | Live `<time>` to a deadline, `expiredLabel` when it passes                                          |
+| `Countdown`               | Live `<time>` to a deadline, "Ended" when it passes                                                 |
 | `CountBadge`              | Red count pill, `9+` past nine, nothing at 0; decorative, the owner names the exact count           |
 | `DealListSkeleton`        | Three pulsing card placeholders plus a screen-reader "Loading"; shown while a deal list loads       |
 | `EmptyState`              | Dashed "nothing here yet" placeholder                                                               |
 | `FilterChip`              | Dropdown-style filter pill (used by `/history`)                                                     |
-| `FormField`               | Label above a control; `labelFamily="sans" \| "serif-ui"`                                           |
+| `FormField`               | Label above a control, optional `hint` below                                                        |
 | `IconButton` **(unused)** | Icon-only button with a required `ariaLabel`                                                        |
-| `InfoLink`                | Info icon plus link text ("Do you need help?"), `<a>` when `href` is set                            |
+| `InfoLink`                | Info icon plus link text ("Do you need help?") to an external page                                  |
 | `Modal`                   | Dialog shell: title, children, footer, Esc to close                                                 |
 | `Money`                   | Token amount through `formatTokenAmount`: `signed`, `colorize`, `size`, `token`                     |
 | `PandaBotAvatar`          | Panda disc for chat bubbles                                                                         |
@@ -40,7 +40,7 @@ do not write a second one.
 | `PanelSizePicker`         | Arbitrator count picker (3 / 7 / 11) bound to `CreateDealArgs.panel_size`                           |
 | `ProfileFieldRow`         | Label left, inline-editable value right; Enter / blur commit, Esc cancels                           |
 | `RadioCardGroup`          | Generic `<T extends string>` radio cards, each a title and a description; `VotePicker` builds on it |
-| `Sheet`                   | Rounded card sliding over `BrandHeader`; `overlap`, `paddingClass`; rises in on page change         |
+| `Sheet`                   | Rounded card sliding over `BrandHeader`; `paddingClass`; rises in on page change                    |
 | `Tabs`                    | Generic `<T extends string>` segmented control; per tab `count` (a `CountBadge`) and `ariaLabel`    |
 | `TextInput`               | Themed `<input>`, `variant="default" \| "active"`                                                   |
 | `UploadCTA`               | "Choose files" button plus size caption                                                             |
@@ -52,7 +52,7 @@ do not write a second one.
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AppBottomNav`       | `BottomNav` wired to `/transactions`, `/`, `/profile` with the attention badge                                                                                                                          |
 | `Auth`               | Behaviour-only, mounted once in the layout: `initAuth`, `watchAuth`, profile bootstrap                                                                                                                  |
-| `AuthGuard`          | Behaviour-only: redirects to `redirectTo` (default `/`) when signed out                                                                                                                                 |
+| `AuthGuard`          | Behaviour-only: redirects to `/` when signed out                                                                                                                                                        |
 | `AvatarUploadSheet`  | Take photo / choose from library / use generated avatar; hands the `File` to `onpicked`                                                                                                                 |
 | `DealActions`        | Every deal action for the current user and status: consent, reject, cancel, sign yes / no, reclaim, open / view dispute; `onrefresh` re-reads the deal after each action (tips are claimed on `/claim`) |
 | `DealDatesCard`      | Deal detail timing card: time to conclude (or the dispute's live deadline once disputed, loading the dispute if the list has not), created, funded                                                      |
@@ -69,11 +69,11 @@ do not write a second one.
 | `EvidenceForm`       | Note / URL / hash form for `submit_evidence`                                                                                                                                                            |
 | `ExpiryPolicyPicker` | Expiry policy radio cards with label and hint, bound to `CreateDealArgs.expiry_policy` on `/deals/new` (two-party deals only)                                                                           |
 | `EvidenceList`       | `Evidence[]` with submitter, time, note, link, SHA-256                                                                                                                                                  |
-| `Login`              | Internet Identity sign-in button (`fullWidth`, `size`, `label`)                                                                                                                                         |
+| `Login`              | Internet Identity sign-in button (`fullWidth`, `label`)                                                                                                                                                 |
 | `LogoutConfirmModal` | Sign-out confirmation                                                                                                                                                                                   |
 | `ShareLinkModal`     | QR plus copyable share link after creating a tip                                                                                                                                                        |
 | `UserPrincipalBadge` | `CopyablePrincipal` of the signed-in user with the avatar, for `BrandHeader.trailing`                                                                                                                   |
-| `WalletTokenList`    | One balance row per ledger (default `SUPPORTED_LEDGERS`), per-row loading and error                                                                                                                     |
+| `WalletTokenList`    | One balance row per ledger of `SUPPORTED_LEDGERS`, per-row loading and error                                                                                                                            |
 | `WelcomeScreen`      | Signed-out hero with the Connect button                                                                                                                                                                 |
 
 ## Icons (`$lib/components/icons/`)

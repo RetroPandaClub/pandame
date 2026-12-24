@@ -4,10 +4,9 @@
 
 	interface Props {
 		phase: DisputePhaseName;
-		ariaLabel?: string;
 	}
 
-	let { phase, ariaLabel }: Props = $props();
+	let { phase }: Props = $props();
 
 	// 24 px circular phase chip; colour conveys urgency:
 	//   Evidence  = warning amber  (still gathering proofs)
@@ -30,8 +29,6 @@
 	class="inline-flex h-[24px] items-center justify-center rounded-full px-[12px] font-sans text-[10px] font-semibold tracking-[0.4px] {PHASE_CLASS[
 		phase
 	]}"
-	role="img"
-	aria-label={ariaLabel ?? PHASE_LABEL[phase]()}
 >
 	{PHASE_LABEL[phase]()}
 </span>

@@ -8,13 +8,12 @@
 	import { createCopyFeedback } from '$lib/utils/clipboard.utils';
 
 	interface Props {
-		open: boolean;
 		dealId: bigint;
 		claimCode: [] | [string];
 		onclose?: () => void;
 	}
 
-	let { open, dealId, claimCode, onclose = () => {} }: Props = $props();
+	let { dealId, claimCode, onclose = () => {} }: Props = $props();
 
 	let unwrappedCode = $derived(fromNullable(claimCode));
 	let shareUrl = $derived(
@@ -25,7 +24,7 @@
 	let copied = $state(false);
 
 	$effect(() => {
-		if (!open || shareUrl === undefined) {
+		if (shareUrl === undefined) {
 			qrDataUrl = undefined;
 			return;
 		}
@@ -51,7 +50,7 @@
 	};
 </script>
 
-<Modal {open} {onclose} title={$i18n.share.title}>
+<Modal open {onclose} title={$i18n.share.title}>
 	{#if shareUrl === undefined}
 		<p>{$i18n.share.no_share_needed}</p>
 	{:else}

@@ -4,18 +4,16 @@
 
 	interface Props {
 		expiresAtNs: bigint;
-		expiredLabel?: string;
-		updateMs?: number;
 	}
 
-	let { expiresAtNs, expiredLabel, updateMs = 1_000 }: Props = $props();
+	let { expiresAtNs }: Props = $props();
 
 	let nowMs = $state(Date.now());
 
 	$effect(() => {
 		const id = window.setInterval(() => {
 			nowMs = Date.now();
-		}, updateMs);
+		}, 1_000);
 
 		return () => window.clearInterval(id);
 	});
@@ -74,7 +72,7 @@
 
 <time datetime={new Date(target).toISOString()} class="font-mono tabular-nums {toneClass}">
 	{#if expired}
-		{expiredLabel ?? $i18n.core.text.ended}
+		{$i18n.core.text.ended}
 	{:else}
 		{display}
 	{/if}

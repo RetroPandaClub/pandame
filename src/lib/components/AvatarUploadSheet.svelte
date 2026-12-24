@@ -57,9 +57,6 @@
 	onDestroy(stopCamera);
 
 	const startCamera = async () => {
-		if (busy) {
-			return;
-		}
 		cameraError = undefined;
 
 		if (typeof navigator === 'undefined' || navigator.mediaDevices?.getUserMedia === undefined) {
@@ -134,17 +131,11 @@
 	};
 
 	const pickLibrary = () => {
-		if (busy) {
-			return;
-		}
 		libraryInput?.click();
 	};
 
 	const pickDefault = () => {
-		if (busy || onpickeddefault === undefined) {
-			return;
-		}
-		onpickeddefault();
+		onpickeddefault?.();
 	};
 
 	const handleLibrary = (event: Event) => {
@@ -159,9 +150,6 @@
 	};
 
 	const close = () => {
-		if (busy) {
-			return;
-		}
 		onclose();
 	};
 </script>
@@ -193,45 +181,21 @@
 			></video>
 		</div>
 		<div class="flex flex-col gap-[10px]">
-			<Button
-				fullWidth
-				disabled={busy || !cameraReady}
-				loading={busy}
-				onclick={capture}
-				ariaLabel={$i18n.profile.avatar_capture}
-			>
+			<Button fullWidth disabled={busy || !cameraReady} loading={busy} onclick={capture}>
 				{$i18n.profile.avatar_capture}
 			</Button>
-			<Button
-				fullWidth
-				variant="secondary"
-				disabled={busy}
-				onclick={resetState}
-				ariaLabel={$i18n.profile.avatar_camera_back}
-			>
+			<Button fullWidth variant="secondary" disabled={busy} onclick={resetState}>
 				{$i18n.profile.avatar_camera_back}
 			</Button>
 		</div>
 	{:else if mode === 'error'}
 		<p class="text-danger text-body2" role="alert">{cameraError}</p>
 		<div class="flex flex-col gap-[10px]">
-			<Button
-				fullWidth
-				variant="secondary"
-				disabled={busy}
-				onclick={pickLibrary}
-				ariaLabel={$i18n.profile.avatar_choose_library}
-			>
+			<Button fullWidth variant="secondary" disabled={busy} onclick={pickLibrary}>
 				{$i18n.profile.avatar_choose_library}
 			</Button>
 			{#if onpickeddefault !== undefined}
-				<Button
-					fullWidth
-					variant="ghost"
-					disabled={busy}
-					onclick={pickDefault}
-					ariaLabel={$i18n.profile.avatar_use_default}
-				>
+				<Button fullWidth variant="ghost" disabled={busy} onclick={pickDefault}>
 					{$i18n.profile.avatar_use_default}
 				</Button>
 			{/if}
@@ -242,7 +206,6 @@
 				onclick={() => {
 					mode = 'choose';
 				}}
-				ariaLabel={$i18n.profile.avatar_camera_back}
 			>
 				{$i18n.profile.avatar_camera_back}
 			</Button>
@@ -250,33 +213,14 @@
 	{:else}
 		<p class="text-muted text-body2">{$i18n.profile.avatar_sheet_description}</p>
 		<div class="flex flex-col gap-[10px]">
-			<Button
-				fullWidth
-				disabled={busy}
-				loading={busy}
-				onclick={startCamera}
-				ariaLabel={$i18n.profile.avatar_take_photo}
-			>
+			<Button fullWidth disabled={busy} loading={busy} onclick={startCamera}>
 				{$i18n.profile.avatar_take_photo}
 			</Button>
-			<Button
-				fullWidth
-				variant="secondary"
-				disabled={busy}
-				onclick={pickLibrary}
-				ariaLabel={$i18n.profile.avatar_choose_library}
-			>
+			<Button fullWidth variant="secondary" disabled={busy} onclick={pickLibrary}>
 				{$i18n.profile.avatar_choose_library}
 			</Button>
 			{#if onpickeddefault !== undefined}
-				<Button
-					fullWidth
-					variant="ghost"
-					disabled={busy}
-					loading={busy}
-					onclick={pickDefault}
-					ariaLabel={$i18n.profile.avatar_use_default}
-				>
+				<Button fullWidth variant="ghost" disabled={busy} loading={busy} onclick={pickDefault}>
 					{$i18n.profile.avatar_use_default}
 				</Button>
 			{/if}

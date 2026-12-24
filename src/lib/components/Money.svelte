@@ -10,10 +10,9 @@
 		signed?: boolean;
 		colorize?: boolean;
 		size?: 'sm' | 'md' | 'lg';
-		ariaLabel?: string;
 	}
 
-	let { amount, token, signed = false, colorize = false, size = 'md', ariaLabel }: Props = $props();
+	let { amount, token, signed = false, colorize = false, size = 'md' }: Props = $props();
 
 	const SIZE = {
 		sm: 'text-body2',
@@ -56,9 +55,6 @@
 	});
 </script>
 
-<span
-	class="font-mono font-bold tabular-nums {SIZE[size]} {colorClass}"
-	aria-label={ariaLabel ?? withSign}
->
+<span class="font-mono font-bold tabular-nums {SIZE[size]} {colorClass}">
 	{withSign}
 </span>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import { i18n } from '$lib/stores/i18n.store';
 
 	type Variant = 'primary' | 'secondary';
@@ -8,15 +7,11 @@
 		id: string;
 		label: string;
 		variant?: Variant;
-		disabled?: boolean;
 		onclick?: () => void | Promise<void>;
 	}
 
 	interface Props {
 		choices: readonly Choice[];
-		ariaLabel?: string;
-		/** Optional snippet for an extra free-form CTA after the choices. */
-		extra?: Snippet;
 		/**
 		 * Wrap pills onto multiple rows instead of keeping them on a
 		 * single line. Used when the row carries more than two choices
@@ -27,7 +22,7 @@
 		wrap?: boolean;
 	}
 
-	let { choices, ariaLabel, extra, wrap = false }: Props = $props();
+	let { choices, wrap = false }: Props = $props();
 
 	// Reply pills pop in one after the other, like a bot finishing its sentence.
 	const POP_STAGGER_MS = 60;
@@ -52,25 +47,20 @@
 		? 'flex-wrap items-start gap-y-[12px]'
 		: 'flex-nowrap'}"
 	role="group"
-	aria-label={ariaLabel ?? $i18n.home.reply_choices_aria}
+	aria-label={$i18n.home.reply_choices_aria}
 >
 	{#each choices as choice, i (choice.id)}
 		<button
 			type="button"
 			style:animation-delay="{i * POP_STAGGER_MS}ms"
-			disabled={choice.disabled}
 			onclick={choice.onclick}
 			class="press-spring motion-safe:animate-pop flex h-[38px] items-center justify-center rounded-tl-[50px] rounded-tr-[22px] rounded-br-[50px] rounded-bl-[22px] border px-[20px] font-sans text-[12px] font-medium {wrap
 				? 'shrink-0 whitespace-nowrap'
-				: 'min-w-0 shrink truncate'} {VARIANT[choice.variant ?? 'secondary']} {choice.disabled
-				? 'cursor-not-allowed opacity-40'
-				: 'hover:opacity-90 active:opacity-80'}"
+				: 'min-w-0 shrink truncate'} {VARIANT[
+				choice.variant ?? 'secondary'
+			]} hover:opacity-90 active:opacity-80"
 		>
 			{choice.label}
 		</button>
 	{/each}
-
-	{#if extra}
-		{@render extra()}
-	{/if}
 </div>

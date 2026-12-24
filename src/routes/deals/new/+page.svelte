@@ -334,12 +334,7 @@
 <AppBottomNav />
 
 {#if createdDeal !== undefined}
-	<ShareLinkModal
-		open={true}
-		dealId={createdDeal.id}
-		claimCode={createdDeal.claim_code}
-		onclose={closeShare}
-	/>
+	<ShareLinkModal dealId={createdDeal.id} claimCode={createdDeal.claim_code} onclose={closeShare} />
 {/if}
 
 {#if progress}

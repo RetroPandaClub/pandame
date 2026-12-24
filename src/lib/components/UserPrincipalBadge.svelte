@@ -6,19 +6,11 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import { profileStore } from '$lib/stores/profile.store';
 
-	interface Props {
-		/** Avatar size (mirrors the underlying Avatar component). */
-		size?: 'sm' | 'md' | 'lg' | 'xl';
-	}
-
-	let { size = 'md' }: Props = $props();
-
 	// Mirror the Profile page's avatar source so the header trailing
 	// avatar and the big body avatar always agree (Auth.svelte
 	// bootstraps `profileStore` after sign-in; `ensureProfile` seeds
 	// `avatar_url` with a deterministic DiceBear default, so this is
 	// defined for every signed-in user).
-	let avatarSrc = $derived($profileStore?.avatar_url);
 	let avatarLabel = $derived($profileDisplayName || $userPrincipalShort);
 </script>
 
@@ -29,6 +21,6 @@
 	class="text-default-inverse gap-[12px] font-sans text-[15px] font-normal"
 >
 	{#snippet trailing()}
-		<Avatar src={avatarSrc} fallback={avatarLabel} {size} alt={avatarLabel} />
+		<Avatar src={$profileStore?.avatar_url} fallback={avatarLabel} alt={avatarLabel} />
 	{/snippet}
 </CopyablePrincipal>
