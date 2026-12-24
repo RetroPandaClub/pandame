@@ -77,7 +77,7 @@
 		amount !== undefined &&
 			amount > 0n &&
 			expiryNs !== undefined &&
-			expiryMs > Date.now() &&
+			expiryNs > $clockStore &&
 			(counterpartyText.trim().length === 0 || counterparty !== undefined)
 	);
 
