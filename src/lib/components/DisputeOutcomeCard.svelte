@@ -43,15 +43,15 @@
 			class="text-default grid grid-cols-3 gap-2 font-sans text-[14px] font-medium tracking-[-0.28px]"
 		>
 			<div class="flex flex-col items-center">
-				<dt class="text-muted text-body2">{$i18n.dispute.tally_cc}</dt>
+				<dt class="text-muted text-body2">{$i18n.dispute.vote_cc_title}</dt>
 				<dd class="text-h6 font-bold">{tally.cc}</dd>
 			</div>
 			<div class="flex flex-col items-center">
-				<dt class="text-muted text-body2">{$i18n.dispute.tally_ic}</dt>
+				<dt class="text-muted text-body2">{$i18n.dispute.vote_ic_title}</dt>
 				<dd class="text-h6 font-bold">{tally.ic}</dd>
 			</div>
 			<div class="flex flex-col items-center">
-				<dt class="text-muted text-body2">{$i18n.dispute.tally_abstain}</dt>
+				<dt class="text-muted text-body2">{$i18n.dispute.vote_abstain_title}</dt>
 				<dd class="text-h6 font-bold">{tally.abstain}</dd>
 			</div>
 		</dl>
