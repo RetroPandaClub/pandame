@@ -70,7 +70,7 @@
 <!-- Title bar is inset so it reads as a label inside the card, not an edge-to-edge banner. -->
 {#snippet summary()}
 	<header
-		class="bg-primary-stroke text-default-inverse mx-[11px] mt-[11px] flex h-[24px] items-center justify-between rounded-[4px] px-[10px]"
+		class="bg-primary-stroke text-default-inverse mx-[11px] mt-[11px] flex h-[24px] items-center justify-between gap-[8px] rounded-[4px] px-[10px]"
 	>
 		<span
 			class="min-w-0 truncate font-sans text-[12px] leading-normal font-semibold tracking-[0.48px]"
