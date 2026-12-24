@@ -41,6 +41,13 @@ export const ensureArbitrator = async ({ principal }: { principal: Principal }):
 	}
 };
 
+/** On sign-out: empties the store, and drops any read still out. */
+export const resetArbitrator = (): void => {
+	latestRead++;
+	loadedFor = undefined;
+	arbitratorStore.reset();
+};
+
 export const listArbitrators = async ({
 	offset,
 	limit,
