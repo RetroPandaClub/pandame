@@ -48,7 +48,9 @@
 		htmlFor="evidence-url"
 		hint={$i18n.dispute.evidence_url_hint}
 	>
-		<TextInput id="evidence-url" bind:value={url} placeholder="https://…" />
+		{#snippet children(ariaDescribedby)}
+			<TextInput id="evidence-url" bind:value={url} placeholder="https://…" {ariaDescribedby} />
+		{/snippet}
 	</FormField>
 
 	<FormField
@@ -56,7 +58,14 @@
 		htmlFor="evidence-hash"
 		hint={$i18n.dispute.evidence_hash_hint}
 	>
-		<TextInput id="evidence-hash" bind:value={hash} placeholder="0x… (64 hex chars)" />
+		{#snippet children(ariaDescribedby)}
+			<TextInput
+				id="evidence-hash"
+				bind:value={hash}
+				placeholder="0x… (64 hex chars)"
+				{ariaDescribedby}
+			/>
+		{/snippet}
 	</FormField>
 
 	<Button type="submit" disabled={progress || !canSubmit}>
