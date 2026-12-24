@@ -2,6 +2,7 @@ import { listAllMyDeals } from '$lib/services/deal.services';
 import { listAllMyDisputes } from '$lib/services/dispute.services';
 import { dealsStore } from '$lib/stores/deals.store';
 import { disputesStore } from '$lib/stores/disputes.store';
+import { listsFailedStore } from '$lib/stores/lists-failed.store';
 
 // Raised by every reload and by a change of user: an answer lands only while its read is the latest.
 let latestRead = 0;
@@ -19,6 +20,8 @@ export const reloadLists = async (): Promise<void> => {
 		return;
 	}
 
+	listsFailedStore.set([deals, disputes].some(({ status }) => status === 'rejected'));
+
 	if (deals.status === 'fulfilled') {
 		dealsStore.set(deals.value);
 	} else {
@@ -35,6 +38,7 @@ export const reloadLists = async (): Promise<void> => {
 /** When the user changes: the next one starts loading, never with the data of the one before. */
 export const resetLists = (): void => {
 	latestRead++;
+	listsFailedStore.set(false);
 	dealsStore.reset();
 	disputesStore.reset();
 };

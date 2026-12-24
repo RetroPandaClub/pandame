@@ -323,7 +323,8 @@
 			"disputed": "Disputed",
 			"arbitrated_settled": "Arbitrated · settled",
 			"arbitrated_refunded": "Arbitrated · refunded"
-		}
+		},
+		"list_failed": "The list could not be loaded."
 	},
 	"create": {
 		"title": "Create a deal",

@@ -342,6 +342,7 @@ interface I18nDeals {
 		arbitrated_settled: string;
 		arbitrated_refunded: string;
 	};
+	list_failed: string;
 }
 
 interface I18nCreate {
