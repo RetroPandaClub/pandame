@@ -1,4 +1,4 @@
-import { type ArbitratorStatusName } from '$lib/enums/arbitrator';
+import { ArbitratorStatuses, type ArbitratorStatusName } from '$lib/enums/arbitrator';
 import type { Arbitrator, ArbitratorStatus } from '$lib/types/arbitrator';
 import { variantKey } from '$lib/utils/variant.utils';
 import { fromNullable } from '@dfinity/utils';
@@ -10,6 +10,13 @@ export const arbitratorStatus = (
 
 export const statusName = (status: ArbitratorStatus): ArbitratorStatusName =>
 	variantKey<ArbitratorStatusName>(status as Record<ArbitratorStatusName, unknown>);
+
+export const arbitratorStatusCopy = (status: ArbitratorStatusName, t: I18n): string =>
+	({
+		[ArbitratorStatuses.Active]: t.arbitrator.status_active,
+		[ArbitratorStatuses.Suspended]: t.arbitrator.status_suspended,
+		[ArbitratorStatuses.Deregistered]: t.arbitrator.status_deregistered
+	})[status];
 
 const STATUS_BY_NAME: Record<ArbitratorStatusName, ArbitratorStatus> = {
 	Active: { Active: null },

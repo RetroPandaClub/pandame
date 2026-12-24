@@ -33,6 +33,27 @@ export const consentState = (consent: Deal['payer_consent']): ConsentState =>
 export const signatureState = (signature: Deal['payer_signature']): SignatureState =>
 	variantKey<SignatureKey>(signature) as SignatureState;
 
+export const dealStatusCopy = (status: DealStatusName, t: I18n): string =>
+	({
+		[DealStatuses.Created]: t.deals.status.created,
+		[DealStatuses.Funded]: t.deals.status.funded,
+		[DealStatuses.Settled]: t.deals.status.settled,
+		[DealStatuses.Refunded]: t.deals.status.refunded,
+		[DealStatuses.Cancelled]: t.deals.status.cancelled,
+		[DealStatuses.Rejected]: t.deals.status.rejected,
+		[DealStatuses.Aborted]: t.deals.status.aborted,
+		[DealStatuses.Disputed]: t.deals.status.disputed,
+		[DealStatuses.ArbitratedSettled]: t.deals.status.arbitrated_settled,
+		[DealStatuses.ArbitratedRefunded]: t.deals.status.arbitrated_refunded
+	})[status];
+
+export const consentCopy = (consent: Deal['payer_consent'], t: I18n): string =>
+	({
+		[ConsentStates.Pending]: t.detail.consent_pending,
+		[ConsentStates.Accepted]: t.detail.consent_accepted,
+		[ConsentStates.Rejected]: t.detail.consent_rejected
+	})[consentState(consent)];
+
 export const isTerminal = (status: DealStatusName): boolean =>
 	TERMINAL_DEAL_STATUSES.includes(status);
 

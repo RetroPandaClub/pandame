@@ -1,11 +1,14 @@
+import { DealStatuses } from '$lib/enums/deal-status';
 import { EXPIRY_POLICIES } from '$lib/enums/expiry-policy';
 import en from '$lib/i18n/en.json';
 import type { Deal } from '$lib/types/deal';
 import type { Dispute } from '$lib/types/dispute';
 import {
 	closedAtNs,
+	consentCopy,
 	dealCountdown,
 	dealDispute,
+	dealStatusCopy,
 	dealTitle,
 	dealToken,
 	expiryPolicyApplies,
@@ -103,6 +106,19 @@ describe('deal.utils', () => {
 		it('should be positive for the recipient and for a viewer who is not a party', () => {
 			expect(signedAmount(deal, 'recipient')).toBe(100_000_000n);
 			expect(signedAmount(deal, 'unknown')).toBe(100_000_000n);
+		});
+	});
+
+	describe('dealStatusCopy and consentCopy', () => {
+		it('should have words for every status', () => {
+			for (const status of Object.values(DealStatuses)) {
+				expect(dealStatusCopy(status, t)).toBeTruthy();
+			}
+			expect(dealStatusCopy('ArbitratedSettled', t)).toBe(en.deals.status.arbitrated_settled);
+		});
+
+		it('should read the consent of a side', () => {
+			expect(consentCopy({ Accepted: null }, t)).toBe(en.detail.consent_accepted);
 		});
 	});
 

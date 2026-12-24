@@ -33,16 +33,16 @@
 
 	let filter: DealFilter = $state(initialFilter());
 
-	const FILTER_LABELS: Record<DealFilter, string> = {
-		all: $i18n.history.filter_all,
-		active: $i18n.history.filter_active,
-		settled: $i18n.history.filter_settled,
-		refunded: $i18n.history.filter_refunded,
-		disputed: $i18n.history.filter_disputed,
-		cancelled: $i18n.history.filter_cancelled
-	};
-
-	let filterLabel = $derived(`${FILTER_LABELS[filter]} Filter`);
+	let filterName = $derived(
+		{
+			all: $i18n.history.filter_all,
+			active: $i18n.history.filter_active,
+			settled: $i18n.history.filter_settled,
+			refunded: $i18n.history.filter_refunded,
+			disputed: $i18n.history.filter_disputed,
+			cancelled: $i18n.history.filter_cancelled
+		}[filter]
+	);
 
 	const cycleFilter = () => {
 		filter = FILTER_ORDER[(FILTER_ORDER.indexOf(filter) + 1) % FILTER_ORDER.length];
@@ -65,7 +65,7 @@
 	{/snippet}
 
 	<FilterChip
-		label={filterLabel}
+		label={$i18n.history.filter_label.replace('{filter}', filterName)}
 		ariaLabel={$i18n.history.filter_cycle_aria}
 		ariaExpanded={false}
 		onclick={cycleFilter}

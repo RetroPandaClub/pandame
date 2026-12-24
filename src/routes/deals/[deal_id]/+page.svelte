@@ -26,7 +26,7 @@
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, DealSide } from '$lib/types/deal';
 	import {
-		consentState,
+		consentCopy,
 		dealStatus,
 		dealTitle,
 		dealToken,
@@ -226,15 +226,11 @@
 			</div>
 			<div class="flex items-baseline justify-between">
 				<dt class="text-body2 text-muted">{$i18n.detail.consent_payer}</dt>
-				<dd class="text-body2 text-default capitalize">
-					{consentState(deal.payer_consent).toLowerCase()}
-				</dd>
+				<dd class="text-body2 text-default">{consentCopy(deal.payer_consent, $i18n)}</dd>
 			</div>
 			<div class="flex items-baseline justify-between">
 				<dt class="text-body2 text-muted">{$i18n.detail.consent_recipient}</dt>
-				<dd class="text-body2 text-default capitalize">
-					{consentState(deal.recipient_consent).toLowerCase()}
-				</dd>
+				<dd class="text-body2 text-default">{consentCopy(deal.recipient_consent, $i18n)}</dd>
 			</div>
 			{#if payerSignature !== undefined}
 				<div class="flex items-baseline justify-between">
@@ -250,7 +246,7 @@
 			{/if}
 			<div class="flex items-baseline justify-between">
 				<dt class="text-body2 text-muted">{$i18n.deals.row.your_role}</dt>
-				<dd class="text-body2 text-default capitalize">{mySide}</dd>
+				<dd class="text-body2 text-default">{$i18n.deals.side[mySide]}</dd>
 			</div>
 			<div class="flex items-baseline justify-between">
 				<dt class="text-body2 text-muted">{$i18n.detail.panel_size}</dt>
