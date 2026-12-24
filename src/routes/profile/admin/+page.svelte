@@ -24,7 +24,12 @@
 	import { treasuryBalance, treasuryWithdraw } from '$lib/services/treasury.services';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Arbitrator } from '$lib/types/arbitrator';
-	import { arbitratorScore, arbitratorStatus, statusFromName } from '$lib/utils/arbitrator.utils';
+	import {
+		arbitratorScore,
+		arbitratorStatus,
+		arbitratorStatusCopy,
+		statusFromName
+	} from '$lib/utils/arbitrator.utils';
 	import { formatTokenAmount, nsToDate, parseTokenAmount } from '$lib/utils/format.utils';
 
 	let arbitrators: Arbitrator[] = $state([]);
@@ -340,7 +345,7 @@
 									s
 								)}"
 							>
-								{s}
+								{arbitratorStatusCopy(s, $i18n)}
 							</span>
 						</header>
 						<dl
@@ -372,7 +377,7 @@
 										? 'bg-primary/10 border-primary-stroke text-primary-stroke cursor-not-allowed'
 										: 'hover:border-primary-stroke/60'} {progress ? 'cursor-wait opacity-60' : ''}"
 								>
-									{next}
+									{arbitratorStatusCopy(next, $i18n)}
 								</button>
 							{/each}
 						</div>

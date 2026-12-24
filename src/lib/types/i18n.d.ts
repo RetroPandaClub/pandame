@@ -74,6 +74,7 @@ interface I18nHistory {
 	filter_disputed: string;
 	filter_cancelled: string;
 	filter_cycle_aria: string;
+	filter_label: string;
 }
 
 interface I18nTransactions {
@@ -167,6 +168,7 @@ interface I18nDispute {
 	panel_paid: string;
 	panel_replaced_title: string;
 	panel_replaced_description: string;
+	evidence_hash_placeholder: string;
 }
 
 interface I18nArbitrator {
@@ -222,8 +224,6 @@ interface I18nAdmin {
 interface I18nDetail {
 	title: string;
 	share_cta: string;
-	counterparty_payer: string;
-	counterparty_recipient: string;
 	created_at: string;
 	funded_at: string;
 	deadline_at: string;
@@ -243,6 +243,9 @@ interface I18nDetail {
 	panel_size: string;
 	panel_size_value: string;
 	panel_size_default: string;
+	consent_pending: string;
+	consent_accepted: string;
+	consent_rejected: string;
 }
 
 interface I18nExpiry_policy {
@@ -336,12 +339,19 @@ interface I18nDeals {
 		view_dispute: string;
 	};
 	status: {
+		created: string;
+		funded: string;
+		settled: string;
+		refunded: string;
+		cancelled: string;
+		rejected: string;
 		aborted: string;
 		aborted_description: string;
 		disputed: string;
 		arbitrated_settled: string;
 		arbitrated_refunded: string;
 	};
+	side: { payer: string; recipient: string; unknown: string };
 }
 
 interface I18nCreate {

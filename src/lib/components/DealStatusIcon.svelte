@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { DealStatuses, type DealStatusName } from '$lib/enums/deal-status';
+	import { i18n } from '$lib/stores/i18n.store';
+	import { dealStatusCopy } from '$lib/utils/deal.utils';
 
 	interface Props {
 		status: DealStatusName;
-		ariaLabel?: string;
 	}
 
-	let { status, ariaLabel }: Props = $props();
+	let { status }: Props = $props();
 
 	interface Spec {
 		class: string;
@@ -34,7 +35,7 @@
 	<span
 		class="text-default-inverse motion-safe:animate-pop inline-flex h-[24px] w-[24px] items-center justify-center rounded-full {spec.class}"
 		role="img"
-		aria-label={ariaLabel ?? status}
+		aria-label={dealStatusCopy(status, $i18n)}
 	>
 		{#if spec.glyph === 'check'}
 			<svg

@@ -65,7 +65,8 @@
 		"filter_refunded": "Refunded",
 		"filter_disputed": "Disputed",
 		"filter_cancelled": "Cancelled",
-		"filter_cycle_aria": "Cycle history filter"
+		"filter_cycle_aria": "Cycle history filter",
+		"filter_label": "{filter} Filter"
 	},
 	"transactions": {
 		"title": "Transactions",
@@ -156,7 +157,8 @@
 		"panel_no_vote": "did not vote",
 		"panel_paid": "paid",
 		"panel_replaced_title": "Replaced arbitrators",
-		"panel_replaced_description": "Taken off the panel for not voting, or for abstaining, in a round without a majority. None of them is drawn again for this dispute."
+		"panel_replaced_description": "Taken off the panel for not voting, or for abstaining, in a round without a majority. None of them is drawn again for this dispute.",
+		"evidence_hash_placeholder": "0x… (64 hex chars)"
 	},
 	"arbitrator": {
 		"title": "Profile",
@@ -209,8 +211,6 @@
 	"detail": {
 		"title": "Deal {id}",
 		"share_cta": "Share claim link",
-		"counterparty_payer": "Payer",
-		"counterparty_recipient": "Recipient",
 		"created_at": "Created",
 		"funded_at": "Funded",
 		"deadline_at": "Deadline",
@@ -229,7 +229,10 @@
 		"not_found": "We couldn't find this deal under your principal.",
 		"panel_size": "Dispute panel size",
 		"panel_size_value": "{n} arbitrators (locked at create)",
-		"panel_size_default": "Canister default at dispute time"
+		"panel_size_default": "Canister default at dispute time",
+		"consent_pending": "Pending",
+		"consent_accepted": "Accepted",
+		"consent_rejected": "Rejected"
 	},
 	"expiry_policy": {
 		"label": "At expiry",
@@ -318,11 +321,22 @@
 			"view_dispute": "View dispute"
 		},
 		"status": {
+			"created": "Created",
+			"funded": "Funded",
+			"settled": "Settled",
+			"refunded": "Refunded",
+			"cancelled": "Cancelled",
+			"rejected": "Rejected",
 			"aborted": "Aborted",
 			"aborted_description": "Both parties rejected completion. The funds have been refunded to the payer.",
 			"disputed": "Disputed",
 			"arbitrated_settled": "Arbitrated · settled",
 			"arbitrated_refunded": "Arbitrated · refunded"
+		},
+		"side": {
+			"payer": "Payer",
+			"recipient": "Recipient",
+			"unknown": "Unknown"
 		}
 	},
 	"create": {

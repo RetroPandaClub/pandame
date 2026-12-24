@@ -56,7 +56,11 @@
 		htmlFor="evidence-hash"
 		hint={$i18n.dispute.evidence_hash_hint}
 	>
-		<TextInput id="evidence-hash" bind:value={hash} placeholder="0x… (64 hex chars)" />
+		<TextInput
+			id="evidence-hash"
+			bind:value={hash}
+			placeholder={$i18n.dispute.evidence_hash_placeholder}
+		/>
 	</FormField>
 
 	<Button type="submit" disabled={progress || !canSubmit}>
