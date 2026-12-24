@@ -35,12 +35,9 @@ const generateTypes = async (): Promise<void> => {
 	});
 
 	const mapValues = (values: TranslationValues): string[] =>
-		Object.entries(values).reduce<string[]>(
-			(acc, [key, value]) => [
-				...acc,
+		Object.entries(values).map(
+			([key, value]) =>
 				`${key}: ${typeof value === 'object' ? `{${mapValues(value).join('')}}` : 'string'};`
-			],
-			[]
 		);
 
 	const data = Object.entries(en).map(([key, values]) => ({

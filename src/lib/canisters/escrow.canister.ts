@@ -1,7 +1,7 @@
 import type { EscrowDid, EscrowService } from '$declarations';
 import { escrowServices, unwrap } from '$lib/canisters/escrow-services.canister';
 import type { CreateCanisterOptions } from '$lib/types/canister';
-import { Canister, type QueryParams } from '@dfinity/utils';
+import { Canister, toNullable, type QueryParams } from '@dfinity/utils';
 import type { Principal } from '@icp-sdk/core/principal';
 
 export class EscrowCanister extends Canister<EscrowService> {
@@ -35,7 +35,7 @@ export class EscrowCanister extends Canister<EscrowService> {
 		return unwrap(
 			await accept_deal({
 				deal_id: dealId,
-				claim_code: claimCode === undefined ? [] : [claimCode]
+				claim_code: toNullable(claimCode)
 			}),
 			'accept deal'
 		);
@@ -128,10 +128,7 @@ export class EscrowCanister extends Canister<EscrowService> {
 	} & QueryParams): Promise<EscrowDid.ClaimableDealView> => {
 		const { get_claimable_deal } = this.caller(queryParams);
 
-		return unwrap(
-			await get_claimable_deal(dealId, claimCode === undefined ? [] : [claimCode]),
-			'get claimable deal'
-		);
+		return unwrap(await get_claimable_deal(dealId, toNullable(claimCode)), 'get claimable deal');
 	};
 
 	listMyDeals = async ({
@@ -145,8 +142,8 @@ export class EscrowCanister extends Canister<EscrowService> {
 		const { list_my_deals } = this.caller(queryParams);
 
 		return await list_my_deals({
-			offset: offset === undefined ? [] : [offset],
-			limit: limit === undefined ? [] : [limit]
+			offset: toNullable(offset),
+			limit: toNullable(limit)
 		});
 	};
 
