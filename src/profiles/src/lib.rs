@@ -139,8 +139,7 @@ fn validate(profile: &SetProfile) -> Result<(), String> {
     Ok(())
 }
 
-/// Publicly readable, as the Juno collection was: any caller can resolve a
-/// profile from a principal.
+/// Publicly readable: any caller can resolve a profile from a principal.
 #[query]
 fn get_profile(owner: Principal) -> Option<Profile> {
     PROFILES.with(|p| p.borrow().get(&PrincipalKey(owner)))
