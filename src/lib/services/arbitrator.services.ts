@@ -35,18 +35,14 @@ export const ensureArbitrator = async ({
 
 export const listArbitrators = async ({
 	offset,
-	limit,
-	status,
-	minScore
+	limit
 }: {
 	offset?: bigint;
 	limit?: bigint;
-	status?: EscrowDid.ArbitratorStatus;
-	minScore?: number;
 } = {}): Promise<EscrowDid.ArbitratorProfile[]> => {
 	const identity = await safeGetIdentityOnce();
 
-	return await escrowApi.listArbitrators({ identity, offset, limit, status, minScore });
+	return await escrowApi.listArbitrators({ identity, offset, limit });
 };
 
 export const deregisterArbitrator = async (): Promise<EscrowDid.ArbitratorProfile> => {
