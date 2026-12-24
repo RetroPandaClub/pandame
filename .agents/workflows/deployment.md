@@ -61,6 +61,10 @@ Two flavours:
    local gateway) and deploys the frontend and profiles canisters. Put the
    printed profiles ID in `.env.local` as `VITE_PROFILES_CANISTER_ID`.
 
+   The build runs before the canister exists, so on a fresh network the
+   deployed copy has no profiles ID. The dev server reads it from
+   `.env.local`; to use the deployed copy too, run `deploy:local` again.
+
 5. In a new terminal, start the dev server:
 
    ```bash
