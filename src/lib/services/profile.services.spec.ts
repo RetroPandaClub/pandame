@@ -163,6 +163,51 @@ describe('profile.services', () => {
 			expect(profilesApi.setProfile).not.toHaveBeenCalled();
 		});
 
+		it('should send a second change with the version the first one got', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+			profileStore.set(await getProfile(principal));
+
+			await Promise.all([updateProfile({ name: 'Grace' }), updateProfile({ surname: 'Hopper' })]);
+
+			expect(vi.mocked(profilesApi.setProfile).mock.calls[1][0].profile).toMatchObject({
+				name: 'Grace',
+				surname: 'Hopper',
+				version: [4n]
+			});
+		});
+
+		it('should still save a change after one that failed', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+			profileStore.set(await getProfile(principal));
+			vi.mocked(profilesApi.setProfile).mockRejectedValueOnce(new Error('offline'));
+
+			const failed = updateProfile({ name: 'Grace' });
+			const saved = updateProfile({ surname: 'Hopper' });
+
+			await expect(failed).rejects.toThrow('offline');
+			await saved;
+
+			expect(get(profileStore)).toMatchObject({ name: 'Ada', surname: 'Hopper' });
+		});
+
+		it('should drop a waiting change when the user changes', async () => {
+			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
+			const mine = await getProfile(principal);
+			profileStore.set(mine);
+			vi.mocked(profilesApi.setProfile).mockImplementationOnce(() => {
+				profileStore.set({ ...mine, owner: '2vxsx-fae' });
+				return Promise.reject(new Error('offline'));
+			});
+
+			const [, waiting] = await Promise.allSettled([
+				updateProfile({ name: 'Grace' }),
+				updateProfile({ surname: 'Hopper' })
+			]);
+
+			expect(waiting.status).toBe('rejected');
+			expect(profilesApi.setProfile).toHaveBeenCalledOnce();
+		});
+
 		it('should leave the store alone when the canister refuses the write', async () => {
 			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
 			const before = await getProfile(principal);
