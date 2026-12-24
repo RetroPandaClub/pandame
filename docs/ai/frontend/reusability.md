@@ -186,7 +186,7 @@ Canister IDs for deployed canisters are in
 | `profile`    | `UserProfile`, `emptyProfile`                                                                                                                     |
 | `token`      | `Token`, `TokenLedger`                                                                                                                            |
 | `user`       | `User`, `UserOption`                                                                                                                              |
-| `canister`   | `CanisterIdTextSchema`, `CanisterIdText`, `CreateCanisterOptions<T>`                                                                              |
+| `canister`   | `CanisterIdText`, `CreateCanisterOptions<T>`                                                                                                      |
 | `languages`  | `Languages`                                                                                                                                       |
 | `i18n.d.ts`  | **Generated** by `npm run i18n`                                                                                                                   |
 
