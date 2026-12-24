@@ -219,11 +219,18 @@ export const expiryPolicyCopy = (
 		}
 	})[name];
 
-// Only a two-party deal before any dispute: a tip has no policy, and once disputed or closed the expiry no longer decides.
-export const expiryPolicyApplies = (deal: Pick<Deal, 'recipient' | 'status'>): boolean => {
+// Only a two-party deal before any dispute: a tip has no policy, and once
+// disputed or closed the expiry no longer decides. The canister applies it to a
+// funded deal alone: one still waiting for a consent at its expiry stays as it
+// is until a party cancels or declines it.
+export const expiryPolicyApplies = (
+	deal: Pick<Deal, 'recipient' | 'status' | 'expires_at_ns'>,
+	nowNs: bigint
+): boolean => {
 	const status = dealStatus(deal);
+
 	return (
 		fromNullable(deal.recipient) !== undefined &&
-		(status === DealStatuses.Created || status === DealStatuses.Funded)
+		(status === DealStatuses.Funded || (status === DealStatuses.Created && !isExpired(deal, nowNs)))
 	);
 };

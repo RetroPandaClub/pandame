@@ -1,5 +1,6 @@
 import type { Deal } from '$lib/types/deal';
-import { waitingFor } from '$lib/utils/deal.utils';
+import { expiryPolicyApplies, waitingFor } from '$lib/utils/deal.utils';
+import { Principal } from '@icp-sdk/core/principal';
 import { describe, expect, it } from 'vitest';
 
 const NOW_NS = 1_000n;
@@ -21,5 +22,36 @@ describe('deal.utils: waitingFor', () => {
 		expect(waitingFor(signed('Yes', 'Yes'), NOW_NS)).toBeUndefined();
 		expect(waitingFor(signed('Empty', 'Empty'), NOW_NS)).toBeUndefined();
 		expect(waitingFor(signed('No', 'Empty'), NOW_NS + 1n)).toBeUndefined();
+	});
+});
+
+describe('expiryPolicyApplies', () => {
+	const RECIPIENT = Principal.anonymous();
+	const EXPIRY_NS = 1_000n;
+	const applies = (
+		status: Deal['status'],
+		{
+			nowNs = EXPIRY_NS - 1n,
+			recipient = [RECIPIENT]
+		}: { nowNs?: bigint; recipient?: Deal['recipient'] } = {}
+	) => expiryPolicyApplies({ status, recipient, expires_at_ns: EXPIRY_NS }, nowNs);
+
+	it('should apply to an open two-party deal', () => {
+		expect(applies({ Created: null })).toBe(true);
+		expect(applies({ Funded: null })).toBe(true);
+	});
+
+	it('should still apply to a funded deal past its expiry, but not to one never accepted', () => {
+		expect(applies({ Funded: null }, { nowNs: EXPIRY_NS })).toBe(true);
+		expect(applies({ Created: null }, { nowNs: EXPIRY_NS })).toBe(false);
+	});
+
+	it('should not apply to a tip, which refunds the payer at expiry', () => {
+		expect(applies({ Funded: null }, { recipient: [] })).toBe(false);
+	});
+
+	it('should not apply once a dispute decides the deal, or once it is closed', () => {
+		expect(applies({ Disputed: null })).toBe(false);
+		expect(applies({ Settled: null })).toBe(false);
 	});
 });
