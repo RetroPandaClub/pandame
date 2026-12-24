@@ -1,5 +1,5 @@
+import { copyToClipboard, createCopyFeedback } from '$lib/utils/clipboard.utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { copyToClipboard, createCopyFeedback } from './clipboard.utils';
 
 const consoleErrorSpy = vi.spyOn(console, 'error');
 

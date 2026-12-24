@@ -1,9 +1,6 @@
+import { del, get, set } from '$lib/utils/storage.utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { del, get, set } from './storage.utils';
 
-// Hoisted mock: `vi.mock` is hoisted to the top of the file by the
-// vitest transformer, so calls inside `it(...)` were silently merged
-// (last write wins) and would become a runtime error in vitest 5+.
 vi.mock('$app/env', () => ({ browser: true }));
 
 const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
@@ -95,16 +92,10 @@ describe('get', () => {
 	});
 
 	it('should return undefined and log an error if JSON parsing fails', () => {
-		JSON.parse = vi.fn().mockImplementationOnce(() => {
-			throw error;
-		});
-
 		consoleErrorSpy.mockImplementationOnce(() => {});
-
-		localStorage.setItem(key, value);
+		localStorage.setItem(key, 'not json');
 
 		expect(get({ key })).toBeUndefined();
-		expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
-		expect(consoleErrorSpy).toHaveBeenCalledWith(error);
+		expect(consoleErrorSpy).toHaveBeenCalledExactlyOnceWith(expect.any(SyntaxError));
 	});
 });
