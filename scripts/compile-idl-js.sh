@@ -86,6 +86,5 @@ did_files_to_compile | while read line; do
   compile_did "$line"
 done
 
-# didc might generate definition files with invalid trailing commas, which the
-# code formatter cleans up. The factory `.d.ts` files we emit are also unformatted.
+# The generated files and the factory `.d.ts` files we emit come unformatted.
 npm run format

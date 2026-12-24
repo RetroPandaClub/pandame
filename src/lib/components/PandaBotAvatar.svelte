@@ -17,8 +17,8 @@
 
 <!--
   Disc fill `#e0e2ff` is intentional: slightly bluer than
-  `--color-primary-light` so the disc reads as a halo against the
-  purple header rather than melting into it.
+  `--color-primary-light` so the disc stands out from the light
+  sheet behind the chat.
 -->
 <figure
 	class="bg-chat-bot-disc relative inline-flex shrink-0 items-center justify-center rounded-full {SIZE[

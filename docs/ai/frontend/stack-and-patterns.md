@@ -209,7 +209,8 @@ route / component
   phase), `finalize_dispute` (the parties and the panel, after
   `voting_deadline_ns`) and the
   resolved outcome. A round without a majority resolves nothing: the
-  canister replaces the arbitrators who did not vote or abstained, keeps the
+  canister replaces the arbitrators who did not vote or abstained, as long as
+  others can be drawn, keeps the
   votes cast and moves `voting_deadline_ns` one window ahead, so the page
   shows a "New voting round" notice while `replaced_arbitrators` is not empty
   and the dispute is open, and `DisputePanelCard` lists the replaced

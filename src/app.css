@@ -7,7 +7,7 @@
  *  - Brand purple   (`#6200EE` header / hero, `#632AE8` button stroke /
  *                   secondary, `#D5C4F9` light variant): CTAs, headings,
  *                   chips, sheet headers.
- *  - Brand green    (`#1DBB8E` success / positive, `#29E8B1` light):
+ *  - Brand green    (`#1DBB8E` success / positive):
  *                   confirmations, Arbitrator role chrome.
  *  - Neutral surfaces + a "Blu Night" body-text colour.
  *
@@ -158,9 +158,9 @@
 	--color-border-strong: #632ae8;
 
 	/* Typography: three families. `font-sans` is the default body /
-	 * heading face. `font-serif-ui` (Inter) is reserved for form
-	 * labels, summary rows, and dense numeric copy that reads better
-	 * with Inter's tighter rhythm. `font-numeric` (Roboto) is reserved
+	 * heading face. `font-serif-ui` (Inter) is for the tabs
+	 * and the rows of the profile, which read better with its tighter
+	 * rhythm. `font-numeric` (Roboto) is reserved
 	 * for the vote-quorum picker. `font-mono` is the principal /
 	 * amount monospaced face. */
 	--font-sans:
@@ -191,8 +191,8 @@
 	--text-h1: 3.8125rem; /* 61 px */
 	--text-h1--line-height: 1.6;
 
-	/* Form label: 16 px / 19 px line-height. Used by `FormField`,
-	 * `ProfileFieldRow`, and the inline section headings on the
+	/* Form label: 16 px / 19 px line-height. Used by `FormField`
+	 * and the inline section headings on the
 	 * Create-Deal screen. Other one-off pixel sizes inline as
 	 * `text-[12px]` / `text-[14px]` / `text-[15px]` at the call site. */
 	--text-label: 1rem; /* 16 px */
