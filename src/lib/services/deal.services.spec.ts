@@ -213,7 +213,9 @@ describe('deal.services', () => {
 			});
 
 			expect(escrowApi.createDeal).toHaveBeenCalledWith(
-				expect.objectContaining({ params: expect.objectContaining({ expiry_policy: [] }) })
+				expect.objectContaining({
+					params: expect.objectContaining({ expiry_policy: [], panel_size: [] })
+				})
 			);
 		});
 
