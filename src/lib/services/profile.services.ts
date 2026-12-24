@@ -2,6 +2,7 @@ import type { ProfilesDid } from '$declarations';
 import { getProfile as getProfileApi, setProfile } from '$lib/api/profiles.api';
 import { getIdentityOrAnonymous, safeGetIdentityOnce } from '$lib/services/identity.services';
 import { profileStore } from '$lib/stores/profile.store';
+import { userStore } from '$lib/stores/user.store';
 import { emptyProfile, type UserProfile } from '$lib/types/profile';
 import { defaultAvatarUrlForPrincipal } from '$lib/utils/avatar.utils';
 import { fromNullable, isNullish, nonNullish, toNullable } from '@dfinity/utils';
@@ -83,6 +84,10 @@ export const loadProfile = async (principal: string | undefined): Promise<void> 
 		return;
 	}
 
+	if (get(profileStore)?.owner !== principal) {
+		profileStore.reset();
+	}
+
 	if (loading?.principal === principal) {
 		return await loading.done;
 	}
@@ -130,6 +135,11 @@ const writeChanges = async ({
 	}
 
 	const saved = await upsertProfile({ ...current, ...changes });
+
+	// Saved for a user who has left: the store is empty, or belongs to the next one.
+	if (get(userStore)?.key !== owner) {
+		return;
+	}
 
 	// A read that started before this write would bring the old version back.
 	loading = undefined;
