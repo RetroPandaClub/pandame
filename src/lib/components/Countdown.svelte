@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DAY_IN_MS, HOUR_IN_MS, MINUTE_IN_MS, SECOND_IN_MS } from '$lib/constants/app.constants';
 	import { i18n } from '$lib/stores/i18n.store';
 	import { nsToDate } from '$lib/utils/format.utils';
 
@@ -8,7 +9,7 @@
 		updateMs?: number;
 	}
 
-	let { expiresAtNs, expiredLabel, updateMs = 1_000 }: Props = $props();
+	let { expiresAtNs, expiredLabel, updateMs = SECOND_IN_MS }: Props = $props();
 
 	let nowMs = $state(Date.now());
 
@@ -27,9 +28,7 @@
 	// Urgency tiers (right-open intervals): >1d default, ≤1d orange,
 	// ≤1h red, ≤10m red + pulse. `motion-safe:` so users with reduced
 	// motion still get the colour cue without the animation.
-	const TEN_MINUTES_MS = 600_000;
-	const ONE_HOUR_MS = 3_600_000;
-	const ONE_DAY_MS = 86_400_000;
+	const TEN_MINUTES_MS = 10 * MINUTE_IN_MS;
 
 	let toneClass = $derived.by(() => {
 		if (expired) {
@@ -38,21 +37,20 @@
 		if (remainingMs < TEN_MINUTES_MS) {
 			return 'text-danger motion-safe:animate-pulse';
 		}
-		if (remainingMs < ONE_HOUR_MS) {
+		if (remainingMs < HOUR_IN_MS) {
 			return 'text-danger';
 		}
-		if (remainingMs < ONE_DAY_MS) {
+		if (remainingMs < DAY_IN_MS) {
 			return 'text-warning';
 		}
 		return 'text-default';
 	});
 
 	let display = $derived.by(() => {
-		const totalSeconds = Math.floor(remainingMs / 1_000);
-		const days = Math.floor(totalSeconds / 86_400);
-		const h = Math.floor((totalSeconds % 86_400) / 3_600);
-		const m = Math.floor((totalSeconds % 3_600) / 60);
-		const s = totalSeconds % 60;
+		const days = Math.floor(remainingMs / DAY_IN_MS);
+		const h = Math.floor((remainingMs % DAY_IN_MS) / HOUR_IN_MS);
+		const m = Math.floor((remainingMs % HOUR_IN_MS) / MINUTE_IN_MS);
+		const s = Math.floor((remainingMs % MINUTE_IN_MS) / SECOND_IN_MS);
 
 		const pad = (n: number) => n.toString().padStart(2, '0');
 

@@ -1,3 +1,4 @@
+import { MILLISECOND_IN_NANOSECONDS } from '$lib/constants/app.constants';
 import { isNullish, nonNullish } from '@dfinity/utils';
 import {
 	AuthClient,
@@ -165,7 +166,7 @@ export class AuthClientProvider {
 		const earliest = expirations.reduce((min, value) => (value < min ? value : min));
 
 		// Delegation expiries are nanoseconds; `Date.now()` is milliseconds.
-		return Number(earliest / 1_000_000n);
+		return Number(earliest / MILLISECOND_IN_NANOSECONDS);
 	};
 
 	get storage(): IdbStorage {

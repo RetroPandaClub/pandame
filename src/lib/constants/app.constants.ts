@@ -8,11 +8,11 @@ export const REPLICA_HOST =
 export const ZERO = 0n;
 
 // Time
-export const SECOND_IN_MS = 1_000n;
-export const MINUTE_IN_MS = 60n * SECOND_IN_MS;
-export const HOUR_IN_MS = 60n * MINUTE_IN_MS;
-export const DAY_IN_MS = 24n * HOUR_IN_MS;
-export const WEEK_IN_MS = 7n * DAY_IN_MS;
+export const SECOND_IN_MS = 1_000;
+export const MINUTE_IN_MS = 60 * SECOND_IN_MS;
+export const HOUR_IN_MS = 60 * MINUTE_IN_MS;
+export const DAY_IN_MS = 24 * HOUR_IN_MS;
+export const WEEK_IN_MS = 7 * DAY_IN_MS;
 
 export const MILLISECOND_IN_NANOSECONDS = 1_000_000n;
 export const SECOND_IN_NANOSECONDS = 1_000_000_000n;
