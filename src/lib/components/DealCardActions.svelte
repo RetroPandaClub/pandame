@@ -1,6 +1,5 @@
 <script lang="ts">
 	import UploadCTA from '$lib/components/UploadCTA.svelte';
-	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userPrincipal } from '$lib/derived/user.derived';
 	import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
 	import {
@@ -22,6 +21,7 @@
 		signatureOf
 	} from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
+	import { emit } from '$lib/utils/events.utils';
 
 	interface Props {
 		deal: Deal;
@@ -35,9 +35,7 @@
 	let side = $derived(sideOf(deal, $userPrincipal));
 	let status = $derived(dealStatus(deal));
 	let expired = $derived(isExpired(deal, $clockStore));
-	let hasSigned = $derived(
-		[SignatureStates.Yes, SignatureStates.No].some((state) => state === signatureOf(deal, side))
-	);
+	let hasSigned = $derived(side !== 'unknown' && signatureOf(deal, side) !== SignatureStates.Empty);
 
 	const run = (action: () => Promise<Deal>) => async () => {
 		progress = true;
@@ -46,7 +44,9 @@
 		try {
 			await action();
 		} catch (err) {
-			error = friendlyActionError(err, $i18n, $settlementToken);
+			// The deal may have moved on, or the canister kept part of the action: read it again.
+			emit({ message: 'pandameReloadDeals' });
+			error = friendlyActionError(err, $i18n);
 			console.error('Deal card action failed:', err);
 		} finally {
 			progress = false;
