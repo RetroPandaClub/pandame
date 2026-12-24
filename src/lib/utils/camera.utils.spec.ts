@@ -5,7 +5,8 @@ describe('camera.utils', () => {
 	const getUserMedia = vi.fn();
 
 	const fakeStream = () => {
-		const tracks = [{ stop: vi.fn() }, { stop: vi.fn() }];
+		const track = () => ({ stop: vi.fn() }) as Partial<MediaStreamTrack> as MediaStreamTrack;
+		const tracks = [track(), track()];
 		const stream = { getTracks: () => tracks } as Partial<MediaStream> as MediaStream;
 
 		return { stream, tracks };
