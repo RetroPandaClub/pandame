@@ -35,6 +35,7 @@
 	let countdown = $derived(dealCountdown({ deal, dispute, t: $i18n }));
 
 	// The list poll may not hold this dispute yet; the deadline row needs it now.
+	// If this read fails, the row waits for the next poll.
 	$effect(() => {
 		if (!disputed || disputeId === undefined || dispute !== undefined) {
 			return;
