@@ -303,7 +303,8 @@ is set by the `vt-brand-header`, `vt-sheet` and `vt-bottom-nav` utilities in
 header stays and cross-fades, the Sheet drops away and the next one rises, the
 nav holds still, and reduced motion turns it all into a short cross-fade. A new
 page gets the effect by composing those components; never give a second
-element on the same page one of those names. Every route sets its own
+element on the same page one of those names. Every route but `/`, which
+shows the brand alone, sets its own
 localized title in `<svelte:head>` as `<title>{title} · {$i18n.layout.title}</title>`
 (for example [`deals/new/+page.svelte`](../../../src/routes/deals/new/+page.svelte));
 `<title>PandaMe</title>` in `app.html` is only the fallback. A new route keeps
