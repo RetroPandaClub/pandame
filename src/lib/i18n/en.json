@@ -83,7 +83,6 @@
 		"title": "Dispute",
 		"intro": "If you and your counterparty disagree on whether the deal was fulfilled, you can escalate to a panel of arbitrators. Each arbitrator votes; the majority decision releases or refunds the funds.",
 		"loading": "Loading the dispute…",
-		"deal_not_found": "We couldn't find that deal under your principal.",
 		"evidence_label": "Evidence",
 		"evidence_hint": "PDF, JPG or PNG · 10 MB max",
 		"reason_label": "What went wrong?",
@@ -226,7 +225,6 @@
 		"waiting_on_recipient": "Waiting on the recipient to sign before the deal can settle.",
 		"note_label": "Note",
 		"loading": "Loading the deal…",
-		"not_found": "We couldn't find this deal under your principal.",
 		"panel_size": "Dispute panel size",
 		"panel_size_value": "{n} arbitrators (locked at create)",
 		"panel_size_default": "Canister default at dispute time"
@@ -387,6 +385,8 @@
 		"submit": "Accept deal"
 	},
 	"errors": {
+		"deal_not_found": "We couldn't find this deal. Check that the link is complete.",
+		"not_your_deal": "You are not part of this deal. Check that you are signed in with the right account.",
 		"panel_size_out_of_range": "Panel size {got} is not allowed. Choose an odd value between {min} and {max}.",
 		"amount_below_minimum": "Amount is too small for this deal. Minimum: {min}.",
 		"dispute_reserve_required": "Could not pull your dispute reserve from your wallet. Make sure you have enough balance and try again.",

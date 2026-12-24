@@ -34,6 +34,7 @@
 		sideOf,
 		signatureState
 	} from '$lib/utils/deal.utils';
+	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 
 	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
 	let deal: Deal | undefined = $state(undefined);
@@ -44,7 +45,7 @@
 
 	const reload = async () => {
 		if (dealId === undefined) {
-			loadError = $i18n.detail.not_found;
+			loadError = $i18n.errors.deal_not_found;
 
 			return;
 		}
@@ -56,7 +57,7 @@
 			deal = await getDeal({ dealId });
 			dealsStore.upsert(deal);
 		} catch (err) {
-			loadError = err instanceof Error ? err.message : String(err);
+			loadError = friendlyActionError(err, $i18n);
 			console.error('getDeal failed:', err);
 		} finally {
 			progress = false;
