@@ -9,21 +9,13 @@
 		options: readonly Option[];
 		value: T | undefined;
 		ariaLabel: string;
-		onchange?: (next: T) => void;
 		disabled?: boolean;
 	}
 
-	let {
-		options,
-		value = $bindable(undefined),
-		ariaLabel,
-		onchange = () => {},
-		disabled = false
-	}: Props = $props();
+	let { options, value = $bindable(undefined), ariaLabel, disabled = false }: Props = $props();
 
 	const select = (id: T) => () => {
 		value = id;
-		onchange(id);
 	};
 </script>
 
