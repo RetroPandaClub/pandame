@@ -71,9 +71,9 @@ route / component
         → $lib/actors/agents.ic.ts     one cached agent per identity
 ```
 
-- **Canister wrapper:** [`escrow.canister.ts:34`](../../../src/lib/canisters/escrow.canister.ts)
+- **Canister wrapper:** [`escrow.canister.ts`](../../../src/lib/canisters/escrow.canister.ts)
   `static create` builds the actor from the normal and certified IDL;
-  [`:25`](../../../src/lib/canisters/escrow.canister.ts) `unwrap` turns
+  `unwrap`, in the same file, turns
   `Err` into an
   [`EscrowCanisterError`](../../../src/lib/utils/escrow-error.utils.ts) carrying the variant.
 - **API facade:** [`escrow.api.ts:9`](../../../src/lib/api/escrow.api.ts)
