@@ -1,6 +1,7 @@
 import * as escrowApi from '$lib/api/escrow.api';
 import { watchDeal, type DealWatch } from '$lib/services/deal-refresh.services';
 import { dealsStore } from '$lib/stores/deals.store';
+import { userStore } from '$lib/stores/user.store';
 import type { Deal } from '$lib/types/deal';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,9 +16,12 @@ vi.mock('$lib/services/identity.services', () => ({
 describe('deal-refresh.services', () => {
 	describe('watchDeal', () => {
 		const dealId = 4n;
-		const funded = { id: dealId, status: { Funded: null } } as Deal;
-		const disputed = { id: dealId, status: { Disputed: null } } as Deal;
-		const arbitrated = { id: dealId, status: { ArbitratedRefunded: null } } as Deal;
+		const me = Ed25519KeyIdentity.generate().getPrincipal();
+		const dealIn = (status: Deal['status'], recipient = me) =>
+			({ id: dealId, status, payer: [], recipient: [recipient] }) as Partial<Deal> as Deal;
+		const funded = dealIn({ Funded: null });
+		const disputed = dealIn({ Disputed: null });
+		const arbitrated = dealIn({ ArbitratedRefunded: null });
 
 		let visibility: DocumentVisibilityState;
 		let watch: DealWatch;
@@ -29,6 +33,7 @@ describe('deal-refresh.services', () => {
 
 		beforeEach(() => {
 			vi.clearAllMocks();
+			userStore.set({ key: me.toText(), owner: me.toText() });
 			vi.useFakeTimers();
 			visibility = 'visible';
 			vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
@@ -39,6 +44,17 @@ describe('deal-refresh.services', () => {
 			watch.stop();
 			vi.useRealTimers();
 			vi.restoreAllMocks();
+		});
+
+		it('should not list a deal of others, which an arbitrator can read', async () => {
+			const other = dealIn({ Disputed: null }, Ed25519KeyIdentity.generate().getPrincipal());
+			vi.mocked(escrowApi.getDeal).mockResolvedValue(other);
+			start();
+
+			await vi.advanceTimersByTimeAsync(10_000);
+
+			expect(ondeal).toHaveBeenCalledWith(other);
+			expect(dealsStore.upsert).not.toHaveBeenCalled();
 		});
 
 		it('should refresh the deal on a light cadence and hand it to the page and the store', async () => {

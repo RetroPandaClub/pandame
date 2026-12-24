@@ -1,7 +1,9 @@
+import { userPrincipal } from '$lib/derived/user.derived';
 import { getDeal } from '$lib/services/deal.services';
 import { dealsStore } from '$lib/stores/deals.store';
 import type { Deal } from '$lib/types/deal';
-import { dealStatus, isTerminal } from '$lib/utils/deal.utils';
+import { dealStatus, isTerminal, sideOf } from '$lib/utils/deal.utils';
+import { get } from 'svelte/store';
 
 const DEAL_REFRESH_INTERVAL_MS = 10_000;
 
@@ -45,7 +47,11 @@ export const watchDeal = ({
 				return;
 			}
 
-			dealsStore.upsert(deal);
+			// An arbitrator reads deals that are not theirs: the store holds only their own.
+			if (sideOf(deal, get(userPrincipal)) !== 'unknown') {
+				dealsStore.upsert(deal);
+			}
+
 			ondeal(deal);
 
 			if (isTerminal(dealStatus(deal))) {
