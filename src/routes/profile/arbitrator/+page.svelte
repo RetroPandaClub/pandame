@@ -57,9 +57,12 @@
 			return;
 		}
 
+		error = undefined;
+
 		try {
 			await ensureArbitrator({ principal });
 		} catch (err) {
+			error = friendlyActionError(err, $i18n);
 			console.error('Failed to refresh arbitrator profile:', err);
 		}
 
@@ -114,8 +117,18 @@
 </BrandHeader>
 
 <Sheet paddingClass="px-[19px] pt-[26px] pb-[120px]" class="gap-[20px]">
+	{#if error !== undefined}
+		<p class="border-danger bg-danger/10 text-body2 text-danger rounded-md border p-2" role="alert">
+			{error}
+		</p>
+	{/if}
+
 	{#if arbitrator === undefined}
-		<p class="text-body2 text-muted" aria-live="polite">{$i18n.arbitrator.loading}</p>
+		{#if error === undefined}
+			<p class="text-body2 text-muted" aria-live="polite">{$i18n.arbitrator.loading}</p>
+		{:else}
+			<Button variant="secondary" onclick={reload}>{$i18n.core.text.try_again}</Button>
+		{/if}
 	{:else if arbitrator === null}
 		<EmptyState
 			title={$i18n.arbitrator.not_registered_title}
@@ -194,15 +207,6 @@
 			<Button variant="ghost" onclick={onDeregister} disabled={progress}>
 				{$i18n.arbitrator.deregister_cta}
 			</Button>
-		{/if}
-
-		{#if error !== undefined}
-			<p
-				class="border-danger bg-danger/10 text-body2 text-danger rounded-md border p-2"
-				role="alert"
-			>
-				{error}
-			</p>
 		{/if}
 	{/if}
 </Sheet>
