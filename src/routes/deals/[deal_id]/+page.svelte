@@ -232,19 +232,12 @@
 			</div>
 		</div>
 
-		{#if waiting === 'payer'}
+		{#if waiting !== undefined}
 			<p
 				class="border-border-soft bg-bg-soft text-body2 text-default rounded-xl border px-4 py-3"
 				role="status"
 			>
-				{$i18n.detail.waiting_on_payer}
-			</p>
-		{:else if waiting === 'recipient'}
-			<p
-				class="border-border-soft bg-bg-soft text-body2 text-default rounded-xl border px-4 py-3"
-				role="status"
-			>
-				{$i18n.detail.waiting_on_recipient}
+				{waiting === 'payer' ? $i18n.detail.waiting_on_payer : $i18n.detail.waiting_on_recipient}
 			</p>
 		{/if}
 
