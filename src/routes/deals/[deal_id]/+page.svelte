@@ -205,7 +205,7 @@
 
 		<dl class="border-border-soft bg-bg-elevated flex flex-col gap-3 rounded-xl border p-4">
 			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.detail.counterparty_payer}</dt>
+				<dt class="text-body2 text-muted">{$i18n.deals.side.payer}</dt>
 				<dd class="text-body2 text-default font-mono">
 					{#if payer}
 						<CopyablePrincipal principal={payer} />
@@ -215,7 +215,7 @@
 				</dd>
 			</div>
 			<div class="flex items-baseline justify-between">
-				<dt class="text-body2 text-muted">{$i18n.detail.counterparty_recipient}</dt>
+				<dt class="text-body2 text-muted">{$i18n.deals.side.recipient}</dt>
 				<dd class="text-body2 text-default font-mono">
 					{#if recipient}
 						<CopyablePrincipal principal={recipient} />
