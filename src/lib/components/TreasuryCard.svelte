@@ -106,7 +106,7 @@
 		</button>
 	</header>
 	<p class="text-body2 text-muted">{$i18n.admin.treasury_description}</p>
-	<div class="flex items-baseline justify-between">
+	<dl class="flex items-baseline justify-between">
 		<dt class="text-body2 text-muted">
 			{$i18n.admin.treasury_balance_label} ({treasuryToken?.symbol ?? ''})
 		</dt>
@@ -119,7 +119,7 @@
 				{$i18n.deals.row.none}
 			{/if}
 		</dd>
-	</div>
+	</dl>
 
 	<form
 		class="flex flex-col gap-3"
