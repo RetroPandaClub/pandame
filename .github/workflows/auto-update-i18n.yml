@@ -52,3 +52,10 @@ jobs:
         with:
           message: '🤖 Updated i18n files'
           token: ${{ secrets.BOT_CREATE_PR_PAT }}
+
+      - name: Fail for i18n changes that cannot be committed
+        if: steps.check_can_add_commit.outputs.can_add_commit == 'false' && steps.check_changes.outputs.changes_detected == 'true'
+        run: |
+          echo "::error::src/lib/types/i18n.d.ts is out of date and couldn't be committed: BOT_CREATE_PR_PAT isn't available (it must exist as both an Actions and a Dependabot secret). Run 'npm run i18n' and commit the result."
+          git --no-pager diff
+          exit 1
