@@ -3,6 +3,7 @@
 	import Button from '$lib/components/Button.svelte';
 	import Modal from '$lib/components/Modal.svelte';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { createCamera } from '$lib/utils/camera.utils';
 
 	interface Props {
 		open: boolean;
@@ -25,17 +26,11 @@
 	let cameraReady = $state(false);
 	let libraryInput: HTMLInputElement | undefined = $state(undefined);
 
-	// Raised whenever the camera is let go, so a permission granted after that finds its request old.
-	let cameraRequest = 0;
-
-	const stopTracks = (media: MediaStream) => media.getTracks().forEach((track) => track.stop());
+	const camera = createCamera();
 
 	const stopCamera = () => {
-		cameraRequest++;
-		if (stream !== undefined) {
-			stopTracks(stream);
-			stream = undefined;
-		}
+		camera.stop();
+		stream = undefined;
 		cameraReady = false;
 	};
 
@@ -79,10 +74,8 @@
 			return;
 		}
 
-		const request = ++cameraRequest;
-
 		try {
-			const media = await navigator.mediaDevices.getUserMedia({
+			const granted = await camera.start({
 				video: {
 					facingMode: 'user',
 					width: { ideal: 1280 },
@@ -91,20 +84,14 @@
 				audio: false
 			});
 
-			if (request !== cameraRequest) {
-				stopTracks(media);
+			if (granted === undefined) {
 				return;
 			}
 
-			stream = media;
+			stream = granted;
 			mode = 'camera';
 		} catch (err) {
 			console.error('Failed to start camera:', err);
-
-			if (request !== cameraRequest) {
-				return;
-			}
-
 			cameraError = cameraErrorText(err);
 			mode = 'error';
 		}
