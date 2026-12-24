@@ -36,6 +36,7 @@
 	import { isClaimableTip } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 	import { formatTokenAmount, msToNs, parseTokenAmount } from '$lib/utils/format.utils';
+	import { retryUntilLoaded } from '$lib/utils/retry.utils';
 
 	type Mode = 'pay' | 'receive';
 
