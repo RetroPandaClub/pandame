@@ -323,7 +323,8 @@
 			"disputed": "Disputed",
 			"arbitrated_settled": "Arbitrated · settled",
 			"arbitrated_refunded": "Arbitrated · refunded"
-		}
+		},
+		"list_failed": "The list could not be loaded. It is tried again every 30 seconds."
 	},
 	"create": {
 		"title": "Create a deal",

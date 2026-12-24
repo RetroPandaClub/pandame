@@ -3,6 +3,7 @@ import { listAllMyDisputes } from '$lib/services/dispute.services';
 import { reloadLists, resetLists } from '$lib/services/lists-refresh.services';
 import { dealsStore } from '$lib/stores/deals.store';
 import { disputesStore } from '$lib/stores/disputes.store';
+import { listsFailedStore } from '$lib/stores/lists-failed.store';
 import type { Deal } from '$lib/types/deal';
 import type { Dispute } from '$lib/types/dispute';
 import { get } from 'svelte/store';
@@ -39,6 +40,17 @@ describe('lists-refresh.services', () => {
 
 			expect(get(dealsStore)).toBeUndefined();
 			expect(get(disputesStore)).toBe(disputes);
+			expect(get(listsFailedStore)).toBe(true);
+		});
+
+		it('should forget a failure once the lists are read, or the user changes', async () => {
+			listsFailedStore.set(true);
+			await reloadLists();
+			expect(get(listsFailedStore)).toBe(false);
+
+			listsFailedStore.set(true);
+			resetLists();
+			expect(get(listsFailedStore)).toBe(false);
 		});
 
 		it('should drop an answer that a later read overtook', async () => {
