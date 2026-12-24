@@ -17,10 +17,9 @@ interface TranslationValues {
  */
 const generateTypes = async (): Promise<void> => {
 	if (!existsSync(PATH_TO_EN_JSON)) {
-		console.log(
+		throw new Error(
 			`The translation file at ${PATH_TO_EN_JSON} does not exist. Please add it and try again.`
 		);
-		return;
 	}
 
 	if (!existsSync(PATH_TO_OUTPUT_DIR)) {
