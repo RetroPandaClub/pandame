@@ -5,7 +5,7 @@
 	import Modal from '$lib/components/Modal.svelte';
 	import { SHARE_URL } from '$lib/constants/routes.constants';
 	import { i18n } from '$lib/stores/i18n.store';
-	import { createCopyFeedback } from '$lib/utils/clipboard.utils';
+	import { createCopyFeedback, type CopyOutcome } from '$lib/utils/clipboard.utils';
 
 	interface Props {
 		open: boolean;
@@ -22,7 +22,10 @@
 	);
 
 	let qrDataUrl: string | undefined = $state(undefined);
-	let copied = $state(false);
+	let outcome: CopyOutcome | undefined = $state(undefined);
+	let feedbackText = $derived(
+		outcome === 'failed' ? $i18n.core.text.copy_failed : $i18n.core.text.copied
+	);
 
 	$effect(() => {
 		if (!open || shareUrl === undefined) {
@@ -38,7 +41,7 @@
 			});
 	});
 
-	const feedback = createCopyFeedback((value) => (copied = value));
+	const feedback = createCopyFeedback((value) => (outcome = value));
 
 	$effect(() => feedback.destroy);
 
@@ -85,7 +88,7 @@
 	{#snippet footer()}
 		{#if shareUrl !== undefined}
 			<Button onclick={copy}>
-				{copied ? $i18n.core.text.copied : $i18n.core.text.copy}
+				{outcome === undefined ? $i18n.core.text.copy : feedbackText}
 			</Button>
 		{/if}
 		<Button onclick={onclose}>{$i18n.core.text.done}</Button>

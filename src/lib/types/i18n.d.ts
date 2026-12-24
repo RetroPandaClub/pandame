@@ -6,6 +6,7 @@ interface I18nCore {
 	text: {
 		copy: string;
 		copied: string;
+		copy_failed: string;
 		close: string;
 		copy_principal_aria: string;
 		copy_principal_value_aria: string;
