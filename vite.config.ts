@@ -22,7 +22,6 @@ export const kit: Config = {
 		$lib: './src/lib',
 		$declarations: './src/declarations',
 		$routes: './src/routes',
-		$satellite: './src/satellite',
 		$root: './'
 	}
 };
@@ -74,10 +73,6 @@ export default defineConfig(({ mode }) => ({
 				changeOrigin: true
 			}
 		}
-	},
-	worker: {
-		plugins: () => [sveltekit(kit)],
-		format: 'es'
 	},
 	define: canisterIdsFromMapping(mode)
 }));

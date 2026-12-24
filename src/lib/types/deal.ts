@@ -8,10 +8,6 @@ export type DealError = EscrowDid.EscrowError;
 export type FeeSchedule = EscrowDid.FeesView;
 export type ExpiryPolicy = EscrowDid.ExpiryPolicy;
 
-export type DealStatusKey = keyof EscrowDid.DealStatus;
-export type ConsentKey = keyof EscrowDid.Consent;
-export type SignatureKey = keyof EscrowDid.Signature;
-
 // `unknown` covers callers who aren't a party (e.g. public claim preview).
 export type DealSide = 'payer' | 'recipient' | 'unknown';
 

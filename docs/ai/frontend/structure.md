@@ -104,8 +104,7 @@ Cross units with `nsToDate` / `msToNs` from
 | `$routes`       | `src/routes`       |
 | `$root`         | repo root          |
 
-`$satellite` is still declared but points at a folder that no longer exists;
-do not use it. The only tolerated relative import is `import '../app.css'` in
+The only tolerated relative import is `import '../app.css'` in
 `+layout.svelte`, with its inline disable. Imports in `.svelte` files are
 alphabetised (`import-x/order`); `prettier-plugin-organize-imports` sorts TS.
 

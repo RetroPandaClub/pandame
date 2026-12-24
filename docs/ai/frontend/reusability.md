@@ -168,24 +168,24 @@ Canister IDs for deployed canisters are in
 | `events.utils`          | `emit({ message, detail? })` for typed project events                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `storage.utils`         | `get`, `set` over `localStorage`, browser-safe                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `clipboard.utils`       | `copyToClipboard(text)`: Clipboard API, `execCommand` fallback; `createCopyFeedback(onCopiedChange)`: "Copied!" for 1.5 s after a successful copy                                                                                                                                                                                                                                                                                                                                                     |
-| `image.utils`           | `fileToAvatarDataUrl`, `AvatarPipelineError`, `MAX_AVATAR_DATA_URL_BYTES`, `AvatarPipelineOptions`                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `image.utils`           | `fileToAvatarDataUrl`, `AvatarPipelineError`, `MAX_AVATAR_DATA_URL_BYTES`                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `motion.utils`          | `riseIn`, `fadeOut`, `closeGap` for keyed card lists, `staggerDelay`; all zero under reduced motion                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `view-transition.utils` | `isPageTransition(navigation)`: whether `onNavigate` animates (pathname changed, not `popstate`)                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `avatar.utils`          | `defaultAvatarUrlForPrincipal`, `dicebearAvatarUrl` (hash of the principal, never the principal itself)                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ## Types (`$lib/types/`)
 
-| Module       | Exports                                                                                                                       |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `deal`       | `Deal`, `ClaimableDeal`, `DealError`, `ExpiryPolicy`, `DealStatusKey`, `ConsentKey`, `SignatureKey`, `DealSide`, `DealFilter` |
-| `dispute`    | `Dispute`, `DisputeTally`, `DisputeOutcome`, `Vote`, `Evidence`                                                               |
-| `arbitrator` | `Arbitrator`, `ArbitratorStatus`                                                                                              |
-| `profile`    | `UserProfile`, `emptyProfile`                                                                                                 |
-| `token`      | `Token`                                                                                                                       |
-| `user`       | `User`, `UserOption`                                                                                                          |
-| `canister`   | `CanisterIdTextSchema`, `CanisterIdText`, `CreateCanisterOptions<T>`                                                          |
-| `languages`  | `Languages`                                                                                                                   |
-| `i18n.d.ts`  | **Generated** by `npm run i18n`                                                                                               |
+| Module       | Exports                                                                        |
+| ------------ | ------------------------------------------------------------------------------ |
+| `deal`       | `Deal`, `ClaimableDeal`, `DealError`, `ExpiryPolicy`, `DealSide`, `DealFilter` |
+| `dispute`    | `Dispute`, `DisputeTally`, `DisputeOutcome`, `Vote`, `Evidence`                |
+| `arbitrator` | `Arbitrator`, `ArbitratorStatus`                                               |
+| `profile`    | `UserProfile`, `emptyProfile`                                                  |
+| `token`      | `Token`                                                                        |
+| `user`       | `User`, `UserOption`                                                           |
+| `canister`   | `CanisterIdTextSchema`, `CanisterIdText`, `CreateCanisterOptions<T>`           |
+| `languages`  | `Languages`                                                                    |
+| `i18n.d.ts`  | **Generated** by `npm run i18n`                                                |
 
 ## Env and i18n
 

@@ -35,11 +35,7 @@ export const parseTokenAmount = (input: string, { decimals }: Token): bigint | u
 	const [whole, fraction = ''] = trimmed.split('.');
 	const padded = (fraction + '0'.repeat(decimals)).slice(0, decimals);
 
-	try {
-		return BigInt(whole) * 10n ** BigInt(decimals) + BigInt(padded || '0');
-	} catch {
-		return undefined;
-	}
+	return BigInt(whole) * 10n ** BigInt(decimals) + BigInt(padded || '0');
 };
 
 // Lossy for sub-ms data.
