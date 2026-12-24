@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
@@ -12,7 +11,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
-	import { userPrincipalText } from '$lib/derived/user.derived';
+	import { userPrincipal } from '$lib/derived/user.derived';
 	import { ArbitratorStatuses } from '$lib/enums/arbitrator';
 	import { deregisterArbitrator, ensureArbitrator } from '$lib/services/arbitrator.services';
 	import { listAllMyDisputes } from '$lib/services/dispute.services';
@@ -31,24 +30,12 @@
 
 	let arbitrator: Arbitrator | null | undefined = $derived($arbitratorStore);
 
-	let principal = $derived.by(() => {
-		const text = $userPrincipalText;
-		if (text === undefined || text.length === 0) {
-			return undefined;
-		}
-		try {
-			return Principal.fromText(text);
-		} catch {
-			return undefined;
-		}
-	});
-
 	let assignedDisputes = $derived.by((): Dispute[] => {
 		const all = $disputesStore;
-		if (all === undefined || principal === undefined) {
+		if (all === undefined || $userPrincipal === undefined) {
 			return [];
 		}
-		return all.filter((d) => isOnPanel(d, principal));
+		return all.filter((d) => isOnPanel(d, $userPrincipal));
 	});
 
 	let status = $derived(
@@ -64,13 +51,13 @@
 	);
 
 	const reload = async () => {
-		const p = principal;
-		if (p === undefined) {
+		const principal = $userPrincipal;
+		if (principal === undefined) {
 			return;
 		}
 
 		try {
-			await ensureArbitrator({ principal: p });
+			await ensureArbitrator({ principal });
 		} catch (err) {
 			console.error('Failed to refresh arbitrator profile:', err);
 		}

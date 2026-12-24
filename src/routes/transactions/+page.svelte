@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
@@ -15,7 +14,7 @@
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { dealsLoaded } from '$lib/derived/deals.derived';
 	import { disputesLoaded } from '$lib/derived/disputes.derived';
-	import { userPrincipalText } from '$lib/derived/user.derived';
+	import { userPrincipal } from '$lib/derived/user.derived';
 	import { ConsentStates, SignatureStates } from '$lib/enums/deal-status';
 	import { TransactionsTabs, type TransactionsTabName } from '$lib/enums/transactions-tab';
 	import {
@@ -65,25 +64,13 @@
 		goto(url, { replace: true, reset: false });
 	};
 
-	let principal = $derived.by(() => {
-		const text = $userPrincipalText;
-		if (text === undefined || text.length === 0) {
-			return undefined;
-		}
-		try {
-			return Principal.fromText(text);
-		} catch {
-			return undefined;
-		}
-	});
-
 	// Pending → freshest first (latest creation up top). Active → most
 	// urgent first (closest to expiry up top, so the user reacts before
 	// `expires_at_ns` triggers the auto-refund).
 	const compareBigInt = (a: bigint, b: bigint): number => (a < b ? -1 : a > b ? 1 : 0);
 
 	let visibleDeals = $derived.by(() => {
-		const filtered = dealsInTransactionsTab({ deals: $dealsStore, tab, principal });
+		const filtered = dealsInTransactionsTab({ deals: $dealsStore, tab, principal: $userPrincipal });
 		switch (tab) {
 			case 'pending':
 				return filtered.sort((a, b) => compareBigInt(b.created_at_ns, a.created_at_ns));
@@ -96,7 +83,11 @@
 	let visibleDisputes = $derived(disputesInTransactionsTab($disputesStore));
 
 	let counts = $derived(
-		transactionsTabCounts({ deals: $dealsStore, disputes: $disputesStore, principal })
+		transactionsTabCounts({
+			deals: $dealsStore,
+			disputes: $disputesStore,
+			principal: $userPrincipal
+		})
 	);
 
 	const tabOf = (id: TransactionsTabName, label: string) => ({
@@ -114,7 +105,7 @@
 	// `undefined` when the viewer isn't a party (public preview); the
 	// card just won't expose any inline actions.
 	const myConsentOf = (deal: Deal) => {
-		const side = sideOf(deal, principal);
+		const side = sideOf(deal, $userPrincipal);
 		if (side === 'unknown') {
 			return undefined;
 		}
@@ -124,7 +115,7 @@
 	};
 
 	const theirConsentOf = (deal: Deal) => {
-		const side = sideOf(deal, principal);
+		const side = sideOf(deal, $userPrincipal);
 		if (side === 'unknown') {
 			return undefined;
 		}
@@ -134,7 +125,7 @@
 	};
 
 	const mySignatureOf = (deal: Deal) => {
-		const side = sideOf(deal, principal);
+		const side = sideOf(deal, $userPrincipal);
 		if (side === 'unknown') {
 			return undefined;
 		}
@@ -240,7 +231,9 @@
 					<DisputeCard
 						{dispute}
 						href={`/deals/${dispute.deal_id}/dispute`}
-						amount={deal === undefined ? undefined : signedAmount(deal, sideOf(deal, principal))}
+						amount={deal === undefined
+							? undefined
+							: signedAmount(deal, sideOf(deal, $userPrincipal))}
 						token={deal === undefined ? undefined : dealToken(deal)}
 					/>
 				</li>

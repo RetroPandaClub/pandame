@@ -20,8 +20,9 @@
 	import type { ClaimableDeal, Deal } from '$lib/types/deal';
 	import { dealStatus, dealToken, isExpired } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
+	import { parseDealId } from '$lib/utils/parse.utils';
 
-	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
+	let dealId = $derived(parseDealId(page.params.deal_id));
 	let claimCode = $derived(page.url.searchParams.get('code') ?? undefined);
 
 	let preview: ClaimableDeal | undefined = $state(undefined);
@@ -86,14 +87,6 @@
 
 		return p === undefined ? undefined : fromNullable(p.note);
 	});
-
-	function parseDealId(text: string): bigint | undefined {
-		try {
-			return BigInt(text);
-		} catch {
-			return undefined;
-		}
-	}
 </script>
 
 <svelte:head>

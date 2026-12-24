@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
@@ -36,6 +35,7 @@
 	import { isClaimableTip } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 	import { formatTokenAmount, msToNs, parseTokenAmount } from '$lib/utils/format.utils';
+	import { parsePrincipal } from '$lib/utils/parse.utils';
 
 	type Mode = 'pay' | 'receive';
 
@@ -159,17 +159,6 @@
 		createdDeal = undefined;
 		await goto('/history');
 	};
-
-	function parsePrincipal(text: string): Principal | undefined {
-		if (text.trim().length === 0) {
-			return undefined;
-		}
-		try {
-			return Principal.fromText(text.trim());
-		} catch {
-			return undefined;
-		}
-	}
 
 	function defaultExpiry(): string {
 		const nowMs = Date.now();

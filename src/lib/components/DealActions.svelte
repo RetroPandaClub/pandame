@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { fromNullable } from '@dfinity/utils';
-	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
 	import Backdrop from '$lib/components/Backdrop.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { settlementToken } from '$lib/derived/tokens.derived';
+	import { userPrincipal } from '$lib/derived/user.derived';
 	import { ConsentStates, DealStatuses, SignatureStates } from '$lib/enums/deal-status';
 	import {
 		cancelDeal,
@@ -16,7 +16,6 @@
 	} from '$lib/services/deal.services';
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
-	import { userStore } from '$lib/stores/user.store';
 	import type { Deal, DealSide } from '$lib/types/deal';
 	import {
 		consentState,
@@ -38,8 +37,7 @@
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
 
-	let principal = $derived(parsePrincipal($userStore?.key));
-	let mySide: DealSide = $derived(sideOf(deal, principal));
+	let mySide: DealSide = $derived(sideOf(deal, $userPrincipal));
 	let status = $derived(dealStatus(deal));
 	let myConsent = $derived(
 		mySide === 'payer'
@@ -107,18 +105,6 @@
 	const onReclaim = () => wrap('reclaimDeal', () => reclaimDeal({ dealId: deal.id }));
 
 	const onViewDispute = () => goto(`/deals/${deal.id}/dispute`);
-
-	function parsePrincipal(text: string | undefined): Principal | undefined {
-		if (text === undefined || text.length === 0) {
-			return undefined;
-		}
-
-		try {
-			return Principal.fromText(text);
-		} catch {
-			return undefined;
-		}
-	}
 </script>
 
 <div class="flex flex-wrap items-center gap-2">

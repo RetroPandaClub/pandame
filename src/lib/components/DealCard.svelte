@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { fromNullable } from '@dfinity/utils';
-	import { Principal } from '@icp-sdk/core/principal';
 	import type { Snippet } from 'svelte';
 	import Countdown from '$lib/components/Countdown.svelte';
 	import DealStatusIcon from '$lib/components/DealStatusIcon.svelte';
 	import Money from '$lib/components/Money.svelte';
+	import { userPrincipal } from '$lib/derived/user.derived';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
-	import { userStore } from '$lib/stores/user.store';
 	import type { Deal } from '$lib/types/deal';
 	import {
 		closedAtNs,
@@ -35,8 +34,7 @@
 
 	let panelSize = $derived(fromNullable(deal.panel_size));
 
-	let principal = $derived(parsePrincipal($userStore?.key));
-	let mySide = $derived(sideOf(deal, principal));
+	let mySide = $derived(sideOf(deal, $userPrincipal));
 	let status = $derived(dealStatus(deal));
 
 	let title = $derived(dealTitle(deal, $i18n));
@@ -53,18 +51,6 @@
 
 	let amount = $derived(signedAmount(deal, mySide));
 	let token = $derived(dealToken(deal));
-
-	function parsePrincipal(text: string | undefined): Principal | undefined {
-		if (text === undefined || text.length === 0) {
-			return undefined;
-		}
-
-		try {
-			return Principal.fromText(text);
-		} catch {
-			return undefined;
-		}
-	}
 </script>
 
 <!-- Title bar is inset so it reads as a label inside the card, not an edge-to-edge banner. -->

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { fromNullable } from '@dfinity/utils';
-	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
@@ -17,7 +16,7 @@
 	import Money from '$lib/components/Money.svelte';
 	import ShareLinkModal from '$lib/components/ShareLinkModal.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
-	import { userPrincipalText } from '$lib/derived/user.derived';
+	import { userPrincipal } from '$lib/derived/user.derived';
 	import { DealStatuses, SignatureStates, type SignatureState } from '$lib/enums/deal-status';
 	import { watchDeal, type DealWatch } from '$lib/services/deal-refresh.services';
 	import { getDeal } from '$lib/services/deal.services';
@@ -34,8 +33,9 @@
 		sideOf,
 		signatureState
 	} from '$lib/utils/deal.utils';
+	import { parseDealId } from '$lib/utils/parse.utils';
 
-	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
+	let dealId = $derived(parseDealId(page.params.deal_id));
 	let deal: Deal | undefined = $state(undefined);
 	let progress = $state(false);
 	let loadError: string | undefined = $state(undefined);
@@ -85,8 +85,7 @@
 		return watch.stop;
 	});
 
-	let principal = $derived(parsePrincipal($userPrincipalText));
-	let mySide: DealSide = $derived(deal !== undefined ? sideOf(deal, principal) : 'unknown');
+	let mySide: DealSide = $derived(deal !== undefined ? sideOf(deal, $userPrincipal) : 'unknown');
 	let status = $derived(deal !== undefined ? dealStatus(deal) : undefined);
 	// The id comes from the route, so the title is right before the deal loads.
 	let title = $derived(
@@ -142,26 +141,6 @@
 				return $i18n.detail.signature_empty;
 		}
 	};
-
-	function parseDealId(text: string): bigint | undefined {
-		try {
-			return BigInt(text);
-		} catch {
-			return undefined;
-		}
-	}
-
-	function parsePrincipal(text: string | undefined): Principal | undefined {
-		if (text === undefined || text.length === 0) {
-			return undefined;
-		}
-
-		try {
-			return Principal.fromText(text);
-		} catch {
-			return undefined;
-		}
-	}
 </script>
 
 <svelte:head>

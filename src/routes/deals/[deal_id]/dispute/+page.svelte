@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { fromNullable } from '@dfinity/utils';
-	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
@@ -17,7 +16,7 @@
 	import EvidenceList from '$lib/components/EvidenceList.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import VotePicker from '$lib/components/VotePicker.svelte';
-	import { userPrincipalText } from '$lib/derived/user.derived';
+	import { userPrincipal } from '$lib/derived/user.derived';
 	import { DisputePhases, type VoteName } from '$lib/enums/dispute';
 	import { getDeal } from '$lib/services/deal.services';
 	import {
@@ -45,8 +44,9 @@
 		withdrawnVote
 	} from '$lib/utils/dispute.utils';
 	import { formatTokenAmount } from '$lib/utils/format.utils';
+	import { parseDealId } from '$lib/utils/parse.utils';
 
-	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
+	let dealId = $derived(parseDealId(page.params.deal_id));
 
 	let deal: Deal | undefined = $state(undefined);
 	let dispute: Dispute | undefined = $state(undefined);
@@ -69,11 +69,10 @@
 		return () => window.clearInterval(id);
 	});
 
-	let principal = $derived(parsePrincipal($userPrincipalText));
-	let mySide: DealSide = $derived(deal !== undefined ? sideOf(deal, principal) : 'unknown');
+	let mySide: DealSide = $derived(deal !== undefined ? sideOf(deal, $userPrincipal) : 'unknown');
 	let phase = $derived(dispute === undefined ? undefined : disputePhase(dispute));
-	let onPanel = $derived(dispute !== undefined && isOnPanel(dispute, principal));
-	let myCastVote = $derived(dispute === undefined ? undefined : myVote(dispute, principal));
+	let onPanel = $derived(dispute !== undefined && isOnPanel(dispute, $userPrincipal));
+	let myCastVote = $derived(dispute === undefined ? undefined : myVote(dispute, $userPrincipal));
 
 	let evidenceOpen = $derived.by(() => {
 		if (dispute === undefined) {
@@ -246,25 +245,6 @@
 	};
 
 	const back = () => goto(`/deals/${dealId ?? ''}`);
-
-	function parseDealId(text: string): bigint | undefined {
-		try {
-			return BigInt(text);
-		} catch {
-			return undefined;
-		}
-	}
-
-	function parsePrincipal(text: string | undefined): Principal | undefined {
-		if (text === undefined || text.length === 0) {
-			return undefined;
-		}
-		try {
-			return Principal.fromText(text);
-		} catch {
-			return undefined;
-		}
-	}
 
 	// Returns `undefined` for anything that isn't exactly 64 hex chars.
 	function parseHashHex(hex: string): Uint8Array | undefined {
