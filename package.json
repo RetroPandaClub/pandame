@@ -1,11 +1,6 @@
 {
 	"name": "pandame",
 	"version": "0.0.11",
-	"juno": {
-		"functions": {
-			"version": "0.0.2"
-		}
-	},
 	"private": true,
 	"scripts": {
 		"dev": "vite dev --force",
