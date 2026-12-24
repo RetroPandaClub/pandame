@@ -10,8 +10,7 @@
 #   - dfx is on PATH (see https://internetcomputer.org/docs/...)
 #   - Rust toolchain with the wasm target:
 #       rustup target add wasm32-unknown-unknown
-#   - The upstream escrow repo cloned as `../escrow/` (or override with
-#     ESCROW_DIR=<absolute path>)
+#   - The upstream escrow repo cloned as `../escrow/`
 
 set -euo pipefail
 
