@@ -16,8 +16,9 @@ const initDisputes = (): DisputesStore => {
 		set,
 		upsert: (dispute) =>
 			update((current) => {
+				// Not loaded yet: one item would pass for the whole list.
 				if (current === undefined) {
-					return [dispute];
+					return undefined;
 				}
 
 				const idx = current.findIndex((d) => d.id === dispute.id);

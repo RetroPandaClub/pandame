@@ -16,8 +16,9 @@ const initDeals = (): DealsStore => {
 		set,
 		upsert: (deal) =>
 			update((current) => {
+				// Not loaded yet: one item would pass for the whole list.
 				if (current === undefined) {
-					return [deal];
+					return undefined;
 				}
 
 				const idx = current.findIndex((d) => d.id === deal.id);

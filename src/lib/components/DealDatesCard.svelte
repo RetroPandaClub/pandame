@@ -2,10 +2,11 @@
 	import { fromNullable } from '@dfinity/utils';
 	import Countdown from '$lib/components/Countdown.svelte';
 	import { DealStatuses } from '$lib/enums/deal-status';
-	import { loadDispute } from '$lib/services/dispute.services';
+	import { getDispute } from '$lib/services/dispute.services';
 	import { disputesStore } from '$lib/stores/disputes.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal } from '$lib/types/deal';
+	import type { Dispute } from '$lib/types/dispute';
 	import {
 		closedAtNs,
 		dealCountdown,
@@ -25,17 +26,24 @@
 	let disputed = $derived(status === DealStatuses.Disputed);
 	let closed = $derived(isTerminal(status));
 	let disputeId = $derived(fromNullable(deal.dispute));
-	let dispute = $derived(dealDispute(deal, $disputesStore));
+	let fetched: Dispute | undefined = $state(undefined);
+	let dispute = $derived(
+		dealDispute(deal, $disputesStore) ??
+			(fetched === undefined ? undefined : dealDispute(deal, [fetched]))
+	);
 	// A closed deal counts down nothing: its deadline is listed as a plain date.
 	let countdown = $derived(dealCountdown({ deal, dispute, t: $i18n }));
 
 	// The list poll may not hold this dispute yet; the deadline row needs it now.
+	// If this read fails, the row waits for the next poll.
 	$effect(() => {
 		if (!disputed || disputeId === undefined || dispute !== undefined) {
 			return;
 		}
 
-		loadDispute({ disputeId }).catch((err) => console.error('loadDispute failed:', err));
+		getDispute({ disputeId })
+			.then((answer) => (fetched = answer))
+			.catch((err) => console.error('getDispute failed:', err));
 	});
 	let createdAt = $derived(nsToDate(deal.created_at_ns));
 	let fundedAt = $derived.by(() => {
