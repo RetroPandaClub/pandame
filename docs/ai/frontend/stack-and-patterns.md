@@ -107,8 +107,10 @@ route / component
   `$i18n.errors.*` and falls back to `err.message`; any other error gives its
   message. Use it wherever an escrow call can fail.
 - Pages keep a local `error` / `loadError` `$state` and render it; nothing is
-  swallowed silently (`console.error` plus UI state at minimum). There is no
-  global toast store; ask before adding one.
+  swallowed silently (`console.error` plus UI state at minimum). Only an extra
+  the page is complete without (the arbitrator row of the profile, a deadline
+  the next list poll brings) may stop at `console.error`, with a comment that
+  says so. There is no global toast store; ask before adding one.
 - Domain-specific failures get their own class:
   [`AvatarPipelineError`](../../../src/lib/utils/image.utils.ts) with a
   `reason` the UI maps to copy.

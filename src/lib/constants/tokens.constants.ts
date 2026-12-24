@@ -7,7 +7,7 @@ import type { TokenLedger } from '$lib/types/token';
 /**
  * The genuine ICP ledger. Imported directly only by specs; production
  * code reaches for {@link SETTLEMENT_LEDGER} instead so deployed builds
- * don't trade real ICP through escrow.
+ * create no deal in real ICP.
  */
 export const ICP_LEDGER: TokenLedger = { ledgerCanisterId: ICP_LEDGER_CANISTER_ID };
 
@@ -22,7 +22,7 @@ export const TESTICP_LEDGER: TokenLedger = { ledgerCanisterId: TESTICP_LEDGER_CA
  * {@link ICP_LEDGER} under `vite dev` / `vitest` (a local network has the
  * ICP ledger under its mainnet id, so dev and tests see real ICP shapes)
  * and to {@link TESTICP_LEDGER} in any built artifact, so a deployed app
- * can't move real ICP.
+ * creates no deal in real ICP.
  */
 export const SETTLEMENT_LEDGER: TokenLedger = import.meta.env.DEV ? ICP_LEDGER : TESTICP_LEDGER;
 
