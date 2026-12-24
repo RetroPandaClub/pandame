@@ -35,7 +35,7 @@
 		loadError = undefined;
 
 		if (dealId === undefined) {
-			loadError = $i18n.detail.not_found;
+			loadError = $i18n.errors.deal_not_found;
 
 			return;
 		}

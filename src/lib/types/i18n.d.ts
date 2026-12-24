@@ -93,7 +93,6 @@ interface I18nDispute {
 	title: string;
 	intro: string;
 	loading: string;
-	deal_not_found: string;
 	evidence_label: string;
 	evidence_hint: string;
 	reason_label: string;
@@ -239,7 +238,6 @@ interface I18nDetail {
 	waiting_on_recipient: string;
 	note_label: string;
 	loading: string;
-	not_found: string;
 	panel_size: string;
 	panel_size_value: string;
 	panel_size_default: string;
@@ -409,6 +407,7 @@ interface I18nClaim {
 }
 
 interface I18nErrors {
+	deal_not_found: string;
 	panel_size_out_of_range: string;
 	amount_below_minimum: string;
 	dispute_reserve_required: string;

@@ -15,6 +15,12 @@ const escrowError = (variant: EscrowError['variant']): EscrowError => ({
 
 describe('escrow-error.utils', () => {
 	describe('friendlyEscrowError', () => {
+		it('should explain a missing deal', () => {
+			expect(friendlyEscrowError(escrowError({ NotFound: null }), t)).toBe(
+				en.errors.deal_not_found
+			);
+		});
+
 		it('should explain an expired deal', () => {
 			expect(friendlyEscrowError(escrowError({ Expired: null }), t)).toBe(en.errors.deal_expired);
 		});

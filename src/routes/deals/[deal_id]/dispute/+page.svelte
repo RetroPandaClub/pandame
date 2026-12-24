@@ -44,6 +44,7 @@
 		voteName,
 		withdrawnVote
 	} from '$lib/utils/dispute.utils';
+	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 	import { formatTokenAmount } from '$lib/utils/format.utils';
 
 	let dealId = $derived(parseDealId(page.params.deal_id ?? ''));
@@ -108,7 +109,7 @@
 
 	const reload = async () => {
 		if (dealId === undefined) {
-			error = $i18n.dispute.deal_not_found;
+			error = $i18n.errors.deal_not_found;
 			return;
 		}
 
@@ -129,7 +130,7 @@
 				dispute = undefined;
 			}
 		} catch (err) {
-			error = err instanceof Error ? err.message : String(err);
+			error = friendlyActionError(err, $i18n);
 			console.error('load dispute failed:', err);
 		} finally {
 			loading = false;
@@ -154,7 +155,7 @@
 				deal = await getDeal({ dealId });
 			}
 		} catch (err) {
-			error = err instanceof Error ? err.message : String(err);
+			error = friendlyActionError(err, $i18n);
 			console.error(`${op} failed:`, err);
 		} finally {
 			progress = false;
@@ -337,7 +338,7 @@
 		<p class="text-body2 text-muted" aria-live="polite">{$i18n.dispute.loading}</p>
 	{:else if deal === undefined}
 		<p class="border-danger bg-danger/10 text-body2 text-danger rounded-md border p-3" role="alert">
-			{error ?? $i18n.dispute.deal_not_found}
+			{error ?? $i18n.errors.deal_not_found}
 		</p>
 	{:else if dispute === undefined}
 		<!-- No dispute attached yet: open-dispute CTA. -->
