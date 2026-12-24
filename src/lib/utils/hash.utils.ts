@@ -5,7 +5,7 @@ export const bytesToHex = (bytes: Uint8Array): string =>
 
 // `undefined` for anything that is not exactly 64 hex characters, with or without `0x`.
 export const parseSha256 = (hex: string): Uint8Array | undefined => {
-	const digits = hex.replace(/^0x/i, '').trim();
+	const digits = hex.replace(/^0x/i, '');
 
 	if (digits.length !== 2 * SHA256_BYTES || !/^[0-9a-f]+$/i.test(digits)) {
 		return undefined;
