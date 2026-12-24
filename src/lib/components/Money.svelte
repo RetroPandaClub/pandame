@@ -55,6 +55,6 @@
 	});
 </script>
 
-<span class="font-mono font-bold tabular-nums {SIZE[size]} {colorClass}" aria-label={withSign}>
+<span class="font-mono font-bold tabular-nums {SIZE[size]} {colorClass}">
 	{withSign}
 </span>
