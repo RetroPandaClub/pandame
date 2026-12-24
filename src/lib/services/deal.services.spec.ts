@@ -3,6 +3,7 @@ import * as escrowApi from '$lib/api/escrow.api';
 import * as ledgerApi from '$lib/api/icrc-ledger.api';
 import { ICP_LEDGER } from '$lib/constants/tokens.constants';
 import {
+	consentDeal,
 	createAndFundDeal,
 	createDeposit,
 	creationFee,
@@ -12,7 +13,7 @@ import {
 	preApprovalAmount
 } from '$lib/services/deal.services';
 import { safeGetIdentityOnce } from '$lib/services/identity.services';
-import type { FeeSchedule } from '$lib/types/deal';
+import type { Deal, FeeSchedule } from '$lib/types/deal';
 import { ESCROW_LIST_PAGE_SIZE } from '$lib/utils/pagination.utils';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
 import { Principal } from '@icp-sdk/core/principal';
@@ -63,6 +64,77 @@ describe('deal.services', () => {
 			const [first, second] = vi.mocked(escrowApi.listMyDeals).mock.calls.slice(-2);
 			expect(safeGetIdentityOnce).toHaveBeenCalledOnce();
 			expect(second[0].identity).toBe(first[0].identity);
+		});
+	});
+
+	describe('consentDeal', () => {
+		const caller = Ed25519KeyIdentity.generate();
+		const other = Ed25519KeyIdentity.generate().getPrincipal();
+		const reserve = 2_500_000n;
+		const deal = (overrides: Partial<Deal>) =>
+			({
+				id: 7n,
+				amount,
+				asset: { Icrc: Principal.fromText(ICP_LEDGER.ledgerCanisterId) },
+				expires_at_ns: expiresAtNs,
+				fees: { dispute_reserve_per_party: reserve } as Deal['fees'],
+				payer: [other],
+				recipient: [caller.getPrincipal()],
+				payer_consent: { Accepted: null },
+				recipient_consent: { Pending: null },
+				...overrides
+			}) as Partial<Deal> as Deal;
+
+		beforeEach(() => {
+			vi.clearAllMocks();
+			vi.mocked(safeGetIdentityOnce).mockResolvedValueOnce(caller);
+			vi.mocked(ledgerApi.transactionFee).mockResolvedValue(ledgerFee);
+		});
+
+		it('should approve only the reserve for the recipient', async () => {
+			await consentDeal({ deal: deal({}) });
+
+			expect(ledgerApi.approve).toHaveBeenCalledWith(
+				expect.objectContaining({
+					amount: preApprovalAmount({
+						role: 'recipient-consent',
+						amount,
+						disputeReservePerParty: reserve,
+						ledgerFee
+					}),
+					expiresAt: expiresAtNs
+				})
+			);
+			expect(vi.mocked(ledgerApi.approve).mock.calls[0][0].amount).toBeLessThan(amount);
+		});
+
+		it('should approve the amount and the reserve for the payer', async () => {
+			await consentDeal({
+				deal: deal({
+					payer: [caller.getPrincipal()],
+					recipient: [other],
+					payer_consent: { Pending: null },
+					recipient_consent: { Accepted: null }
+				})
+			});
+
+			expect(vi.mocked(ledgerApi.approve).mock.calls[0][0].amount).toBeGreaterThanOrEqual(
+				amount + reserve + ledgerFee
+			);
+		});
+
+		it('should approve nothing again for a party that already consented', async () => {
+			await consentDeal({ deal: deal({ recipient_consent: { Accepted: null } }) });
+
+			expect(ledgerApi.approve).not.toHaveBeenCalled();
+			expect(escrowApi.consentDeal).toHaveBeenCalledWith({ identity: caller, dealId: 7n });
+		});
+
+		it('should not consent when the approval fails', async () => {
+			vi.mocked(ledgerApi.approve).mockRejectedValueOnce(new Error('offline'));
+
+			await expect(consentDeal({ deal: deal({}) })).rejects.toThrow('offline');
+			expect(escrowApi.consentDeal).not.toHaveBeenCalled();
 		});
 	});
 
