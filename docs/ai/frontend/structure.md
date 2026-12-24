@@ -24,7 +24,7 @@ src/
     ├── constants/       *.constants.ts: IDs, tokens, routes, time scales
     ├── derived/         *.derived.ts: derived stores
     ├── enums/           const-object enums and the lists built from them
-    ├── env/             app.env.ts: isDev / isProd / isSkylab
+    ├── env/             app.env.ts: isDev / isSkylab
     ├── i18n/            en.json, the only locale
     ├── providers/       auth-client.providers.ts: the AuthClient singleton
     ├── services/        *.services.ts: orchestration, identity, store writes, events
@@ -77,7 +77,7 @@ question first.
 | API facade        | `*.api.ts`                                               | `escrow.api.ts`                       |
 | Service           | `*.services.ts`, camelCase verbs                         | `createAndFundDeal`                   |
 | Store             | `*.store.ts`, `xStore`                                   | `dealsStore`                          |
-| Derived           | `*.derived.ts`, a predicate or noun                      | `userSignedIn`, `openDisputes`        |
+| Derived           | `*.derived.ts`, a predicate or noun                      | `userSignedIn`, `dealsAttentionCount` |
 | Constants         | `*.constants.ts`, `SCREAMING_SNAKE`                      | `ESCROW_CANISTER_ID`                  |
 | Enum              | `enums/<name>.ts`, plural const object plus `XName` type | `DealStatuses`, `DealStatusName`      |
 | Type              | `types/<name>.ts`, PascalCase                            | `Deal`, `DealSide`                    |

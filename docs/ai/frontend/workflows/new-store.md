@@ -29,7 +29,7 @@
 
 1. Its sources are stores already; promote component state first if not.
 2. It lives in the file of its domain (`deals.derived.ts` for deals).
-3. Name it as a predicate or a noun: `userSignedIn`, `openDisputes`,
+3. Name it as a predicate or a noun: `userSignedIn`,
    `dealsAttentionCount`.
 4. Pure: no I/O in the callback. Model:
    [`deals.derived.ts`](../../../../src/lib/derived/deals.derived.ts).
