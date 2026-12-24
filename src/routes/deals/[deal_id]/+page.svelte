@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { fromNullable } from '@dfinity/utils';
 	import { Principal } from '@icp-sdk/core/principal';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
@@ -172,7 +171,7 @@
 
 <BrandHeader {title}>
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={() => goto('/')} />
+		<BrandHeaderBackButton href="/" />
 	{/snippet}
 
 	{#snippet trailing()}

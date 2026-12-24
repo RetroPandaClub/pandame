@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { nonNullish } from '@dfinity/utils';
-	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import Avatar from '$lib/components/Avatar.svelte';
@@ -130,7 +129,7 @@
 
 <BrandHeader title={$i18n.profile.section_edit} tone="success">
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={() => goto(PROFILE_ROUTE)} />
+		<BrandHeaderBackButton href={PROFILE_ROUTE} />
 	{/snippet}
 
 	{#snippet trailing()}

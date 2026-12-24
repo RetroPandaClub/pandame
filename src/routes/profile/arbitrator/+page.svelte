@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Principal } from '@icp-sdk/core/principal';
-	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import Backdrop from '$lib/components/Backdrop.svelte';
@@ -106,8 +105,6 @@
 			progress = false;
 		}
 	};
-
-	const back = () => goto(PROFILE_ROUTE);
 </script>
 
 <svelte:head>
@@ -118,7 +115,7 @@
 
 <BrandHeader title={$i18n.arbitrator.title} subtitle={$i18n.arbitrator.subtitle} tone="success">
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={back} />
+		<BrandHeaderBackButton href={PROFILE_ROUTE} />
 	{/snippet}
 
 	{#snippet trailing()}

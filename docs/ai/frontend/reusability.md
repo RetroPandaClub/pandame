@@ -13,38 +13,38 @@ do not write a second one.
 
 ## Components: primitives (`$lib/components/`)
 
-| Component                 | Use it for                                                                                          |
-| ------------------------- | --------------------------------------------------------------------------------------------------- |
-| `Avatar`                  | Round image with initials fallback; sizes `sm` / `md` / `lg` / `xl`                                 |
-| `Backdrop`                | Full-screen dim, optional `spinner`                                                                 |
-| `BottomNav`               | Rounded bottom card with `left` / `center` / `right` snippets and the raised centre button          |
-| `BrandHeader`             | Full-bleed header, `tone="primary" \| "success"`, `leading` / `trailing` snippets, children strip   |
-| `BrandHeaderBackButton`   | The back button for `BrandHeader.leading` (not `IconButton`, whose colour is wrong on tint)         |
-| `Button`                  | CTA: `primary` / `secondary` / `ghost`, `xs` to `lg`, `loading`, `fullWidth`, icon snippets         |
-| `ChatBubble`              | `side="bot" \| "user"` speech bubble for the home wizard                                            |
-| `ChatChoiceRow`           | Row of reply pills from `choices: { id, label, variant?, onclick }[]`                               |
-| `Chip` **(unused)**       | Small badge or filter pill; `<button>` when `onclick` is set                                        |
-| `CopyablePrincipal`       | Short principal as a button that copies the full one; check plus "Copied!", optional `trailing`     |
-| `Countdown`               | Live `<time>` to a deadline, `expiredLabel` when it passes                                          |
-| `CountBadge`              | Red count pill, `9+` past nine, nothing at 0; decorative, the owner names the exact count           |
-| `DealListSkeleton`        | Three pulsing card placeholders plus a screen-reader "Loading"; shown while a deal list loads       |
-| `EmptyState`              | Dashed "nothing here yet" placeholder                                                               |
-| `FilterChip`              | Dropdown-style filter pill (used by `/history`)                                                     |
-| `FormField`               | Label above a control; `labelFamily="sans" \| "serif-ui"`                                           |
-| `IconButton` **(unused)** | Icon-only button with a required `ariaLabel`                                                        |
-| `InfoLink`                | Info icon plus link text ("Do you need help?"), `<a>` when `href` is set                            |
-| `Modal`                   | Dialog shell: title, children, footer, Esc to close                                                 |
-| `Money`                   | Token amount through `formatTokenAmount`: `signed`, `colorize`, `size`, `token`                     |
-| `PandaBotAvatar`          | Panda disc for chat bubbles                                                                         |
-| `PandaMark`               | Brand mark in a squircle (`static/brand/panda.png`)                                                 |
-| `PanelSizePicker`         | Arbitrator count picker (3 / 7 / 11) bound to `CreateDealArgs.panel_size`                           |
-| `ProfileFieldRow`         | Label left, inline-editable value right; Enter / blur commit, Esc cancels                           |
-| `RadioCardGroup`          | Generic `<T extends string>` radio cards, each a title and a description; `VotePicker` builds on it |
-| `Sheet`                   | Rounded card sliding over `BrandHeader`; `overlap`, `paddingClass`; rises in on page change         |
-| `Tabs`                    | Generic `<T extends string>` segmented control; per tab `count` (a `CountBadge`) and `ariaLabel`    |
-| `TextInput`               | Themed `<input>`, `variant="default" \| "active"`                                                   |
-| `UploadCTA`               | "Choose files" button plus size caption                                                             |
-| `VotePicker`              | CC / IC / Abstain `RadioCardGroup`; `excludeAbstain` for withdraw votes                             |
+| Component                 | Use it for                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Avatar`                  | Round image with initials fallback; sizes `sm` / `md` / `lg` / `xl`                                                    |
+| `Backdrop`                | Full-screen dim, optional `spinner`                                                                                    |
+| `BottomNav`               | Rounded bottom card with `left` / `center` / `right` snippets and the raised centre button                             |
+| `BrandHeader`             | Full-bleed header, `tone="primary" \| "success"`, `leading` / `trailing` snippets, children strip                      |
+| `BrandHeaderBackButton`   | The back link for `BrandHeader.leading` (not `IconButton`, whose colour is wrong on tint)                              |
+| `Button`                  | CTA, a link when `href` is set: `primary` / `secondary` / `ghost`, `xs` to `lg`, `loading`, `fullWidth`, icon snippets |
+| `ChatBubble`              | `side="bot" \| "user"` speech bubble for the home wizard                                                               |
+| `ChatChoiceRow`           | Row of reply pills from `choices: { id, label, variant?, onclick }[]`                                                  |
+| `Chip` **(unused)**       | Small badge or filter pill; `<button>` when `onclick` is set                                                           |
+| `CopyablePrincipal`       | Short principal as a button that copies the full one; check plus "Copied!", optional `trailing`                        |
+| `Countdown`               | Live `<time>` to a deadline, `expiredLabel` when it passes                                                             |
+| `CountBadge`              | Red count pill, `9+` past nine, nothing at 0; decorative, the owner names the exact count                              |
+| `DealListSkeleton`        | Three pulsing card placeholders plus a screen-reader "Loading"; shown while a deal list loads                          |
+| `EmptyState`              | Dashed "nothing here yet" placeholder                                                                                  |
+| `FilterChip`              | Dropdown-style filter pill (used by `/history`)                                                                        |
+| `FormField`               | Label above a control; `labelFamily="sans" \| "serif-ui"`                                                              |
+| `IconButton` **(unused)** | Icon-only button with a required `ariaLabel`                                                                           |
+| `InfoLink`                | Info icon plus link text ("Do you need help?"), `<a>` when `href` is set                                               |
+| `Modal`                   | Dialog shell: title, children, footer, Esc to close                                                                    |
+| `Money`                   | Token amount through `formatTokenAmount`: `signed`, `colorize`, `size`, `token`                                        |
+| `PandaBotAvatar`          | Panda disc for chat bubbles                                                                                            |
+| `PandaMark`               | Brand mark in a squircle (`static/brand/panda.png`)                                                                    |
+| `PanelSizePicker`         | Arbitrator count picker (3 / 7 / 11) bound to `CreateDealArgs.panel_size`                                              |
+| `ProfileFieldRow`         | Label left, inline-editable value right; Enter / blur commit, Esc cancels                                              |
+| `RadioCardGroup`          | Generic `<T extends string>` radio cards, each a title and a description; `VotePicker` builds on it                    |
+| `Sheet`                   | Rounded card sliding over `BrandHeader`; `overlap`, `paddingClass`; rises in on page change                            |
+| `Tabs`                    | Generic `<T extends string>` segmented control; per tab `count` (a `CountBadge`) and `ariaLabel`                       |
+| `TextInput`               | Themed `<input>`, `variant="default" \| "active"`                                                                      |
+| `UploadCTA`               | "Choose files" button plus size caption                                                                                |
+| `VotePicker`              | CC / IC / Abstain `RadioCardGroup`; `excludeAbstain` for withdraw votes                                                |
 
 ## Components: composed and behaviour-only
 

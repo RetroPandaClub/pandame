@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Principal } from '@icp-sdk/core/principal';
-	import { goto } from '$app/navigation';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import Backdrop from '$lib/components/Backdrop.svelte';
@@ -187,8 +186,6 @@
 		}
 	};
 
-	const back = () => goto(PROFILE_ROUTE);
-
 	const statusBadgeClass = (s: ArbitratorStatusName): string => {
 		switch (s) {
 			case ArbitratorStatuses.Active:
@@ -209,7 +206,7 @@
 
 <BrandHeader title={$i18n.admin.title} subtitle={$i18n.admin.subtitle}>
 	{#snippet leading()}
-		<BrandHeaderBackButton onclick={back} />
+		<BrandHeaderBackButton href={PROFILE_ROUTE} />
 	{/snippet}
 
 	{#snippet trailing()}
