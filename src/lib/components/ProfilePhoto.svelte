@@ -57,7 +57,7 @@
 		<Avatar size="xl" src={$profileStore?.avatar_url} alt={label} fallback={label} />
 		<button
 			type="button"
-			class="bg-primary-stroke text-default-inverse shadow-deal-card absolute right-[6px] bottom-[6px] flex h-[30px] w-[30px] items-center justify-center rounded-full disabled:opacity-40"
+			class="bg-primary-stroke text-default-inverse shadow-deal-card press-spring absolute right-[6px] bottom-[6px] flex h-[30px] w-[30px] items-center justify-center rounded-full disabled:opacity-40"
 			aria-label={$i18n.profile.add_avatar_aria}
 			disabled={saving}
 			onclick={() => (sheetOpen = true)}
