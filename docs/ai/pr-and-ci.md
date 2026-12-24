@@ -136,8 +136,8 @@ reads on its own; `{}` means none is left. An entry is a count per file and rule
 exist as an Actions secret and as a Dependabot secret (Dependabot runs only
 see Dependabot secrets); without it they fail and print the diff. Since the
 push never uses `github.token`, both jobs run with `contents: read`.
-`auto_update` and `update_snapshots` push with the same token, but without it
-they pass and commit nothing.
+`auto_update` and `update_snapshots` push with the same token; without it the
+snapshots job passes and commits nothing.
 
 Caches (cargo in `canister`, Playwright browsers in
 [`playwright-install`](../../.github/actions/playwright-install/action.yml))
