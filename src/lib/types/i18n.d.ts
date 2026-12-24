@@ -17,6 +17,10 @@ interface I18nCore {
 		back_to_dashboard: string;
 		open_dashboard: string;
 		ended: string;
+		countdown_days: string;
+		countdown_hours: string;
+		countdown_minutes: string;
+		countdown_seconds: string;
 	};
 }
 

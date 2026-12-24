@@ -13,7 +13,11 @@
 			"try_again": "Try again",
 			"back_to_dashboard": "← Back to your dashboard",
 			"open_dashboard": "Open your dashboard",
-			"ended": "Ended"
+			"ended": "Ended",
+			"countdown_days": "{days}d {hours}h {minutes}m",
+			"countdown_hours": "{hours}h {minutes}m {seconds}s",
+			"countdown_minutes": "{minutes}m {seconds}s",
+			"countdown_seconds": "{seconds}s"
 		}
 	},
 	"layout": {
