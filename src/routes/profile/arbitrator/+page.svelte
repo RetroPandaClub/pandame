@@ -28,6 +28,7 @@
 
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
+	let loadError: string | undefined = $state(undefined);
 
 	let arbitrator: Arbitrator | null | undefined = $derived($arbitratorStore);
 
@@ -57,12 +58,12 @@
 			return;
 		}
 
-		error = undefined;
+		loadError = undefined;
 
 		try {
 			await ensureArbitrator({ principal });
 		} catch (err) {
-			error = friendlyActionError(err, $i18n);
+			loadError = friendlyActionError(err, $i18n);
 			console.error('Failed to refresh arbitrator profile:', err);
 		}
 
@@ -117,18 +118,13 @@
 </BrandHeader>
 
 <Sheet paddingClass="px-[19px] pt-[26px] pb-[120px]" class="gap-[20px]">
-	{#if error !== undefined}
+	{#if arbitrator === undefined && loadError !== undefined}
 		<p class="border-danger bg-danger/10 text-body2 text-danger rounded-md border p-2" role="alert">
-			{error}
+			{loadError}
 		</p>
-	{/if}
-
-	{#if arbitrator === undefined}
-		{#if error === undefined}
-			<p class="text-body2 text-muted" aria-live="polite">{$i18n.arbitrator.loading}</p>
-		{:else}
-			<Button variant="secondary" onclick={reload}>{$i18n.core.text.try_again}</Button>
-		{/if}
+		<Button variant="secondary" onclick={reload}>{$i18n.core.text.try_again}</Button>
+	{:else if arbitrator === undefined}
+		<p class="text-body2 text-muted" aria-live="polite">{$i18n.arbitrator.loading}</p>
 	{:else if arbitrator === null}
 		<EmptyState
 			title={$i18n.arbitrator.not_registered_title}
@@ -207,6 +203,15 @@
 			<Button variant="ghost" onclick={onDeregister} disabled={progress}>
 				{$i18n.arbitrator.deregister_cta}
 			</Button>
+		{/if}
+
+		{#if error !== undefined}
+			<p
+				class="border-danger bg-danger/10 text-body2 text-danger rounded-md border p-2"
+				role="alert"
+			>
+				{error}
+			</p>
 		{/if}
 	{/if}
 </Sheet>
