@@ -5,20 +5,27 @@ const RETRY_DELAY_MS = 10_000;
  * page cannot work without: one failure would otherwise last until the user
  * reloads the app. Returns the function that stops trying.
  */
-export const retryUntilLoaded = ({
+export const retryUntilLoaded = <T>({
 	name,
-	load
+	load,
+	onload
 }: {
 	/** Says in the console what did not load. */
 	name: string;
-	load: () => Promise<void>;
+	load: () => Promise<T>;
+	/** Gets the value, unless the caller stopped waiting for it. */
+	onload?: (value: T) => void;
 }): (() => void) => {
 	let stopped = false;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	const attempt = async () => {
 		try {
-			await load();
+			const value = await load();
+
+			if (!stopped) {
+				onload?.(value);
+			}
 		} catch (err) {
 			console.error(`Failed to load ${name}:`, err);
 

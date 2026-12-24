@@ -95,9 +95,8 @@
 
 		return retryUntilLoaded({
 			name: 'the fee schedule',
-			load: async () => {
-				fees = await getFees();
-			}
+			load: getFees,
+			onload: (schedule) => (fees = schedule)
 		});
 	});
 
@@ -106,9 +105,8 @@
 	$effect(() =>
 		retryUntilLoaded({
 			name: 'the ledger fee',
-			load: async () => {
-				transferFee = await ledgerFee({ token: SETTLEMENT_LEDGER });
-			}
+			load: () => ledgerFee({ token: SETTLEMENT_LEDGER }),
+			onload: (fee) => (transferFee = fee)
 		})
 	);
 
