@@ -18,7 +18,11 @@
 	import { disputesLoaded } from '$lib/derived/disputes.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { ConsentStates, SignatureStates } from '$lib/enums/deal-status';
-	import { TransactionsTabs, type TransactionsTabName } from '$lib/enums/transactions-tab';
+	import {
+		TRANSACTIONS_TABS,
+		TransactionsTabs,
+		type TransactionsTabName
+	} from '$lib/enums/transactions-tab';
 	import {
 		cancelDeal,
 		consentDeal,
@@ -78,36 +82,27 @@
 		}
 	});
 
-	// Pending → freshest first (latest creation up top). Active → most
-	// urgent first (closest to expiry up top, so the user reacts before
-	// `expires_at_ns` triggers the auto-refund).
-	const compareBigInt = (a: bigint, b: bigint): number => (a < b ? -1 : a > b ? 1 : 0);
-
-	let visibleDeals = $derived.by(() => {
-		const filtered = dealsInTransactionsTab({ deals: $dealsStore, tab, principal });
-		switch (tab) {
-			case TransactionsTabs.Pending:
-				return filtered.sort((a, b) => compareBigInt(b.created_at_ns, a.created_at_ns));
-			case TransactionsTabs.Active:
-				return filtered.sort((a, b) => compareBigInt(a.expires_at_ns, b.expires_at_ns));
-			default:
-				return filtered;
-		}
-	});
+	let visibleDeals = $derived(dealsInTransactionsTab({ deals: $dealsStore, tab, principal }));
 	let visibleDisputes = $derived(disputesInTransactionsTab($disputesStore));
 
 	let counts = $derived(
 		transactionsTabCounts({ deals: $dealsStore, disputes: $disputesStore, principal })
 	);
 
-	const tabOf = (id: TransactionsTabName, label: string) => ({
+	let labels = $derived<Record<TransactionsTabName, string>>({
+		[TransactionsTabs.Pending]: $i18n.transactions.tab_pending,
+		[TransactionsTabs.Active]: $i18n.transactions.tab_active,
+		[TransactionsTabs.Disputed]: $i18n.transactions.tab_disputed
+	});
+
+	const tabOf = (id: TransactionsTabName) => ({
 		id,
-		label,
+		label: labels[id],
 		count: counts[id],
 		ariaLabel:
 			counts[id] > 0
 				? $i18n.transactions.tab_count
-						.replace('{label}', label)
+						.replace('{label}', labels[id])
 						.replace('{count}', String(counts[id]))
 				: undefined
 	});
@@ -220,11 +215,7 @@
 		value={tab}
 		onchange={openTab}
 		ariaLabel={$i18n.transactions.tabs_aria}
-		tabs={[
-			tabOf(TransactionsTabs.Pending, $i18n.transactions.tab_pending),
-			tabOf(TransactionsTabs.Active, $i18n.transactions.tab_active),
-			tabOf(TransactionsTabs.Disputed, $i18n.transactions.tab_disputed)
-		]}
+		tabs={TRANSACTIONS_TABS.map(tabOf)}
 	/>
 </BrandHeader>
 
