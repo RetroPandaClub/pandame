@@ -8,6 +8,7 @@ import {
 	isOnPanel,
 	isSettlingOutcome,
 	isVotingOpen,
+	livePhase,
 	myVote,
 	outcomeName,
 	phaseName,
@@ -70,6 +71,18 @@ describe('dispute.utils', () => {
 			const dispute = baseDispute({ phase: { Resolved: null } });
 
 			expect(disputeDeadline({ dispute, nowNs: 50n, t })).toBeUndefined();
+		});
+	});
+
+	describe('livePhase', () => {
+		it('should say voting once the evidence closed, before the canister notices', () => {
+			expect(livePhase(baseDispute(), 99n)).toBe('Evidence');
+			expect(livePhase(baseDispute(), 100n)).toBe('Voting');
+			expect(livePhase(baseDispute({ phase: { Voting: null } }), 150n)).toBe('Voting');
+		});
+
+		it('should say resolved whatever the time', () => {
+			expect(livePhase(baseDispute({ phase: { Resolved: null } }), 0n)).toBe('Resolved');
 		});
 	});
 

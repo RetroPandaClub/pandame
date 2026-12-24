@@ -37,11 +37,11 @@
 	import type { Dispute, Vote } from '$lib/types/dispute';
 	import { sideOf } from '$lib/utils/deal.utils';
 	import {
-		disputePhase,
 		isEvidenceOpen,
 		isFinalizable,
 		isOnPanel,
 		isVotingOpen,
+		livePhase,
 		myVote,
 		voteFromName
 	} from '$lib/utils/dispute.utils';
@@ -62,7 +62,7 @@
 
 	let principal = $derived(parsePrincipal($userPrincipalText));
 	let mySide: DealSide = $derived(deal !== undefined ? sideOf(deal, principal) : 'unknown');
-	let phase = $derived(dispute === undefined ? undefined : disputePhase(dispute));
+	let phase = $derived(dispute === undefined ? undefined : livePhase(dispute, $clockStore));
 	let onPanel = $derived(dispute !== undefined && isOnPanel(dispute, principal));
 
 	let evidenceOpen = $derived(dispute !== undefined && isEvidenceOpen(dispute, $clockStore));

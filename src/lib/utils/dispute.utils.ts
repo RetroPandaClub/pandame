@@ -23,7 +23,8 @@ export const disputePhase = (
 	variantKey<DisputePhaseName>(dispute.phase as Record<DisputePhaseName, unknown>);
 
 // The windows follow the clock, not only the stored phase: the canister moves a
-// dispute from Evidence to Voting on its next call, not at the deadline.
+// dispute from Evidence to Voting with the first vote or a new round, not at the
+// deadline.
 type DisputeClock = Pick<Dispute, 'phase' | 'evidence_deadline_ns' | 'voting_deadline_ns'>;
 
 // The deadline that is live now: evidence first, then voting. A resolved dispute has none.
@@ -47,6 +48,15 @@ export const disputeDeadline = ({
 
 export const isEvidenceOpen = (dispute: DisputeClock, nowNs: bigint): boolean =>
 	disputePhase(dispute) === DisputePhases.Evidence && nowNs < dispute.evidence_deadline_ns;
+
+// The phase to show: like the windows, by the clock.
+export const livePhase = (dispute: DisputeClock, nowNs: bigint): DisputePhaseName => {
+	if (disputePhase(dispute) === DisputePhases.Resolved) {
+		return DisputePhases.Resolved;
+	}
+
+	return isEvidenceOpen(dispute, nowNs) ? DisputePhases.Evidence : DisputePhases.Voting;
+};
 
 export const isVotingOpen = (dispute: DisputeClock, nowNs: bigint): boolean =>
 	disputePhase(dispute) !== DisputePhases.Resolved &&
