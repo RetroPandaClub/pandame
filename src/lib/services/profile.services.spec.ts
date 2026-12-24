@@ -7,6 +7,7 @@ import {
 	updateProfile
 } from '$lib/services/profile.services';
 import { profileStore } from '$lib/stores/profile.store';
+import { userStore } from '$lib/stores/user.store';
 import { defaultAvatarUrlForPrincipal } from '$lib/utils/avatar.utils';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
 import { get } from 'svelte/store';
@@ -42,6 +43,7 @@ describe('profile.services', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		profileStore.reset();
+		userStore.set({ key: principal, owner: principal });
 		vi.mocked(profilesApi.setProfile).mockImplementation(({ profile }) =>
 			Promise.resolve(stored({ ...profile, version: 4n }))
 		);
@@ -219,19 +221,21 @@ describe('profile.services', () => {
 			expect(profilesApi.setProfile).toHaveBeenCalledOnce();
 		});
 
-		it('should not show a profile saved for a user who has left', async () => {
+		it.each([
+			{ now: 'signed out', user: null },
+			{ now: 'someone else', user: { key: '2vxsx-fae', owner: '2vxsx-fae' } }
+		])('should not show a profile saved for a user who has left: $now', async ({ user }) => {
 			vi.mocked(profilesApi.getProfile).mockResolvedValue(stored());
-			const mine = await getProfile(principal);
-			const next = { ...mine, owner: '2vxsx-fae' };
-			profileStore.set(mine);
+			profileStore.set(await getProfile(principal));
 			vi.mocked(profilesApi.setProfile).mockImplementationOnce(() => {
-				profileStore.set(next);
+				userStore.set(user);
+				profileStore.reset();
 				return Promise.resolve(stored({ version: 4n }));
 			});
 
 			await updateProfile({ name: 'Grace' });
 
-			expect(get(profileStore)).toBe(next);
+			expect(get(profileStore)).toBeUndefined();
 		});
 
 		it('should succeed on the next try after another tab saved first', async () => {

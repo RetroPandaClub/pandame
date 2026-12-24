@@ -2,6 +2,7 @@ import type { ProfilesDid } from '$declarations';
 import { getProfile as getProfileApi, setProfile } from '$lib/api/profiles.api';
 import { getIdentityOrAnonymous, safeGetIdentityOnce } from '$lib/services/identity.services';
 import { profileStore } from '$lib/stores/profile.store';
+import { userStore } from '$lib/stores/user.store';
 import { emptyProfile, type UserProfile } from '$lib/types/profile';
 import { defaultAvatarUrlForPrincipal } from '$lib/utils/avatar.utils';
 import { fromNullable, isNullish, nonNullish, toNullable } from '@dfinity/utils';
@@ -152,8 +153,8 @@ const writeChanges = async ({
 		throw err;
 	});
 
-	// Saved for a user who has left: the store belongs to the next one by now.
-	if ((loading?.principal ?? get(profileStore)?.owner ?? owner) !== owner) {
+	// Saved for a user who has left: the store is empty, or belongs to the next one.
+	if (get(userStore)?.key !== owner) {
 		return;
 	}
 
