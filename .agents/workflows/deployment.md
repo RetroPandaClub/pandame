@@ -34,8 +34,8 @@ Two flavours:
    npx icp network start -d
    ```
 
-   The IC HTTP gateway is on `http://127.0.0.1:5987`, the port `REPLICA_HOST`
-   expects, instead of the icp-cli default 8000. `icp` and `ic-wasm` are
+   The IC HTTP gateway is on `http://127.0.0.1:5987`, where the dev server
+   proxies `/api` (`vite.config.ts`), instead of the icp-cli default 8000. `icp` and `ic-wasm` are
    devDependencies, so `npm ci` installs them.
 
 3. **First run only: deploy the upstream escrow canister.** Needs

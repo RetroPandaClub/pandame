@@ -28,8 +28,8 @@ Ask first: a new contract usually changes behaviour.
    them in one PR, then run the
    [gates](../../pr-and-ci.md#4-local-quality-gates).
 
-Generated files are excluded from prettier and eslint (`.prettierignore`,
-`eslint.config.js`), and `escrow.d.ts` carries `// @ts-nocheck`.
+ESLint skips the generated files (`eslint.config.js`); the script formats them
+with prettier. `escrow.d.ts` carries `// @ts-nocheck`.
 
 ## Change the profiles interface
 

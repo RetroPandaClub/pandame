@@ -13,7 +13,7 @@
  *
  * Three font families (matched to design system usage):
  *  - Poppins: primary copy, headings, button labels.
- *  - Inter: form labels, summary rows, dense numeric copy.
+ *  - Inter: the tabs and the rows of the profile (`font-serif-ui`).
  *  - Roboto: vote-quorum picker numbers + sub-labels (only).
  *
  * App code should always reach for the **semantic** tokens

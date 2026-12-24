@@ -26,8 +26,7 @@ canisters:
 
 networks:
   # The default gateway port is 8000, which collides with too much else. 5987
-  # is what `REPLICA_HOST` in src/lib/constants/app.constants.ts already points
-  # at for local development.
+  # is where the dev server proxies `/api` (vite.config.ts).
   - name: local
     mode: managed
     gateway:

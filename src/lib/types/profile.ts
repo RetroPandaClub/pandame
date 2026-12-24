@@ -17,8 +17,7 @@ export interface UserProfile {
 	version?: bigint;
 }
 
-// `avatar_url` is intentionally undefined here; `ensureProfile` is
-// the single place that materialises and persists the default.
+// Without an `avatar_url`: `ensureProfile` gives a new user the default one.
 export const emptyProfile = (owner: CanisterIdText): UserProfile => ({
 	owner,
 	username: '',

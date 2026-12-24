@@ -70,7 +70,7 @@ npm run e2e:snapshots  # refresh screenshot baselines
 ```
 
 CI runs E2E on pushes to `main`, on PRs that touch `e2e/**`, `src/**`,
-`static/**`, configs or the lockfile, on the merge queue, nightly, on manual
+`static/**`, `scripts/**`, configs or the lockfile, on the merge queue, nightly, on manual
 dispatch, and on any PR labelled `run-e2e`. `e2e-pass` treats a skip as a
 pass. The `playwright-report` artifact is always uploaded; `test-results` only
 on failure. Baselines can also be refreshed with the manual
