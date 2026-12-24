@@ -393,8 +393,12 @@
 	view-transition-name: brand-header;
 }
 
+/* A name makes the Sheet a stacking context, which would hold an overlay opened
+ * inside it under the bottom nav: the nav would stay tappable. */
 @utility vt-sheet {
-	view-transition-name: sheet;
+	&:not(:has([data-overlay])) {
+		view-transition-name: sheet;
+	}
 }
 
 @utility vt-bottom-nav {

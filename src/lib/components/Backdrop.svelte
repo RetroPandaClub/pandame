@@ -10,6 +10,7 @@
 	class:backdrop-blur-sm={spinner}
 	class:backdrop-blur-xl={!spinner}
 	class="bg-default/30 fixed inset-0 z-40 flex items-center justify-center"
+	data-overlay
 >
 	{#if spinner}
 		<div
