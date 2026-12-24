@@ -25,14 +25,16 @@
 		loadProfile($userPrincipalText);
 	});
 
-	$effect(() => {
+	const showStored = () => {
 		if (profile === undefined) {
 			return;
 		}
 		username = profile.username;
 		name = profile.name;
 		surname = profile.surname;
-	});
+	};
+
+	$effect(showStored);
 
 	const save = async (changes: Parameters<typeof updateProfile>[0]) => {
 		saveError = undefined;
@@ -42,6 +44,9 @@
 		} catch (err) {
 			console.error('Failed to save profile:', err);
 			saveError = $i18n.profile.edit_save_error;
+			// A row skips a value equal to the one it shows, so a refused one left
+			// there would look saved and could not be sent again.
+			showStored();
 		}
 	};
 </script>
