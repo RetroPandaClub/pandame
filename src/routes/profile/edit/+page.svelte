@@ -122,7 +122,7 @@
 </script>
 
 <svelte:head>
-	<title>{$i18n.profile.title} · {$i18n.layout.title}</title>
+	<title>{$i18n.profile.section_edit} · {$i18n.layout.title}</title>
 </svelte:head>
 
 <AuthGuard />
