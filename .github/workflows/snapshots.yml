@@ -9,7 +9,7 @@ jobs:
   update_snapshots:
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
+      contents: read
 
     steps:
       - name: Fail if branch is main
