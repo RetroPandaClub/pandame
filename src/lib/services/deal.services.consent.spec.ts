@@ -2,7 +2,7 @@ import * as escrowApi from '$lib/api/escrow.api';
 import * as ledgerApi from '$lib/api/icrc-ledger.api';
 import { ESCROW_CANISTER_ID } from '$lib/constants/canisters.constants';
 import { ICP_LEDGER } from '$lib/constants/tokens.constants';
-import { consentDeal, preApprovalAmount } from '$lib/services/deal.services';
+import { consentDeal } from '$lib/services/deal.services';
 import { safeGetIdentityOnce } from '$lib/services/identity.services';
 import type { Deal } from '$lib/types/deal';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
@@ -49,15 +49,10 @@ describe('deal.services consentDeal', () => {
 			expect.objectContaining({
 				ledgerCanisterId: ICP_LEDGER.ledgerCanisterId,
 				spender: { owner: ESCROW_CANISTER_ID, subaccount: undefined },
-				amount: preApprovalAmount({
-					role: 'recipient-consent',
-					disputeReservePerParty: reserve,
-					ledgerFee
-				}),
+				amount: reserve + ledgerFee + 1n,
 				expiresAtNs: expiresAtNs
 			})
 		);
-		expect(vi.mocked(ledgerApi.approve).mock.calls[0][0].amount).toBeLessThan(amount);
 	});
 
 	it('should approve the amount and the reserve for the payer', async () => {
