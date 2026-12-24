@@ -127,55 +127,55 @@ describe('clipboard.utils', () => {
 		});
 
 		it('shows the feedback after a successful copy and hides it after 1.5 s', async () => {
-			const onCopiedChange = vi.fn();
-			const { copy } = createCopyFeedback(onCopiedChange);
+			const onOutcomeChange = vi.fn();
+			const { copy } = createCopyFeedback(onOutcomeChange);
 
 			await copy('hello');
 
-			expect(onCopiedChange).toHaveBeenCalledExactlyOnceWith(true);
+			expect(onOutcomeChange).toHaveBeenCalledExactlyOnceWith('copied');
 
 			vi.advanceTimersByTime(1499);
-			expect(onCopiedChange).toHaveBeenCalledOnce();
+			expect(onOutcomeChange).toHaveBeenCalledOnce();
 
 			vi.advanceTimersByTime(1);
-			expect(onCopiedChange.mock.calls).toEqual([[true], [false]]);
+			expect(onOutcomeChange.mock.calls).toEqual([['copied'], [undefined]]);
 		});
 
-		it('shows nothing when the copy fails', async () => {
+		it('says when the copy fails, for the same 1.5 s', async () => {
 			writeText.mockRejectedValue(new Error('denied'));
-			const onCopiedChange = vi.fn();
-			const { copy } = createCopyFeedback(onCopiedChange);
+			const onOutcomeChange = vi.fn();
+			const { copy } = createCopyFeedback(onOutcomeChange);
 
 			await copy('hello');
 			vi.runAllTimers();
 
-			expect(onCopiedChange).not.toHaveBeenCalled();
+			expect(onOutcomeChange.mock.calls).toEqual([['failed'], [undefined]]);
 		});
 
 		it('restarts the timer on a second copy', async () => {
-			const onCopiedChange = vi.fn();
-			const { copy } = createCopyFeedback(onCopiedChange);
+			const onOutcomeChange = vi.fn();
+			const { copy } = createCopyFeedback(onOutcomeChange);
 
 			await copy('hello');
 			vi.advanceTimersByTime(1000);
 			await copy('hello');
 			vi.advanceTimersByTime(1000);
 
-			expect(onCopiedChange).not.toHaveBeenCalledWith(false);
+			expect(onOutcomeChange).not.toHaveBeenCalledWith(undefined);
 
 			vi.advanceTimersByTime(500);
-			expect(onCopiedChange.mock.calls).toEqual([[true], [true], [false]]);
+			expect(onOutcomeChange.mock.calls).toEqual([['copied'], ['copied'], [undefined]]);
 		});
 
 		it('drops the pending reset on destroy', async () => {
-			const onCopiedChange = vi.fn();
-			const { copy, destroy } = createCopyFeedback(onCopiedChange);
+			const onOutcomeChange = vi.fn();
+			const { copy, destroy } = createCopyFeedback(onOutcomeChange);
 
 			await copy('hello');
 			destroy();
 			vi.runAllTimers();
 
-			expect(onCopiedChange).toHaveBeenCalledExactlyOnceWith(true);
+			expect(onOutcomeChange).toHaveBeenCalledExactlyOnceWith('copied');
 		});
 	});
 });

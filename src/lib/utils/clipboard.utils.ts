@@ -56,15 +56,20 @@ export const copyToClipboard = async (text: string): Promise<boolean> => {
 	return false;
 };
 
-const COPIED_FEEDBACK_MS = 1500;
+const COPY_FEEDBACK_MS = 1500;
+
+export type CopyOutcome = 'copied' | 'failed';
 
 export interface CopyFeedback {
 	copy: (text: string) => Promise<void>;
 	destroy: () => void;
 }
 
-// "Copied!" turns on only after the clipboard took the text; a second copy restarts the timer.
-export const createCopyFeedback = (onCopiedChange: (copied: boolean) => void): CopyFeedback => {
+// Tells how the copy went, then `undefined` when the feedback is over. A second
+// copy restarts the timer.
+export const createCopyFeedback = (
+	onOutcomeChange: (outcome: CopyOutcome | undefined) => void
+): CopyFeedback => {
 	let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const destroy = () => {
@@ -73,16 +78,14 @@ export const createCopyFeedback = (onCopiedChange: (copied: boolean) => void): C
 	};
 
 	const copy = async (text: string) => {
-		if (!(await copyToClipboard(text))) {
-			return;
-		}
+		const outcome = (await copyToClipboard(text)) ? 'copied' : 'failed';
 
 		destroy();
-		onCopiedChange(true);
+		onOutcomeChange(outcome);
 		resetTimer = setTimeout(() => {
 			resetTimer = undefined;
-			onCopiedChange(false);
-		}, COPIED_FEEDBACK_MS);
+			onOutcomeChange(undefined);
+		}, COPY_FEEDBACK_MS);
 	};
 
 	return { copy, destroy };
