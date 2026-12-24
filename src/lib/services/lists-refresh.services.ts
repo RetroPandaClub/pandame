@@ -3,7 +3,7 @@ import { listAllMyDisputes } from '$lib/services/dispute.services';
 import { dealsStore } from '$lib/stores/deals.store';
 import { disputesStore } from '$lib/stores/disputes.store';
 
-// Raised by every reload and by a sign-out: an answer lands only while its read is the latest.
+// Raised by every reload and by a change of user: an answer lands only while its read is the latest.
 let latestRead = 0;
 
 /**
@@ -32,7 +32,7 @@ export const reloadLists = async (): Promise<void> => {
 	}
 };
 
-/** On sign-out: the next session starts loading, never with the previous user's data. */
+/** When the user changes: the next one starts loading, never with the data of the one before. */
 export const resetLists = (): void => {
 	latestRead++;
 	dealsStore.reset();

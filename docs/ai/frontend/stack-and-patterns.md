@@ -127,7 +127,7 @@ route / component
   is behaviour-only, mounted once in `+layout.svelte`: a 30 s `setInterval`
   emits `pandameReloadDeals` and the one `<svelte:window>` listener calls
   [`reloadLists`](../../../src/lib/services/lists-refresh.services.ts), which
-  drops an answer that a later read or the sign-out overtook. Nothing else
+  drops an answer that a later read or a change of user overtook. Nothing else
   sets the whole lists: emit the event, or await `reloadLists`. A new "refresh on a cadence and after
   actions" concern gets its own loader component, not more code in
   `Auth.svelte`.

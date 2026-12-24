@@ -55,7 +55,7 @@ describe('lists-refresh.services', () => {
 			expect(get(dealsStore)).toBe(newer);
 		});
 
-		it('should drop an answer that arrives after the sign-out', async () => {
+		it('should drop an answer that arrives after the user changed', async () => {
 			const pending = reloadLists();
 			resetLists();
 			await pending;
