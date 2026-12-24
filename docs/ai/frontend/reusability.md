@@ -15,13 +15,13 @@ do not write a second one.
 
 | Component                 | Use it for                                                                                          |
 | ------------------------- | --------------------------------------------------------------------------------------------------- |
-| `Avatar`                  | Round image with initials fallback; sizes `sm` / `md` / `lg` / `xl`                                 |
+| `Avatar`                  | Round image with initials fallback; sizes `md` / `xl`                                               |
 | `Backdrop`                | Full-screen dim, optional `spinner`                                                                 |
 | `BottomNav`               | Rounded bottom card with `left` / `center` / `right` snippets and the raised centre button          |
 | `BrandHeader`             | Full-bleed header, `tone="primary" \| "success"`, `leading` / `trailing` snippets, children strip   |
 | `BrandHeaderBackButton`   | The back button for `BrandHeader.leading` (not `IconButton`, whose colour is wrong on tint)         |
-| `Button`                  | CTA: `primary` / `secondary` / `ghost`, `xs` to `lg`, `loading`, `fullWidth`                        |
-| `ChatBubble`              | `side="bot" \| "user"` speech bubble for the home wizard                                            |
+| `Button`                  | CTA: `primary` / `secondary` / `ghost`, `sm` / `md`, `loading`, `fullWidth`                         |
+| `ChatBubble`              | What the bot says in the home wizard                                                                |
 | `ChatChoiceRow`           | Row of reply pills from `choices: { id, label, variant?, onclick }[]`                               |
 | `Chip` **(unused)**       | Small badge or filter pill; `<button>` when `onclick` is set                                        |
 | `CopyablePrincipal`       | Short principal as a button that copies the full one; check plus "Copied!", optional `trailing`     |

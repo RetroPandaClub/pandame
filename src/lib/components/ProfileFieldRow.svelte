@@ -26,9 +26,6 @@
 	let draft = $state(value);
 
 	const startEdit = () => {
-		if (!editable) {
-			return;
-		}
 		draft = value;
 		editing = true;
 	};

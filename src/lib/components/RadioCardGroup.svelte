@@ -22,9 +22,6 @@
 	}: Props = $props();
 
 	const select = (id: T) => () => {
-		if (disabled) {
-			return;
-		}
 		value = id;
 		onchange(id);
 	};

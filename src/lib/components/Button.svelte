@@ -3,8 +3,8 @@
 
 	type Variant = 'primary' | 'secondary' | 'ghost';
 
-	// `xs` inline CTA · `sm` chat-reply pill · `md` canonical CTA · `lg` hero CTA.
-	type Size = 'xs' | 'sm' | 'md' | 'lg';
+	// `sm` in a dialog or a chat reply, `md` everywhere else.
+	type Size = 'sm' | 'md';
 
 	interface Props {
 		children: Snippet;
@@ -40,10 +40,8 @@
 	};
 
 	const SIZE: Record<Size, string> = {
-		xs: 'h-[31px] px-[14px] text-[11.4px] rounded-[9px]',
 		sm: 'h-9 px-[18px] text-[12px] rounded-button',
-		md: 'h-[40px] px-[20px] text-[12px] rounded-button',
-		lg: 'h-[54px] px-[28px] text-body1 rounded-button'
+		md: 'h-[40px] px-[20px] text-[12px] rounded-button'
 	};
 
 	let isDisabled = $derived(disabled || loading);

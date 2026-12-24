@@ -39,9 +39,6 @@
 	]);
 
 	const select = (votes: number) => () => {
-		if (disabled) {
-			return;
-		}
 		value = votes;
 	};
 </script>

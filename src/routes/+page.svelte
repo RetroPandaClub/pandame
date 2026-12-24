@@ -90,7 +90,7 @@
 	</BrandHeader>
 
 	<Sheet paddingClass="px-[19px] pt-[28px] pb-[24px]" class="gap-[20px]">
-		<ChatBubble side="bot">
+		<ChatBubble>
 			<span>
 				{$i18n.home.bot_greeting_prefix}<span class="font-medium">
 					{$i18n.home.bot_greeting_brand}
@@ -116,7 +116,7 @@
 		/>
 
 		{#if intentSeeDeal}
-			<ChatBubble side="bot">
+			<ChatBubble>
 				{$i18n.home.bot_see_deal_filter}
 			</ChatBubble>
 
@@ -156,7 +156,7 @@
 		{/if}
 
 		{#if intentCreate}
-			<ChatBubble side="bot">
+			<ChatBubble>
 				{$i18n.home.bot_pay_or_receive}
 			</ChatBubble>
 
@@ -179,7 +179,7 @@
 		{/if}
 
 		{#if mode !== undefined}
-			<ChatBubble side="bot">
+			<ChatBubble>
 				{$i18n.home.bot_wizard_or_expert}
 			</ChatBubble>
 

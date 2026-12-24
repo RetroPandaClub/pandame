@@ -109,7 +109,7 @@
 <Sheet paddingClass="px-6 pt-6 pb-10" class="gap-5">
 	{#if !$userSignedIn}
 		<div class="flex flex-1 flex-col items-center justify-center gap-6 text-center">
-			<PandaMark size="lg" />
+			<PandaMark />
 			<h2 class="text-h6 text-default font-bold">{$i18n.claim.signin_title}</h2>
 			<p class="text-body1 text-muted">{$i18n.claim.signin_description}</p>
 			<Login fullWidth />
@@ -122,7 +122,7 @@
 		</div>
 	{:else if claimed !== undefined}
 		<div class="flex flex-col items-center gap-5 text-center">
-			<PandaMark size="lg" />
+			<PandaMark />
 			<h2 class="text-h5 text-success font-bold">{$i18n.claim.settled_title}</h2>
 			<p class="text-body1 text-default">{$i18n.claim.settled_description}</p>
 
