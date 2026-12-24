@@ -3,6 +3,7 @@
 	import Button from '$lib/components/Button.svelte';
 	import Modal from '$lib/components/Modal.svelte';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { createCamera } from '$lib/utils/camera.utils';
 
 	interface Props {
 		open: boolean;
@@ -25,13 +26,11 @@
 	let cameraReady = $state(false);
 	let libraryInput: HTMLInputElement | undefined = $state(undefined);
 
+	const camera = createCamera();
+
 	const stopCamera = () => {
-		if (stream !== undefined) {
-			for (const track of stream.getTracks()) {
-				track.stop();
-			}
-			stream = undefined;
-		}
+		camera.stop();
+		stream = undefined;
 		cameraReady = false;
 	};
 
@@ -56,6 +55,19 @@
 
 	onDestroy(stopCamera);
 
+	const fail = (message: string) => {
+		stopCamera();
+		cameraError = message;
+		mode = 'error';
+	};
+
+	const cameraErrorText = (err: unknown): string => {
+		const denied =
+			err instanceof DOMException && ['NotAllowedError', 'SecurityError'].includes(err.name);
+
+		return denied ? $i18n.profile.avatar_camera_denied : $i18n.profile.avatar_camera_unavailable;
+	};
+
 	const startCamera = async () => {
 		if (busy) {
 			return;
@@ -63,13 +75,12 @@
 		cameraError = undefined;
 
 		if (typeof navigator === 'undefined' || navigator.mediaDevices?.getUserMedia === undefined) {
-			cameraError = $i18n.profile.avatar_camera_unsupported;
-			mode = 'error';
+			fail($i18n.profile.avatar_camera_unsupported);
 			return;
 		}
 
 		try {
-			stream = await navigator.mediaDevices.getUserMedia({
+			const granted = await camera.start({
 				video: {
 					facingMode: 'user',
 					width: { ideal: 1280 },
@@ -77,15 +88,16 @@
 				},
 				audio: false
 			});
+
+			if (granted === undefined) {
+				return;
+			}
+
+			stream = granted;
 			mode = 'camera';
 		} catch (err) {
 			console.error('Failed to start camera:', err);
-			const name = (err as DOMException | undefined)?.name;
-			cameraError =
-				name === 'NotAllowedError' || name === 'SecurityError'
-					? $i18n.profile.avatar_camera_denied
-					: $i18n.profile.avatar_camera_unavailable;
-			mode = 'error';
+			fail(cameraErrorText(err));
 		}
 	};
 
@@ -96,31 +108,25 @@
 		const w = videoEl.videoWidth;
 		const h = videoEl.videoHeight;
 		if (w === 0 || h === 0) {
-			cameraError = $i18n.profile.avatar_camera_unavailable;
-			mode = 'error';
+			fail($i18n.profile.avatar_camera_unavailable);
 			return;
 		}
 
-		// Hand `fileToAvatarDataUrl` a generous source: it owns the final resize + size budget.
-		const side = Math.min(w, h);
-		const sx = (w - side) / 2;
-		const sy = (h - side) / 2;
+		// The whole frame: `fileToAvatarDataUrl` crops and scales it.
 		const canvas = document.createElement('canvas');
-		canvas.width = side;
-		canvas.height = side;
+		canvas.width = w;
+		canvas.height = h;
 		const ctx = canvas.getContext('2d');
 		if (ctx === null) {
-			cameraError = $i18n.profile.avatar_camera_unavailable;
-			mode = 'error';
+			fail($i18n.profile.avatar_camera_unavailable);
 			return;
 		}
-		ctx.drawImage(videoEl, sx, sy, side, side, 0, 0, side, side);
+		ctx.drawImage(videoEl, 0, 0);
 
 		canvas.toBlob(
 			(blob) => {
 				if (blob === null) {
-					cameraError = $i18n.profile.avatar_camera_unavailable;
-					mode = 'error';
+					fail($i18n.profile.avatar_camera_unavailable);
 					return;
 				}
 				const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
@@ -239,9 +245,7 @@
 				fullWidth
 				variant="ghost"
 				disabled={busy}
-				onclick={() => {
-					mode = 'choose';
-				}}
+				onclick={resetState}
 				ariaLabel={$i18n.profile.avatar_camera_back}
 			>
 				{$i18n.profile.avatar_camera_back}
