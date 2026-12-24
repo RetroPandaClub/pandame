@@ -96,8 +96,7 @@
 		error = undefined;
 
 		try {
-			const updated = await deregisterArbitrator();
-			arbitratorStore.set(updated);
+			await deregisterArbitrator();
 		} catch (err) {
 			error = err instanceof Error ? err.message : String(err);
 			console.error('Failed to deregister:', err);

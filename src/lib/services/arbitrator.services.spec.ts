@@ -1,6 +1,6 @@
 import type { EscrowDid } from '$declarations';
 import * as escrowApi from '$lib/api/escrow.api';
-import { ensureArbitrator } from '$lib/services/arbitrator.services';
+import { deregisterArbitrator, ensureArbitrator } from '$lib/services/arbitrator.services';
 import { arbitratorStore } from '$lib/stores/arbitrator.store';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
 import { get } from 'svelte/store';
@@ -52,5 +52,21 @@ describe('arbitrator.services', () => {
 		await late;
 
 		expect(get(arbitratorStore)?.principal).toBe(grace);
+	});
+
+	it('should keep the new status when an older read arrives after the change', async () => {
+		let answer: (value: EscrowDid.ArbitratorProfile) => void = () => {};
+		const updated = profile(ada);
+		vi.mocked(escrowApi.getArbitrator).mockImplementationOnce(
+			() => new Promise((resolve) => (answer = resolve))
+		);
+		vi.mocked(escrowApi.deregisterArbitrator).mockResolvedValueOnce(updated);
+
+		const late = ensureArbitrator({ principal: ada });
+		await deregisterArbitrator();
+		answer(profile(ada));
+		await late;
+
+		expect(get(arbitratorStore)).toBe(updated);
 	});
 });

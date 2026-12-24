@@ -63,10 +63,14 @@ export const listArbitrators = async ({
 	return await escrowApi.listArbitrators({ identity, offset, limit, status, minScore });
 };
 
-export const deregisterArbitrator = async (): Promise<EscrowDid.ArbitratorProfile> => {
+export const deregisterArbitrator = async (): Promise<void> => {
 	const identity = await safeGetIdentityOnce();
 
-	return await escrowApi.deregisterArbitrator({ identity });
+	const updated = await escrowApi.deregisterArbitrator({ identity });
+
+	// A read that started before would bring the old status back.
+	latestRead++;
+	arbitratorStore.set(updated);
 };
 
 export const adminRegisterArbitrator = async ({
