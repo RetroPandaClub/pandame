@@ -68,8 +68,8 @@
   active option grows: outer 102 × 102 + inner 90.7 px filled solid
   primary; the inactive options stay at outer 83.6 × 83.6 + inner
   74.3 px on a light-purple wash with a thin primary ring. Numbers
-  are Roboto Bold (18.1 / 14.9 px); labels are Roboto Medium two
-  lines underneath the number (Fast / Little debated, Fair /
+  are Roboto Bold (18.1 / 14.9 px); labels are Roboto Medium, two
+  lines above the number (Fast / Little debated, Fair /
   Recommended, Less fast / More discussed). Active text is white,
   inactive text is Blu Night.
 -->

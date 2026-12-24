@@ -8,8 +8,7 @@ Stack: SvelteKit 3 (SPA, `adapter-static`), Svelte 5 runes, TypeScript,
 Tailwind v4 (no `tailwind.config.ts`), `@icp-sdk/auth` for Internet Identity,
 `@icp-sdk/core/agent` + `@dfinity/utils` `Canister<S>` for canisters,
 `@icp-sdk/canisters/ledger/icrc` for ledgers, `@icp-sdk/bindgen` for
-bindings, `@dfinity/zod-schemas` for canister ID validation, `qrcode` for
-share links.
+bindings, `qrcode` for share links.
 
 ## Components (Svelte 5)
 
@@ -23,7 +22,7 @@ share links.
 | A callback prop (`onpicked`, `onclose`)                 | `$bindable`, unless the API needs it           |
 | `{#each items as item (item.id)}`                       | an `each` without a key (eslint error)         |
 
-Example: [`Chip.svelte:6`](../../../src/lib/components/Chip.svelte): `Props`
+Example: [`Chip.svelte`](../../../src/lib/components/Chip.svelte): `Props`
 declared in the file after the imports, required props first, optional
 callbacks typed `() => void | Promise<void>`, variant classes in one
 `Record<Variant, string>` instead of nested ternaries.
@@ -52,7 +51,7 @@ callbacks typed `() => void | Promise<void>`, variant classes in one
   that can be absent.
 - Candid optionals (`[] | [T]`): `fromNullable` / `toNullable`, never `[0]`.
 - Candid variants (`{ Funded: null }`): the helpers in
-  [`deal.utils.ts:20`](../../../src/lib/utils/deal.utils.ts),
+  [`deal.utils.ts`](../../../src/lib/utils/deal.utils.ts),
   `dispute.utils.ts`, `arbitrator.utils.ts`, all built on
   [`variantKey`](../../../src/lib/utils/variant.utils.ts). No hand-written
   `Object.keys`.
@@ -71,25 +70,25 @@ route / component
         → $lib/actors/agents.ic.ts     one cached agent per principal
 ```
 
-- **Canister wrapper:** [`escrow.canister.ts:34`](../../../src/lib/canisters/escrow.canister.ts)
+- **Canister wrapper:** [`escrow.canister.ts`](../../../src/lib/canisters/escrow.canister.ts)
   `static create` builds the actor from the normal and certified IDL;
-  [`:25`](../../../src/lib/canisters/escrow.canister.ts) `unwrap` turns
-  `Err` into an `EscrowCanisterError` (`:13`) carrying the variant.
-- **API facade:** [`escrow.api.ts:9`](../../../src/lib/api/escrow.api.ts)
+  `unwrap` turns
+  `Err` into an `EscrowCanisterError` carrying the variant.
+- **API facade:** [`escrow.api.ts`](../../../src/lib/api/escrow.api.ts)
   shape `({ identity, ...args, ...queryParams })`, and the private
   `escrowCanister` factory at the bottom of the file.
   [`icrc-ledger.api.ts`](../../../src/lib/api/icrc-ledger.api.ts) takes the
   ledger ID as an argument, so a new ICRC token needs a constant, not a
   wrapper.
-- **Service:** [`deal.services.ts:47`](../../../src/lib/services/deal.services.ts)
+- **Service:** [`deal.services.ts`](../../../src/lib/services/deal.services.ts)
   `createAndFundDeal`: takes identity from `safeGetIdentityOnce`, computes the
-  ICRC-2 allowance, calls the facade, then `reflectDeal` (`:17`) upserts the
+  ICRC-2 allowance, calls the facade, then `reflectDeal` upserts the
   result into `dealsStore` and emits `pandameReloadDeals`. Every action
   service ends the same way; `dispute.services.ts` mirrors it for disputes.
 - **Public reads** use `getIdentityOrAnonymous`
-  ([`identity.services.ts:9`](../../../src/lib/services/identity.services.ts)),
+  ([`identity.services.ts`](../../../src/lib/services/identity.services.ts)),
   as `getProfile` in
-  [`profile.services.ts:29`](../../../src/lib/services/profile.services.ts)
+  [`profile.services.ts`](../../../src/lib/services/profile.services.ts)
   does to resolve any principal's profile. The `/claim` preview is not one
   today: the page loads it only once signed in, and `getClaimableDeal` uses
   `safeGetIdentityOnce`. It passes the link's `code`: the deal's creator and
@@ -108,25 +107,26 @@ route / component
   `$i18n.errors.*` and falls back to `err.message`; any other error gives its
   message. Use it wherever an escrow call can fail.
 - Pages keep a local `error` / `loadError` `$state` and render it; nothing is
-  swallowed silently (`console.error` plus UI state at minimum). There is no
-  global toast store; ask before adding one.
+  swallowed silently (`console.error` plus UI state at minimum). Only an extra
+  the page is complete without (the arbitrator row of the profile, a deadline
+  the next list poll brings) may stop at `console.error`, with a comment that
+  says so. There is no global toast store; ask before adding one.
 - Domain-specific failures get their own class:
   [`AvatarPipelineError`](../../../src/lib/utils/image.utils.ts) with a
   `reason` the UI maps to copy.
 
 ## State
 
-- **Store factory:** [`deals.store.ts:11`](../../../src/lib/stores/deals.store.ts)
+- **Store factory:** [`deals.store.ts`](../../../src/lib/stores/deals.store.ts)
   wraps a `writable` and exposes intent methods (`set`, `upsert`, `remove`,
   `reset`). `undefined` means not loaded; a loaded empty collection is `[]`.
   `null` appears only where absence is itself a state: `userStore` (signed
   out) and `arbitratorStore` (not an arbitrator).
-- **Derived:** [`deals.derived.ts:69`](../../../src/lib/derived/deals.derived.ts)
-  `dealsAttentionCount` combines `dealsStore` and `userStore`; pure, no I/O.
+- **Derived:** [`deals.derived.ts`](../../../src/lib/derived/deals.derived.ts)
+  `dealsAttentionCount` combines `dealsStore` with the signed-in user; pure, no I/O.
 - **Loader component:** [`DealsLoader.svelte`](../../../src/lib/components/DealsLoader.svelte)
   is behaviour-only, mounted once in `+layout.svelte`: a 30 s `setInterval`
-  emits `pandameReloadDeals` (`:43`) and the one `<svelte:window>` listener
-  (`:48`) refreshes deals and disputes. A new "refresh on a cadence and after
+  emits `pandameReloadDeals` and the one `<svelte:window>` listener refreshes deals and disputes. A new "refresh on a cadence and after
   actions" concern gets its own loader component, not more code in
   `Auth.svelte`.
 - **One open deal:** a page that shows a single deal keeps it in step with
@@ -148,7 +148,7 @@ route / component
 
 ## Auth
 
-- [`Auth.svelte:24`](../../../src/lib/components/Auth.svelte) calls `initAuth`
+- [`Auth.svelte`](../../../src/lib/components/Auth.svelte) calls `initAuth`
   once and subscribes with `watchAuth`; it also bootstraps `profileStore` via
   `ensureProfile` after sign-in so header widgets have an avatar.
 - The `AuthClient` lives only in
@@ -207,16 +207,19 @@ route / component
   when `disputesStore` does not hold it yet.
   `/deals/[deal_id]/dispute` covers `open_dispute`, `submit_evidence`,
   `withdraw_dispute` (parties, Evidence phase), `cast_vote` (panel, Voting
-  phase), `finalize_dispute` (anyone, after `voting_deadline_ns`) and the
+  phase), `finalize_dispute` (the parties and the panel, after
+  `voting_deadline_ns`) and the
   resolved outcome. A round without a majority resolves nothing: the
-  canister replaces the arbitrators who did not vote or abstained, keeps the
+  canister replaces the arbitrators who did not vote or abstained, as long as
+  others can be drawn, keeps the
   votes cast and moves `voting_deadline_ns` one window ahead, so the page
   shows a "New voting round" notice while `replaced_arbitrators` is not empty
   and the dispute is open, and `DisputePanelCard` lists the replaced
   arbitrators under the panel. A resolved dispute never ends in `NoQuorum`,
   so the outcome copy has no branch for it. The `disputed` tab and filter
-  read `list_my_disputes` and the `Disputed` / `ArbitratedSettled` /
-  `ArbitratedRefunded` statuses.
+  show open disputes only: the tab reads `list_my_disputes`, the filter the
+  `Disputed` status. `ArbitratedSettled` and `ArbitratedRefunded` deals are
+  under Settled and Refunded.
 - **Expiry policy:** the creator of a two-party deal picks
   `CreateDealArgs.expiry_policy` with `ExpiryPolicyPicker` on `/deals/new`
   (default `EXPIRY_POLICY_DEFAULT`, the canister's own default; names in
@@ -300,9 +303,10 @@ is set by the `vt-brand-header`, `vt-sheet` and `vt-bottom-nav` utilities in
 header stays and cross-fades, the Sheet drops away and the next one rises, the
 nav holds still, and reduced motion turns it all into a short cross-fade. A new
 page gets the effect by composing those components; never give a second
-element on the same page one of those names. Every route sets its own
+element on the same page one of those names. Every route but `/`, which
+shows the brand alone, sets its own
 localized title in `<svelte:head>` as `<title>{title} · {$i18n.layout.title}</title>`
-(for example [`deals/new/+page.svelte:135`](../../../src/routes/deals/new/+page.svelte));
+(for example [`deals/new/+page.svelte`](../../../src/routes/deals/new/+page.svelte));
 `<title>PandaMe</title>` in `app.html` is only the fallback. A new route keeps
 that pattern.
 
@@ -311,7 +315,7 @@ that pattern.
 `$i18n.section.key` from [`i18n.store.ts`](../../../src/lib/stores/i18n.store.ts).
 Placeholders are `{name}` and are filled at the call site with
 `String#replace`, as in
-[`deals/[deal_id]/+page.svelte:88`](../../../src/routes/deals/[deal_id]/+page.svelte).
+[`deals/[deal_id]/+page.svelte`](../../../src/routes/deals/[deal_id]/+page.svelte).
 `*_html` keys are the only `{@html}` allowed, each with an inline
 `svelte/no-at-html-tags` disable. Recipe: [`workflows/i18n.md`](./workflows/i18n.md).
 
@@ -330,9 +334,8 @@ General, never do:
   anything but a `*_html` key; `console.log` (only `warn` / `error` pass lint).
 - A wrapper component that only re-exports another.
 
-Found in the code today; do not copy, and fix only in a PR of their own. The
-god pages, the canister-layer imports and the one over-complex function are
-also baselined in `eslint-suppressions.json`
+Found in the code today; do not copy, and fix only in a PR of their own. What
+the linter can see is baselined in `eslint-suppressions.json` instead
 ([quality gate](../pr-and-ci.md#the-quality-gate-inside-lint)):
 
 | Smell                                                                       | Where                                                                                                                                                                                                                                                                                                | Do instead                                                                            |
@@ -344,4 +347,4 @@ also baselined in `eslint-suppressions.json`
 | Raw `rgba()` in markup                                                      | `BrandHeader.svelte:58`                                                                                                                                                                                                                                                                              | A token in `app.css`                                                                  |
 | `as unknown as`                                                             | `storage.utils.ts:24`                                                                                                                                                                                                                                                                                | A narrowed fallback                                                                   |
 | God pages                                                                   | `routes/deals/[deal_id]/dispute/+page.svelte` (558 lines), `routes/profile/admin/+page.svelte` (396)                                                                                                                                                                                                 | Extract sections into components                                                      |
-| Legacy return shape                                                         | `createAndFundDeal` returns `{ created, funded }` "for call-site compatibility" (`deal.services.ts:40`)                                                                                                                                                                                              | Return one `DealView`                                                                 |
+| Legacy return shape                                                         | `createAndFundDeal` returns `{ created, funded }` "for call-site compatibility"                                                                                                                                                                                                                      | Return one `DealView`                                                                 |

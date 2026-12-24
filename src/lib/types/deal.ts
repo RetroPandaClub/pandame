@@ -1,6 +1,6 @@
 import type { EscrowDid } from '$declarations';
 
-// Re-exports keep app code free of `$declarations` imports outside `$lib/{api,canisters}/`.
+// Re-exported because components and routes may not import `$declarations`.
 export type Deal = EscrowDid.DealView;
 export type ClaimableDeal = EscrowDid.ClaimableDealView;
 
@@ -12,7 +12,7 @@ export type DealStatusKey = keyof EscrowDid.DealStatus;
 export type ConsentKey = keyof EscrowDid.Consent;
 export type SignatureKey = keyof EscrowDid.Signature;
 
-// `unknown` covers callers who aren't a party (e.g. public claim preview).
+// `unknown` covers callers who aren't a party (e.g. an arbitrator of its dispute).
 export type DealSide = 'payer' | 'recipient' | 'unknown';
 
 // `settled` / `refunded` collapse their `Arbitrated…` counterparts:

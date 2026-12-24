@@ -34,12 +34,12 @@ Two flavours:
    npx icp network start -d
    ```
 
-   The IC HTTP gateway is on `http://127.0.0.1:5987`, the port `REPLICA_HOST`
-   expects, instead of the icp-cli default 8000. `icp` and `ic-wasm` are
+   The IC HTTP gateway is on `http://127.0.0.1:5987`, where the dev server
+   proxies `/api` (`vite.config.ts`), instead of the icp-cli default 8000. `icp` and `ic-wasm` are
    devDependencies, so `npm ci` installs them.
 
 3. **First run only: deploy the upstream escrow canister.** Needs
-   [`../escrow/`](https://github.com/AntonioVentilii/escrow) cloned as a sibling and Rust with
+   [`../escrow/`](https://github.com/AntonioVentilii/escrow) cloned as a sibling, `dfx` and Rust with
    `rustup target add wasm32-unknown-unknown`:
 
    ```bash
@@ -181,8 +181,9 @@ compatible one, for example
 - **Profile reads or writes fail locally.** `VITE_PROFILES_CANISTER_ID` in
   `.env.local` is unset or stale: a fresh local network assigns new IDs.
   Re-run `npm run deploy:local` and copy the printed ID.
-- **Sign-in silently fails locally.** `npx icp network start -d` is usually
-  not running.
+- **You are signed in, but nothing loads locally.** `npx icp network start -d`
+  is usually not running. The sign-in itself goes to Internet Identity on
+  mainnet, so it works without it.
 - **`adapter-static` warns about `index.html`.** Someone re-enabled
   `prerender` in `+layout.ts`; revert it.
 - **CORS or 404 on the local network.** A `dfx start` replica is running.

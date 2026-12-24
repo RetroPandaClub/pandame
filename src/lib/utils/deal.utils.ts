@@ -102,7 +102,7 @@ export const isClaimableTip = (
 	dealStatus(deal) === DealStatuses.Funded &&
 	!isExpired(deal, nowNs);
 
-// `'unknown'` covers the public claim preview, where the viewer isn't a party.
+// `'unknown'` covers someone who is not a party, such as an arbitrator of its dispute.
 export const sideOf = (
 	deal: Pick<Deal, 'payer' | 'recipient'>,
 	principal: Principal | undefined

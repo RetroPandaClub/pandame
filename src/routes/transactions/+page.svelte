@@ -79,7 +79,7 @@
 
 	// Pending → freshest first (latest creation up top). Active → most
 	// urgent first (closest to expiry up top, so the user reacts before
-	// `expires_at_ns` triggers the auto-refund).
+	// the expiry policy decides the deal).
 	const compareBigInt = (a: bigint, b: bigint): number => (a < b ? -1 : a > b ? 1 : 0);
 
 	let visibleDeals = $derived.by(() => {

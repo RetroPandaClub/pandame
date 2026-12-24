@@ -1,16 +1,9 @@
 //! User profiles for PandaMe.
 //!
-//! This replaces the `profiles` Datastore collection that used to live in the
-//! Juno satellite. The satellite is being reinstalled as a plain asset
-//! canister, so the data needs a home of its own.
-//!
-//! The access model is carried over unchanged: profiles are **publicly
-//! readable** (any caller can resolve a profile from a principal, which is how
-//! counterparties are rendered on a deal) and **writable only by their owner**.
-//!
-//! One deliberate difference from the old model: the owner is taken from
-//! `msg_caller()` rather than from a key supplied by the caller, so it is not
-//! possible to write into someone else's profile by passing their principal.
+//! Profiles are **publicly readable** (any caller can resolve one from a
+//! principal) and **writable only by their owner**. The owner is
+//! `msg_caller()`, never a key the caller supplies, so nobody can write into
+//! someone else's profile by passing their principal.
 
 use candid::{CandidType, Decode, Encode, Principal};
 use ic_cdk::api::msg_caller;
@@ -146,8 +139,7 @@ fn validate(profile: &SetProfile) -> Result<(), String> {
     Ok(())
 }
 
-/// Publicly readable, as the Juno collection was: any caller can resolve a
-/// profile from a principal.
+/// Publicly readable: any caller can resolve a profile from a principal.
 #[query]
 fn get_profile(owner: Principal) -> Option<Profile> {
     PROFILES.with(|p| p.borrow().get(&PrincipalKey(owner)))

@@ -38,8 +38,7 @@ const initDisputes = (): DisputesStore => {
 
 /**
  * Disputes the caller is involved with: payer / recipient on the
- * parent deal, or arbitrator on the panel. Mirrors `dealsStore` shape
- * for symmetry; populated by `list_my_disputes` from the
- * Transactions / Profile pages.
+ * parent deal, or arbitrator on the panel. Same shape as
+ * `dealsStore`, and read together with it.
  */
 export const disputesStore = initDisputes();

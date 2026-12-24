@@ -4,7 +4,7 @@
 
 	interface Props {
 		onclick?: () => void | Promise<void>;
-		/** Override the default "back to dashboard" label (e.g. dispute → "Cancel"). */
+		/** Override the default "back to dashboard" label (e.g. on the dispute page). */
 		ariaLabel?: string;
 	}
 

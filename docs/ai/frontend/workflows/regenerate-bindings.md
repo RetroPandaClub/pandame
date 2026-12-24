@@ -28,8 +28,8 @@ Ask first: a new contract usually changes behaviour.
    them in one PR, then run the
    [gates](../../pr-and-ci.md#4-local-quality-gates).
 
-Generated files are excluded from prettier and eslint (`.prettierignore`,
-`eslint.config.js`), and `escrow.d.ts` carries `// @ts-nocheck`.
+ESLint skips the generated files (`eslint.config.js`); the script formats them
+with prettier. `escrow.d.ts` carries `// @ts-nocheck`.
 
 ## Change the profiles interface
 
@@ -40,6 +40,8 @@ Change [`src/profiles/src/lib.rs`](../../../../src/profiles/src/lib.rs) (see
 
 ## Do not
 
-- Hand-edit anything under `src/declarations/`.
+- Hand-edit anything under `src/declarations/escrow/` or
+  `src/declarations/profiles/`. The three files next to them (`index.ts`,
+  `_factory.ts`, `_types.ts`) are written by hand and only re-export.
 - Split "regenerate" and "use" into two PRs (a bisect trap).
 - Point `ESCROW_REF` at a fork or a feature branch on `main`.

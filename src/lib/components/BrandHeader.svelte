@@ -8,9 +8,8 @@
 		/** Sub-line under the title (e.g. "Arbitrator" under "Profile"). */
 		subtitle?: string;
 		/**
-		 * Header tint. `primary` = brand purple (default, used by Home,
-		 * History, Transactions, Create Deal). `success` = brand green
-		 * (used by Profile + Profile Edit).
+		 * Header tint. `primary` = brand purple (default). `success` =
+		 * brand green, for the profile and the user's pages under it.
 		 */
 		tone?: Tone;
 		leading?: Snippet;

@@ -14,7 +14,7 @@ src/
 ├── app.d.ts             Ambient SvelteKit types
 ├── custom-events.d.ts   Typed project DOM events (pandameReloadDeals)
 ├── routes/              Pages (see Routes below)
-├── declarations/        GENERATED bindings: escrow/, profiles/, plus _factory.ts, _types.ts, index.ts
+├── declarations/        GENERATED bindings in escrow/ and profiles/; _factory.ts, _types.ts and index.ts re-export them, by hand
 ├── profiles/            Rust profiles canister, see ../backend/README.md
 └── lib/
     ├── actors/          agents.ic.ts: the one shared AgentManager
@@ -24,7 +24,7 @@ src/
     ├── constants/       *.constants.ts: IDs, tokens, routes, time scales
     ├── derived/         *.derived.ts: derived stores
     ├── enums/           const-object enums and the lists built from them
-    ├── env/             app.env.ts: isDev / isProd / isSkylab
+    ├── env/             app.env.ts: which build this is
     ├── i18n/            en.json, the only locale
     ├── providers/       auth-client.providers.ts: the AuthClient and its storage
     ├── services/        *.services.ts: orchestration, identity, store writes, events
@@ -37,7 +37,7 @@ Dependencies point one way:
 `routes` → `components` → `services` → `api` → `canisters` → `actors`.
 `stores`, `derived`, `utils`, `constants`, `enums`, `types` are leaves any
 layer may import. `$declarations` is imported only by `api`, `canisters`,
-`services`, `types` and `enums`, never by `components` or `routes`. ESLint
+`services` and `types`, never by `components` or `routes`. ESLint
 enforces the UI and utils boundaries
 ([quality gate](../pr-and-ci.md#the-quality-gate-inside-lint)).
 
@@ -46,22 +46,22 @@ enforces the UI and utils boundaries
 `+layout.ts` sets `ssr = false` and `prerender = false`; `adapter-static`
 emits an `index.html` fallback so deep links work.
 [`+layout.svelte`](../../../src/routes/+layout.svelte) is the 420 px phone
-frame and mounts `Auth`, `DevAuth` and `DealsLoader` once.
+frame and mounts `Auth`, `DevAuth`, `DealsLoader` and `TokensLoader` once.
 
-| Route                      | Access | Page                                                                                                |
-| -------------------------- | ------ | --------------------------------------------------------------------------------------------------- |
-| `/`                        | both   | `WelcomeScreen` when signed out, the chat wizard when signed in                                     |
-| `/claim/[deal_id]?code=…`  | public | Claim a tip from the QR or share link                                                               |
-| `/deals/new`               | auth   | Create a deal (Pay / Receive, panel size, fee summary)                                              |
-| `/deals/[deal_id]`         | auth   | Deal detail with `DealActions`                                                                      |
-| `/deals/[deal_id]/dispute` | auth   | Open, evidence, vote, withdraw, finalize, outcome                                                   |
-| `/history`                 | auth   | All deals with a `FilterChip` (`?filter=`)                                                          |
-| `/transactions`            | auth   | Pending / Active / Disputed tabs (`?tab=`, rewritten as the user switches, so back reopens it)      |
-| `/profile`                 | auth   | Profile, avatar, links to the pages below                                                           |
-| `/profile/edit`            | auth   | Edit username, name, surname, avatar                                                                |
-| `/profile/wallet`          | auth   | Balances per supported token                                                                        |
-| `/profile/arbitrator`      | auth   | Arbitrator profile, assigned disputes, self-deregister (link shown when `$isArbitrator`)            |
-| `/profile/admin`           | auth   | Controller-only arbitrator curation and treasury (the canister rejects others with `NotAuthorised`) |
+| Route                      | Access | Page                                                                                           |
+| -------------------------- | ------ | ---------------------------------------------------------------------------------------------- |
+| `/`                        | both   | `WelcomeScreen` when signed out, the chat wizard when signed in                                |
+| `/claim/[deal_id]?code=…`  | public | Claim a tip from the QR or share link                                                          |
+| `/deals/new`               | auth   | Create a deal (Pay / Receive, panel size, fee summary)                                         |
+| `/deals/[deal_id]`         | auth   | Deal detail with `DealActions`                                                                 |
+| `/deals/[deal_id]/dispute` | auth   | Open, evidence, vote, withdraw, finalize, outcome                                              |
+| `/history`                 | auth   | All deals with a `FilterChip` (`?filter=`)                                                     |
+| `/transactions`            | auth   | Pending / Active / Disputed tabs (`?tab=`, rewritten as the user switches, so back reopens it) |
+| `/profile`                 | auth   | Profile, avatar, links to the pages below                                                      |
+| `/profile/edit`            | auth   | Edit username, name, surname, avatar                                                           |
+| `/profile/wallet`          | auth   | Balances per supported token                                                                   |
+| `/profile/arbitrator`      | auth   | Arbitrator profile, assigned disputes, self-deregister (link shown when `$isArbitrator`)       |
+| `/profile/admin`           | auth   | Controller-only arbitrator curation and treasury (the canister rejects everyone else)          |
 
 Auth routes start with `<AuthGuard />`. A new route needs a reason and a
 question first.
@@ -85,7 +85,7 @@ question first.
 | Playwright spec   | `e2e/<flow>.test.ts`                                     | `homepage.test.ts`                    |
 | Test id           | `data-tid="kebab-case"`                                  | `data-tid="deal-card"`                |
 | Project DOM event | `pandame*`                                               | `pandameReloadDeals`                  |
-| Time value        | `_ms` in app logic, `_ns` at the canister boundary       | `expires_at_ns`                       |
+| Time value        | `Ms` / `Ns` in app names, `_ns` in canister fields       | `remainingMs`, `expires_at_ns`        |
 | Boolean           | Affirmative                                              | `isOpen`, `hasFooter`, `userSignedIn` |
 
 Cross units with `nsToDate` / `msToNs` from

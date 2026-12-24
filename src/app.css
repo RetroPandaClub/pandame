@@ -7,17 +7,18 @@
  *  - Brand purple   (`#6200EE` header / hero, `#632AE8` button stroke /
  *                   secondary, `#D5C4F9` light variant): CTAs, headings,
  *                   chips, sheet headers.
- *  - Brand green    (`#1DBB8E` success / positive, `#29E8B1` light):
+ *  - Brand green    (`#1DBB8E` success / positive):
  *                   confirmations, Arbitrator role chrome.
  *  - Neutral surfaces + a "Blu Night" body-text colour.
  *
- * Three font families (matched to design system usage):
+ * Four font families (matched to design system usage):
  *  - Poppins: primary copy, headings, button labels.
- *  - Inter: form labels, summary rows, dense numeric copy.
+ *  - Inter: the tabs and the rows of the profile (`font-serif-ui`).
  *  - Roboto: vote-quorum picker numbers + sub-labels (only).
+ *  - JetBrains Mono: principals, hashes and amounts.
  *
  * App code should always reach for the **semantic** tokens
- * (`bg-primary`, `text-default`, `border-soft`, `font-sans`,
+ * (`bg-primary`, `text-default`, `border-border-soft`, `font-sans`,
  * `font-serif-ui`, `font-numeric`, …) instead of hex / family
  * literals. Theming via `[data-theme]` is wired below.
  */
@@ -157,10 +158,10 @@
 	--color-border-soft: #ece5fb;
 	--color-border-strong: #632ae8;
 
-	/* Typography: three families. `font-sans` is the default body /
-	 * heading face. `font-serif-ui` (Inter) is reserved for form
-	 * labels, summary rows, and dense numeric copy that reads better
-	 * with Inter's tighter rhythm. `font-numeric` (Roboto) is reserved
+	/* Typography: four families. `font-sans` is the default body /
+	 * heading face. `font-serif-ui` (Inter) is for the tabs
+	 * and the rows of the profile, which read better with its tighter
+	 * rhythm. `font-numeric` (Roboto) is reserved
 	 * for the vote-quorum picker. `font-mono` is the principal /
 	 * amount monospaced face. */
 	--font-sans:
@@ -172,7 +173,7 @@
 	--font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
 	/* Type scale: modular scale (base 16, ratio 1.25). */
-	--text-xxs: 0.625rem; /* 10 px: micro captions ("Maximum files 10 MB") */
+	--text-xxs: 0.625rem; /* 10 px: the address in the share dialog */
 	--text-xxs--line-height: 1.49;
 	--text-body2: 0.8125rem; /* 13 px: body small */
 	--text-body2--line-height: 1.32;
@@ -191,8 +192,8 @@
 	--text-h1: 3.8125rem; /* 61 px */
 	--text-h1--line-height: 1.6;
 
-	/* Form label: 16 px / 19 px line-height. Used by `FormField`,
-	 * `ProfileFieldRow`, and the inline section headings on the
+	/* Form label: 16 px / 19 px line-height. Used by `FormField`
+	 * and the inline section headings on the
 	 * Create-Deal screen. Other one-off pixel sizes inline as
 	 * `text-[12px]` / `text-[14px]` / `text-[15px]` at the call site. */
 	--text-label: 1rem; /* 16 px */
@@ -203,7 +204,7 @@
 	--radius-input: 0.5rem; /* 8 px: alias for clarity */
 	--radius-md: 0.75rem; /* 12 px */
 	--radius-lg: 1rem; /* 16 px */
-	--radius-xl: 1.25rem; /* 20 px: Tabs container outer */
+	--radius-xl: 1.25rem; /* 20 px: cards and dialogs */
 	--radius-tab: 1.4375rem; /* 23 px: Tabs active pill */
 	--radius-button: 1.375rem; /* 22 px: canonical CTA */
 	--radius-bottom-nav: 0.875rem; /* 14 px: BottomNav top corners */

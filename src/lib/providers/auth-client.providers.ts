@@ -17,8 +17,7 @@ type SignInAuthClientOptions = Pick<
 export class AuthClientProvider {
 	static #instance: AuthClientProvider;
 
-	// Dedicated storage so a new sign-in can clear it without touching
-	// anything else the app keeps in IndexedDB.
+	// Held here because this class also reads the delegation itself.
 	readonly #storage: IdbStorage;
 
 	private constructor() {
@@ -53,8 +52,8 @@ export class AuthClientProvider {
 	 * Resolves the current identity, or `undefined` when signed out.
 	 *
 	 * We read and validate the delegation straight from IndexedDB rather than
-	 * calling `AuthClient.isAuthenticated()`, which is synchronous and reads
-	 * `localStorage`, unavailable in a worker context.
+	 * calling `AuthClient.isAuthenticated()`, which trusts an expiry it keeps apart
+	 * from the stored session.
 	 */
 	loadIdentity = async (): Promise<Identity | undefined> => {
 		if (!(await this.#hasValidDelegation())) {

@@ -82,8 +82,8 @@ Read it. What PandaMe adds on top:
 5. **a11y.** Real `<button>` / `<a>`, labelled inputs, `aria-hidden` on
    decorative icons. See [`a11y.md`](./docs/ai/frontend/a11y.md).
 6. **Terminology.** `deal`, `payer`, `recipient`, `claim`, `consent`, `dispute`,
-   `arbitrator`, `profile`. Time values end in `_ms` (app logic) or `_ns`
-   (canister fields).
+   `arbitrator`, `profile`. Time values end in `Ms` / `Ns` (app names) or
+   `_ns` (canister fields).
 7. **Aliases only.** No relative parent imports under `src/**` (`$lib`,
    `$routes`, `$declarations`, `$root`); eslint enforces it.
 8. **No transient references in `src/**`.** No design-tool node ids, release
@@ -93,7 +93,7 @@ Read it. What PandaMe adds on top:
 9. **Terse comments.** One line above the binding by default; a `/** */`
    block only for a real foot-gun or trade-off. No narration, no JSDoc on
    self-evident exports.
-10. **Generated is generated.** `src/declarations/**` and
+10. **Generated is generated.** `src/declarations/{escrow,profiles}/**` and
     `src/lib/types/i18n.d.ts` change only through `npm run did` / the CI
     `canister` job / `npm run i18n`, committed with the code that uses them.
 11. **Upstream first.** A change to the escrow API starts in

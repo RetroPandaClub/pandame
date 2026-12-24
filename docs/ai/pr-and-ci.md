@@ -99,9 +99,9 @@ import `$declarations`, `$lib/api`, `$lib/canisters`, `$lib/actors`; utils may
 not import `$declarations`, api, canisters, actors, services or stores; neither
 may import through `$root`).
 
-Today's violations are baselined in
+Violations older than the gate are baselined in
 [`eslint-suppressions.json`](../../eslint-suppressions.json), which ESLint
-reads on its own. An entry is a count per file and rule, not a specific line:
+reads on its own; `{}` means none is left. An entry is a count per file and rule, not a specific line:
 
 - A violation in a file or rule with no entry, or one more than the count,
   fails `lint`; fix the code.
@@ -132,10 +132,12 @@ reads on its own. An entry is a count per file and rule, not a specific line:
 | `deploy.yml`           | `deploy`           | When a GitHub Release is published, or manual dispatch: profiles canister, then assets                  |
 | `snapshots.yml`        | `update_snapshots` | Manual Playwright snapshot refresh                                                                      |
 
-The two committing jobs push with the org `BOT_CREATE_PR_PAT`, which must
+`format` and `canister` push with the org `BOT_CREATE_PR_PAT`, which must
 exist as an Actions secret and as a Dependabot secret (Dependabot runs only
 see Dependabot secrets); without it they fail and print the diff. Since the
 push never uses `github.token`, both jobs run with `contents: read`.
+`auto_update` and `update_snapshots` push with the same token; without it the
+snapshots job passes and commits nothing.
 
 Caches (cargo in `canister`, Playwright browsers in
 [`playwright-install`](../../.github/actions/playwright-install/action.yml))
@@ -143,7 +145,7 @@ are restored on every run and saved only from a push to `main`, with
 `actions/cache/restore` and `actions/cache/save`. Never plain `actions/cache`:
 it also saves from PR, merge-queue and tag runs, which lets a tag run restore
 what a branch wrote and fills the repository's 10 GB cache quota with a copy
-per ref. `deploy.yml` restores no cache at all: the wasm it builds goes to
+per ref. `deploy.yml` restores no cargo cache: the wasm it builds goes to
 mainnet, so it builds from scratch.
 
 A tool a job needs that has a release binary is downloaded at a pinned version

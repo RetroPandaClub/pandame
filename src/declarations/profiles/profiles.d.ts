@@ -49,8 +49,7 @@ export interface SetProfile {
 }
 export interface _SERVICE {
 	/**
-	 * Publicly readable, as the Juno collection was: any caller can resolve a
-	 * profile from a principal.
+	 * Publicly readable: any caller can resolve a profile from a principal.
 	 */
 	get_profile: ActorMethod<[Principal], [] | [Profile]>;
 	/**

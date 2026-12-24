@@ -16,7 +16,7 @@ const escrowAccount = (account: IcrcAccount): EscrowDid.Account => ({
 	subaccount: toNullable(account.subaccount)
 });
 
-// Controller-gated; non-controllers trap with `NotAuthorised`.
+// Controller-gated: the canister rejects everyone else.
 export const treasuryBalance = async ({
 	token = SETTLEMENT_LEDGER
 }: { token?: TokenLedger } = {}): Promise<bigint> => {
@@ -27,7 +27,7 @@ export const treasuryBalance = async ({
 
 // Controller-gated. Returns the ledger block index for an audit trail.
 // Caller sizes `amount` against `treasuryBalance`; under-funded
-// withdrawals trap with `TransferFailed`.
+// withdrawals are refused with `TransferFailed`.
 export const treasuryWithdraw = async ({
 	to,
 	amount,

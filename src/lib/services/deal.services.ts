@@ -49,10 +49,8 @@ const expiryPolicyArg = ({
 
 /**
  * Every create needs a pre-approval because `create_deal` pulls the
- * creator's deposit in the same call. Two-party amounts aren't known
- * until the deal is created, so we over-approve worst-case (harmless:
- * the canister pulls only what it needs and the leftover expires with
- * the deal). A tip pulls only its amount.
+ * creator's deposit in the same call. It covers exactly what the canister
+ * pulls, worked out from the live fees; a tip pulls only its amount.
  *
  * `{ created, funded }` is kept for call-site compatibility; for
  * two-party deals `funded` is the `Created` snapshot; it flips to
@@ -119,7 +117,7 @@ export const acceptDeal = async ({
 	return updated;
 };
 
-/** Bound-deal only; tips trap with `DisputeRequiresBoundRecipient`. */
+/** Bound-deal only; a tip is refused with `DisputeRequiresBoundRecipient`. */
 export const signYes = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.DealView> => {
 	const identity = await safeGetIdentityOnce();
 
@@ -128,7 +126,7 @@ export const signYes = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid
 	return updated;
 };
 
-/** Bound-deal only; tips trap with `DisputeRequiresBoundRecipient`. */
+/** Bound-deal only; a tip is refused with `DisputeRequiresBoundRecipient`. */
 export const signNo = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.DealView> => {
 	const identity = await safeGetIdentityOnce();
 
@@ -138,9 +136,8 @@ export const signNo = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.
 };
 
 /**
- * Pre-approves only when the caller still owes a deposit; pure
- * state-flip consents (e.g. payer on a 3a deal) skip it. Amounts are
- * exact because the deal snapshot already carries the fees.
+ * Pre-approves only when the caller still owes a deposit; a consent that
+ * moves no money skips it. The reserve comes from the deal's own snapshot.
  */
 export const consentDeal = async ({ deal }: { deal: Deal }): Promise<EscrowDid.DealView> => {
 	const identity = await safeGetIdentityOnce();
@@ -342,10 +339,9 @@ export type PreApprovalCall =
 
 /**
  * Allowance the caller must grant before the matching `create_deal` /
- * `consent_deal` call. The `+1` tail covers an ICRC-2 approve
- * rounding edge: `icrc2_approve` charges its ledger fee from the
- * allowance itself, so an off-by-one would later trap as
- * `CreationFeeRequired` / `DisputeReserveRequired`. Create roles take
+ * `consent_deal` call: what the canister pulls, plus the ledger fee of
+ * each `icrc2_transfer_from`, plus one base unit of headroom. The fee of
+ * the approve itself comes out of the balance. Create roles take
  * the deposit from the live fee schedule (no deal snapshot yet);
  * consent roles read the exact reserve off the deal.
  */
