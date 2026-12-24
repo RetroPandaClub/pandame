@@ -50,6 +50,7 @@ do not write a second one.
 
 | Component            | Use it for                                                                                                                                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AmountField`        | Amount of a new deal next to its currency, or why the currency is missing                                                                                                                               |
 | `AppBottomNav`       | `BottomNav` wired to `/transactions`, `/`, `/profile` with the attention badge                                                                                                                          |
 | `Auth`               | Behaviour-only, mounted once in the layout: `initAuth`, `watchAuth`, profile bootstrap                                                                                                                  |
 | `AuthGuard`          | Behaviour-only: redirects to `redirectTo` (default `/`) when signed out                                                                                                                                 |
