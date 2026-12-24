@@ -1,6 +1,7 @@
+import { DealStatuses } from '$lib/enums/deal-status';
 import { EXPIRY_POLICIES } from '$lib/enums/expiry-policy';
 import en from '$lib/i18n/en.json';
-import type { Deal } from '$lib/types/deal';
+import type { Deal, DealFilter } from '$lib/types/deal';
 import type { Dispute } from '$lib/types/dispute';
 import {
 	closedAtNs,
@@ -13,6 +14,7 @@ import {
 	expiryPolicyFromName,
 	expiryPolicyName,
 	isClaimableTip,
+	matchesDealFilter,
 	signedAmount
 } from '$lib/utils/deal.utils';
 import { Principal } from '@icp-sdk/core/principal';
@@ -103,6 +105,22 @@ describe('deal.utils', () => {
 		it('should be positive for the recipient and for a viewer who is not a party', () => {
 			expect(signedAmount(deal, 'recipient')).toBe(100_000_000n);
 			expect(signedAmount(deal, 'unknown')).toBe(100_000_000n);
+		});
+	});
+
+	describe('matchesDealFilter', () => {
+		const shown = (filter: DealFilter) =>
+			Object.values(DealStatuses).filter((name) =>
+				matchesDealFilter({ status: { [name]: null } as Deal['status'] }, filter)
+			);
+
+		it('should show every deal under one filter besides "all"', () => {
+			expect(shown('active')).toEqual(['Created', 'Funded', 'Disputed']);
+			expect(shown('settled')).toEqual(['Settled', 'ArbitratedSettled']);
+			expect(shown('refunded')).toEqual(['Refunded', 'Aborted', 'ArbitratedRefunded']);
+			expect(shown('cancelled')).toEqual(['Cancelled', 'Rejected']);
+			expect(shown('disputed')).toEqual(['Disputed']);
+			expect(shown('all')).toEqual(Object.values(DealStatuses));
 		});
 	});
 

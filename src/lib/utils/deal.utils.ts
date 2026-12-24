@@ -1,6 +1,8 @@
 import {
 	ConsentStates,
 	DealStatuses,
+	REFUNDED_DEAL_STATUSES,
+	SETTLED_DEAL_STATUSES,
 	TERMINAL_DEAL_STATUSES,
 	type ConsentState,
 	type DealStatusName,
@@ -11,6 +13,7 @@ import type {
 	ClaimableDeal,
 	ConsentKey,
 	Deal,
+	DealFilter,
 	DealSide,
 	DealStatusKey,
 	ExpiryPolicy,
@@ -123,6 +126,27 @@ export const sideOf = (
 	}
 
 	return 'unknown';
+};
+
+// A panel's decision counts as its outcome: the user need not know how a deal
+// was settled or refunded.
+export const matchesDealFilter = (deal: Pick<Deal, 'status'>, filter: DealFilter): boolean => {
+	const status = dealStatus(deal);
+
+	switch (filter) {
+		case 'all':
+			return true;
+		case 'active':
+			return !isTerminal(status);
+		case 'settled':
+			return SETTLED_DEAL_STATUSES.includes(status);
+		case 'refunded':
+			return REFUNDED_DEAL_STATUSES.includes(status);
+		case 'cancelled':
+			return status === DealStatuses.Cancelled || status === DealStatuses.Rejected;
+		case 'disputed':
+			return status === DealStatuses.Disputed;
+	}
 };
 
 export const isFullyConsented = (
