@@ -5,6 +5,7 @@
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import LogoutConfirmModal from '$lib/components/LogoutConfirmModal.svelte';
+	import ProfileLoader from '$lib/components/ProfileLoader.svelte';
 	import ProfilePhoto from '$lib/components/ProfilePhoto.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
@@ -12,15 +13,10 @@
 	import { isArbitrator } from '$lib/derived/arbitrator.derived';
 	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { ensureArbitrator } from '$lib/services/arbitrator.services';
-	import { loadProfile } from '$lib/services/profile.services';
 	import { arbitratorStore } from '$lib/stores/arbitrator.store';
 	import { i18n } from '$lib/stores/i18n.store';
 
 	let logoutOpen = $state(false);
-
-	$effect(() => {
-		loadProfile($userPrincipalText);
-	});
 
 	$effect(() => {
 		const text = $userPrincipalText;
@@ -51,6 +47,8 @@
 
 <Sheet paddingClass="px-[34px] pt-[80px] pb-[120px]" class="gap-[28px]">
 	<ProfilePhoto />
+
+	<ProfileLoader />
 
 	<nav class="flex flex-col gap-[18px]" aria-label={$i18n.profile.title}>
 		<button
