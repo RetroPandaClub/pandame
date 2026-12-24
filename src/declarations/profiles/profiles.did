@@ -28,8 +28,7 @@ type SetProfile = record {
   version : opt nat64;
 };
 service : {
-  // Publicly readable, as the Juno collection was: any caller can resolve a
-  // profile from a principal.
+  // Publicly readable: any caller can resolve a profile from a principal.
   get_profile : (principal) -> (opt Profile) query;
   // Creates or replaces the caller's own profile.
   set_profile : (SetProfile) -> (Result);
