@@ -138,9 +138,8 @@ export const signNo = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.
 };
 
 /**
- * Pre-approves only when the caller still owes a deposit; pure
- * state-flip consents (e.g. a payer who created the deal and paid then) skip it. Amounts are
- * exact because the deal snapshot already carries the fees.
+ * Pre-approves only when the caller still owes a deposit; a consent that
+ * moves no money skips it. The reserve comes from the deal's own snapshot.
  */
 export const consentDeal = async ({ deal }: { deal: Deal }): Promise<EscrowDid.DealView> => {
 	const identity = await safeGetIdentityOnce();
