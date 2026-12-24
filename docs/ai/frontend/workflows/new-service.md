@@ -31,8 +31,8 @@ concern before adding a file.
    `({ identity, ...args, ...queryParams })` shape and the private
    `escrowCanister` factory.
 4. **Service.** In the owning `*.services.ts`: take identity from
-   `safeGetIdentityOnce` (actions) or `getIdentityOrAnonymous` (public
-   reads), call the facade, and for actions upsert the result into the store
+   `safeGetIdentityOnce` (actions), `getIdentityOrAnonymous` (public
+   reads) or `getIdentityOrGuest` (reads behind a code), call the facade, and for actions upsert the result into the store
    and `emit({ message: 'pandameReloadDeals' })`, as `reflectDeal` does in
    [`deal.services.ts`](../../../../src/lib/services/deal.services.ts).
 5. **Types.** Re-export any new generated type from `$lib/types/`.

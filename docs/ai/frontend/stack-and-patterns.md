@@ -90,11 +90,14 @@ route / component
   ([`identity.services.ts:9`](../../../src/lib/services/identity.services.ts)),
   as `getProfile` in
   [`profile.services.ts:29`](../../../src/lib/services/profile.services.ts)
-  does to resolve any principal's profile. The `/claim` preview is not one
-  today: the page loads it only once signed in, and `getClaimableDeal` uses
-  `safeGetIdentityOnce`. It passes the link's `code`: the deal's creator and
-  parties read the preview without it, anyone else gets `MissingClaimCode` or
-  `InvalidClaimCode`, which the page shows through `friendlyActionError`.
+  does to resolve any principal's profile.
+- **Reads behind a code** use `getIdentityOrGuest`: the escrow refuses the
+  anonymous principal, so a signed-out visitor reads as a throwaway identity
+  that lives in memory. `getClaimableDeal` is the one today: `/claim` previews
+  the deal before the sign-in and passes the link's `code`. The deal's creator
+  and parties read the preview without it, so a link with no code asks for the
+  sign-in first; anyone else gets `MissingClaimCode` or `InvalidClaimCode`,
+  which the page shows through `friendlyActionError`.
 - Identity is resolved per call, never cached in a service, so an expired
   session surfaces.
 

@@ -17,6 +17,7 @@
 	import { acceptDeal, getClaimableDeal } from '$lib/services/deal.services';
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
+	import { userStore } from '$lib/stores/user.store';
 	import type { ClaimableDeal, Deal } from '$lib/types/deal';
 	import { dealStatus, dealToken, isExpired } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
@@ -30,6 +31,11 @@
 	let loadError: string | undefined = $state(undefined);
 	let claimError: string | undefined = $state(undefined);
 
+	// `undefined` until the session is restored: reading then would preview as a guest first.
+	let sessionKnown = $derived($userStore !== undefined);
+	// Without a code only the deal's own parties can read it, so they have to sign in first.
+	let signInFirst = $derived(sessionKnown && !$userSignedIn && claimCode === undefined);
+
 	const reload = async () => {
 		preview = undefined;
 		loadError = undefined;
@@ -40,14 +46,23 @@
 			return;
 		}
 
-		if (!$userSignedIn) {
+		if (!sessionKnown || signInFirst) {
 			return;
 		}
 
+		// A guest's answer that lands after the sign-in must not replace the user's.
+		const asSignedIn = $userSignedIn;
+
 		try {
-			preview = await getClaimableDeal({ dealId, claimCode });
+			const loaded = await getClaimableDeal({ dealId, claimCode });
+
+			if (asSignedIn === $userSignedIn) {
+				preview = loaded;
+			}
 		} catch (err) {
-			loadError = friendlyActionError(err, $i18n, $settlementToken);
+			if (asSignedIn === $userSignedIn) {
+				loadError = friendlyActionError(err, $i18n, $settlementToken);
+			}
 		}
 	};
 
@@ -107,7 +122,7 @@
 </BrandHeader>
 
 <Sheet paddingClass="px-6 pt-6 pb-10" class="gap-5">
-	{#if !$userSignedIn}
+	{#if signInFirst}
 		<div class="flex flex-1 flex-col items-center justify-center gap-6 text-center">
 			<PandaMark size="lg" />
 			<h2 class="text-h6 text-default font-bold">{$i18n.claim.signin_title}</h2>
@@ -119,8 +134,11 @@
 			<h2 class="text-h6 text-default font-bold">{$i18n.claim.load_error_title}</h2>
 			<p class="text-body2 text-default">{loadError}</p>
 			<Button variant="secondary" onclick={reload}>{$i18n.core.text.try_again}</Button>
+			{#if !$userSignedIn}
+				<Login fullWidth />
+			{/if}
 		</div>
-	{:else if claimed !== undefined}
+	{:else if claimed !== undefined && $userSignedIn}
 		<div class="flex flex-col items-center gap-5 text-center">
 			<PandaMark size="lg" />
 			<h2 class="text-h5 text-success font-bold">{$i18n.claim.settled_title}</h2>
@@ -202,6 +220,9 @@
 
 		{#if isExpired(preview, $clockStore)}
 			<p class="text-body2 text-muted" role="note">{$i18n.errors.deal_expired}</p>
+		{:else if !$userSignedIn}
+			<p class="text-body2 text-muted">{$i18n.claim.signin_description}</p>
+			<Login fullWidth />
 		{:else}
 			<Button onclick={claim} loading={progress} fullWidth>
 				{$i18n.claim.submit}
