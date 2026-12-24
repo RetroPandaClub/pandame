@@ -150,7 +150,9 @@
 		try {
 			dispute = await action();
 
-			if (dealId !== undefined) {
+			// Closing a vote without a majority can take the user off the panel, and
+			// the canister shows the deal only to its parties and to the panel.
+			if (dealId !== undefined && (mySide !== 'unknown' || onPanel)) {
 				deal = await getDeal({ dealId });
 			}
 		} catch (err) {
