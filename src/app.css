@@ -129,7 +129,6 @@
 
 	/* Brand: green (success / positive / Arbitrator chrome) */
 	--color-success: #1dbb8e;
-	--color-success-light: #29e8b1;
 
 	/* Status */
 	--color-warning: #f3a712;
@@ -139,7 +138,6 @@
 	--color-bg: #f7f7fa;
 	--color-bg-elevated: #ffffff;
 	--color-bg-soft: #f4eefb;
-	--color-bg-inverse: #191c32;
 
 	/* Surfaces: chat */
 	--color-bubble-bot: #ececec;
@@ -155,7 +153,6 @@
 	/* Border */
 	--color-border: #d5c4f9;
 	--color-border-soft: #ece5fb;
-	--color-border-strong: #632ae8;
 
 	/* Typography: three families. `font-sans` is the default body /
 	 * heading face. `font-serif-ui` (Inter) is reserved for form
@@ -208,7 +205,6 @@
 	--radius-button: 1.375rem; /* 22 px: canonical CTA */
 	--radius-bottom-nav: 0.875rem; /* 14 px: BottomNav top corners */
 	--radius-sheet: 2.5rem; /* 40 px: Sheet top corners (the white card sliding over the header) */
-	--radius-pill: 9999px; /* reserved for chips / badges */
 
 	/* Shadows. */
 	--shadow-bottom-nav: 0 0 80px 0 rgba(55, 62, 125, 0.25);
@@ -285,8 +281,6 @@
 	}
 }
 
-@custom-variant tall (@media (min-height: 800px));
-
 /* Press feedback: a pressed control sinks a little at once and springs
  * back on release. Colours keep their short fade. */
 @utility press-spring {
@@ -328,7 +322,6 @@
 		--color-shape-primary: #8558ed;
 
 		--color-success: #1dbb8e;
-		--color-success-light: #29e8b1;
 
 		--color-warning: #f3a712;
 		--color-danger: #e64545;
@@ -336,7 +329,6 @@
 		--color-bg: #f7f7fa;
 		--color-bg-elevated: #ffffff;
 		--color-bg-soft: #f4eefb;
-		--color-bg-inverse: #191c32;
 
 		--color-bubble-bot: #ececec;
 		--color-chat-bot-disc: #e0e2ff;
@@ -349,7 +341,6 @@
 
 		--color-border: #d5c4f9;
 		--color-border-soft: #ece5fb;
-		--color-border-strong: #632ae8;
 	}
 
 	/* ----------------------------------------------------------------
