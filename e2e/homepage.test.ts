@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 test('renders the logged-out welcome screen', async ({ page }) => {
+	// The build reads the token from mainnet; the test must not depend on it.
+	await page.route(
+		({ hostname }) => hostname !== 'localhost',
+		(route) => route.abort()
+	);
 	await page.goto('/');
 
 	// Brand chrome is up — the welcome heading interpolates the brand name,
