@@ -1,4 +1,5 @@
 import { DealStatuses } from '$lib/enums/deal-status';
+import { DisputePhases } from '$lib/enums/dispute';
 import {
 	TRANSACTIONS_TABS,
 	TransactionsTabs,
@@ -7,6 +8,7 @@ import {
 import type { Deal } from '$lib/types/deal';
 import type { Dispute } from '$lib/types/dispute';
 import { dealStatus, sideOf } from '$lib/utils/deal.utils';
+import { disputePhase } from '$lib/utils/dispute.utils';
 import type { Principal } from '@icp-sdk/core/principal';
 
 export const isTransactionsTab = (value: string | null): value is TransactionsTabName =>
@@ -39,8 +41,9 @@ export const dealsInTransactionsTab = ({
 	principal: Principal | undefined;
 }): Deal[] => (deals ?? []).filter((deal) => inTab(deal, tab, principal));
 
+// The canister lists the resolved ones too; those deals are on History.
 export const disputesInTransactionsTab = (disputes: Dispute[] | undefined): Dispute[] =>
-	disputes ?? [];
+	(disputes ?? []).filter((dispute) => disputePhase(dispute) !== DisputePhases.Resolved);
 
 export const transactionsTabCounts = ({
 	deals,
