@@ -17,13 +17,8 @@
 # Only `--local` is supported; the live ICP ledger has no faucet.
 
 SCRIPTS_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib"
-# utils.sh reads and consumes the arguments it is sourced with, and `source`
-# without any hands it ours: give it none, and keep the principals and amounts.
-ARGS=("$@")
-set --
 # shellcheck source=scripts/lib/utils.sh
 source "$SCRIPTS_LIB/utils.sh"
-set -- ${ARGS[@]+"${ARGS[@]}"}
 
 # Mirrors $lib/constants/canisters.constants.ts (ICP_LEDGER_CANISTER_ID).
 DEFAULT_LEDGER_ID="ryjl3-tyaaa-aaaaa-aaaba-cai"
