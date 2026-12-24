@@ -90,6 +90,9 @@ const renderToDataUrl = (
 	if (ctx === null) {
 		throw new AvatarPipelineError('canvas-unavailable', '2D canvas context is unavailable');
 	}
+	// JPEG has no transparency: what is left unpainted comes out black.
+	ctx.fillStyle = 'white';
+	ctx.fillRect(0, 0, dim, dim);
 	ctx.imageSmoothingEnabled = true;
 	ctx.imageSmoothingQuality = 'high';
 	ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, dim, dim);
