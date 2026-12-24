@@ -22,13 +22,13 @@ concern before adding a file.
    contract pin must move: [`regenerate-bindings.md`](./regenerate-bindings.md)
    (ask first).
 2. **Wrapper.** Add the method to
-   [`escrow.canister.ts`](../../../../src/lib/canisters/escrow.canister.ts) like
-   its siblings: destructure the generated method from
+   [`escrow.canister.ts`](../../../../src/lib/canisters/escrow.canister.ts), or
+   to the dispute or admin one next to it, like its siblings: destructure the generated method from
    `this.caller(queryParams)`, call it, and pass `{ Ok | Err }` results
    through `unwrap(result, 'create deal')`-style with a readable op name.
 3. **Facade.** Add the function to
-   [`escrow.api.ts`](../../../../src/lib/api/escrow.api.ts) with the
-   `({ identity, ...args, ...queryParams })` shape and the private
+   [`escrow.api.ts`](../../../../src/lib/api/escrow.api.ts), or to the facade
+   of the same name as the wrapper, with the `({ identity, ...args, ...queryParams })` shape and the private
    `escrowCanister` factory.
 4. **Service.** In the owning `*.services.ts`: take identity from
    `safeGetIdentityOnce` (actions) or `getIdentityOrAnonymous` (public

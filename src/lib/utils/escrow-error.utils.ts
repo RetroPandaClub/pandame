@@ -1,4 +1,4 @@
-import { EscrowCanisterError } from '$lib/canisters/escrow.canister';
+import { EscrowCanisterError } from '$lib/canisters/escrow-services.canister';
 import type { Token } from '$lib/types/token';
 import { formatTokenAmount } from '$lib/utils/format.utils';
 

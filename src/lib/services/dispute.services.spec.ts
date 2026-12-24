@@ -1,12 +1,12 @@
 import type { EscrowDid } from '$declarations';
-import * as escrowApi from '$lib/api/escrow.api';
+import * as escrowApi from '$lib/api/escrow-dispute.api';
 import { listAllMyDisputes } from '$lib/services/dispute.services';
 import { safeGetIdentityOnce } from '$lib/services/identity.services';
 import { ESCROW_LIST_PAGE_SIZE } from '$lib/utils/pagination.utils';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/api/escrow.api');
+vi.mock('$lib/api/escrow-dispute.api');
 vi.mock('$lib/services/identity.services', () => ({
 	safeGetIdentityOnce: vi.fn(() => Promise.resolve(Ed25519KeyIdentity.generate()))
 }));

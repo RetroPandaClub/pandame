@@ -97,15 +97,18 @@ icon library.
 
 ## API facades, canisters, actors, providers
 
-| Module                                 | Purpose                                                       |
-| -------------------------------------- | ------------------------------------------------------------- |
-| `$lib/api/escrow.api`                  | One function per escrow endpoint, `({ identity, ...args })`   |
-| `$lib/api/icrc-ledger.api`             | `approve`, `transactionFee`, `balance` for any ICRC ledger ID |
-| `$lib/api/profiles.api`                | `getProfile`, `setProfile` on the profiles canister           |
-| `$lib/canisters/escrow.canister`       | `EscrowCanister` (`Canister<S>`) and `EscrowCanisterError`    |
-| `$lib/canisters/profiles.canister`     | `ProfilesCanister`                                            |
-| `$lib/actors/agents.ic`                | `getAgent`: one cached agent per identity                     |
-| `$lib/providers/auth-client.providers` | `AuthClientProvider.getInstance()`: the only `AuthClient`     |
+| Module                                    | Purpose                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `$lib/api/escrow.api`                     | Deals, fees, reliability: one function per endpoint, `({ identity, ...args })`  |
+| `$lib/api/escrow-dispute.api`             | The same for disputes                                                           |
+| `$lib/api/escrow-admin.api`               | The same for arbitrators and the treasury                                       |
+| `$lib/api/icrc-ledger.api`                | `approve`, `transactionFee`, `balance` for any ICRC ledger ID                   |
+| `$lib/api/profiles.api`                   | `getProfile`, `setProfile` on the profiles canister                             |
+| `$lib/canisters/escrow.canister`          | `EscrowCanister` (`Canister<S>`); `escrow-dispute` and `escrow-admin` beside it |
+| `$lib/canisters/escrow-services.canister` | `escrowServices`, `unwrap`, `EscrowCanisterError`: what the three share         |
+| `$lib/canisters/profiles.canister`        | `ProfilesCanister`                                                              |
+| `$lib/actors/agents.ic`                   | `getAgent`: one cached agent per identity                                       |
+| `$lib/providers/auth-client.providers`    | `AuthClientProvider.getInstance()`: the only `AuthClient`                       |
 
 ## Stores (`$lib/stores/`) and derived (`$lib/derived/`)
 

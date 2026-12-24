@@ -1,5 +1,5 @@
 import type { EscrowDid } from '$declarations';
-import * as escrowApi from '$lib/api/escrow.api';
+import * as escrowApi from '$lib/api/escrow-admin.api';
 import { safeGetIdentityOnce } from '$lib/services/identity.services';
 import { arbitratorStore } from '$lib/stores/arbitrator.store';
 import type { Principal } from '@icp-sdk/core/principal';

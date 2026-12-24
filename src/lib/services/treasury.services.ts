@@ -1,5 +1,5 @@
 import type { EscrowDid } from '$declarations';
-import * as escrowApi from '$lib/api/escrow.api';
+import * as escrowApi from '$lib/api/escrow-admin.api';
 import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 import { safeGetIdentityOnce } from '$lib/services/identity.services';
 import type { TokenLedger } from '$lib/types/token';
