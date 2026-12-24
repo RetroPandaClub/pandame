@@ -1,5 +1,5 @@
+import { del, get, set } from '$lib/utils/storage.utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { del, get, set } from './storage.utils';
 
 // Hoisted mock: `vi.mock` is hoisted to the top of the file by the
 // vitest transformer, so calls inside `it(...)` were silently merged
