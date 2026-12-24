@@ -178,7 +178,7 @@
 			/>
 		{/if}
 
-		{#if mode !== undefined}
+		{#if intentCreate && mode !== undefined}
 			<ChatBubble side="bot">
 				{$i18n.home.bot_wizard_or_expert}
 			</ChatBubble>
