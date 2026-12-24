@@ -353,6 +353,8 @@ interface I18nCreate {
 	mode_aria: string;
 	payer_wallet_label: string;
 	recipient_wallet_label: string;
+	cost_error: string;
+	currency_error: string;
 	currency_label: string;
 	amount_label: string;
 	expiry_label: string;

@@ -50,6 +50,7 @@ do not write a second one.
 
 | Component            | Use it for                                                                                                                                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AmountField`        | Amount of a new deal next to its currency, or why the currency is missing                                                                                                                               |
 | `AppBottomNav`       | `BottomNav` wired to `/transactions`, `/`, `/profile` with the attention badge                                                                                                                          |
 | `Auth`               | Behaviour-only, mounted once in the layout: `initAuth`, `watchAuth`, profile bootstrap                                                                                                                  |
 | `AuthGuard`          | Behaviour-only: redirects to `redirectTo` (default `/`) when signed out                                                                                                                                 |
@@ -125,6 +126,7 @@ icon library.
 | `arbitrator.store`   | `arbitratorStore`: `set`, `reset` (`null` means not an arbitrator)                                                               |
 | `balance.store`      | `balanceStore` **(unused)**                                                                                                      |
 | `tokens.store`       | `tokensStore`: tokens as their ledgers describe them, keyed by ledger id; `upsert`                                               |
+| `token-failed.store` | `tokenFailedStore`: whether the last read of a token from its ledger failed                                                      |
 | `user.derived`       | `userSignedIn`, `userNotSignedIn`, `userPrincipalText`, `userPrincipalShort`                                                     |
 | `deals.derived`      | `dealsLoaded`, `dealsCount`, `activeDeals`, `settledDeals`, `refundedDeals`, `cancelledDeals`, `dealsAttentionCount` (nav badge) |
 | `disputes.derived`   | `disputesLoaded`, `disputesCount`, `openDisputes`, `resolvedDisputes`                                                            |

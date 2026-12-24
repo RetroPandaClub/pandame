@@ -8,13 +8,16 @@ const RETRY_DELAY_MS = 10_000;
 export const retryUntilLoaded = <T>({
 	name,
 	load,
-	onload
+	onload,
+	onfail
 }: {
 	/** Says in the console what did not load. */
 	name: string;
 	load: () => Promise<T>;
 	/** Gets the value, unless the caller stopped waiting for it. */
 	onload?: (value: T) => void;
+	/** Called after every attempt that fails, unless the caller stopped waiting. */
+	onfail?: () => void;
 }): (() => void) => {
 	let stopped = false;
 	let timer: ReturnType<typeof setTimeout> | undefined;
@@ -30,6 +33,7 @@ export const retryUntilLoaded = <T>({
 			console.error(`Failed to load ${name}:`, err);
 
 			if (!stopped) {
+				onfail?.();
 				timer = setTimeout(attempt, RETRY_DELAY_MS);
 			}
 		}

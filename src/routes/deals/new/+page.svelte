@@ -2,6 +2,7 @@
 	import { Principal } from '@icp-sdk/core/principal';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import AmountField from '$lib/components/AmountField.svelte';
 	import AppBottomNav from '$lib/components/AppBottomNav.svelte';
 	import AuthGuard from '$lib/components/AuthGuard.svelte';
 	import Backdrop from '$lib/components/Backdrop.svelte';
@@ -86,6 +87,7 @@
 	// every bound deal (recipient or payer pre-bound). Tips skip it.
 	let isBound = $derived(role !== 'tip-create');
 	let fees = $state<FeeSchedule | undefined>(undefined);
+	let costFailed = $state(false);
 
 	// Loaded only once a counterparty is set: a tip has no fee to show.
 	$effect(() => {
@@ -96,7 +98,8 @@
 		return retryUntilLoaded({
 			name: 'the fee schedule',
 			load: getFees,
-			onload: (schedule) => (fees = schedule)
+			onload: (schedule) => (fees = schedule),
+			onfail: () => (costFailed = true)
 		});
 	});
 
@@ -106,7 +109,8 @@
 		retryUntilLoaded({
 			name: 'the ledger fee',
 			load: () => ledgerFee({ token: SETTLEMENT_LEDGER }),
-			onload: (fee) => (transferFee = fee)
+			onload: (fee) => (transferFee = fee),
+			onfail: () => (costFailed = true)
 		})
 	);
 
@@ -228,30 +232,7 @@
 			<TextInput id="counterparty" bind:value={counterpartyText} placeholder="abcde-12345-…" />
 		</FormField>
 
-		<div class="flex flex-col gap-[8px]">
-			<div class="flex items-center justify-between">
-				<span class="text-default text-label font-sans font-medium tracking-[-0.32px]">
-					{$i18n.create.amount_label}
-				</span>
-				<span class="text-default text-label font-sans font-medium tracking-[-0.32px]">
-					{$i18n.create.currency_label}
-				</span>
-			</div>
-			<div class="flex items-center gap-[10px]">
-				<TextInput
-					id="amount"
-					bind:value={amountText}
-					placeholder="0.5"
-					inputmode="decimal"
-					variant="active"
-				/>
-				<span
-					class="border-primary-stroke text-primary-stroke rounded-input flex h-[41px] shrink-0 items-center px-[14px] font-sans text-[14px]"
-				>
-					{token?.symbol ?? ''}
-				</span>
-			</div>
-		</div>
+		<AmountField bind:value={amountText} {token} />
 
 		<FormField label={$i18n.create.expiry_label} htmlFor="expiry">
 			<TextInput id="expiry" type="datetime-local" bind:value={expiryLocal} />
@@ -301,6 +282,9 @@
 					{shown(totalAmount) ?? $i18n.deals.row.none}
 				</dd>
 			</dl>
+			{#if costFailed && deposit === undefined}
+				<p class="text-danger text-body2" role="alert">{$i18n.create.cost_error}</p>
+			{/if}
 		</section>
 
 		<FormField label={$i18n.create.title_deal_label} htmlFor="title-deal">
