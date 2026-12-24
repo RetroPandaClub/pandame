@@ -43,10 +43,11 @@ describe('deals.derived', () => {
 			expect(get(dealsAttentionCount)).toBe(2);
 		});
 
-		it('should not count an open tip or an expired deal, which nobody can sign', () => {
+		it('should not count an open tip or an expired deal, which nobody can act on', () => {
 			dealsStore.set([
 				deal(1n, { status: { Funded: null }, recipient: [] }),
-				deal(2n, { status: { Funded: null }, expires_at_ns: 1n })
+				deal(2n, { status: { Funded: null }, expires_at_ns: 1n }),
+				deal(3n, { status: { Created: null }, expires_at_ns: 1n })
 			]);
 
 			expect(get(dealsAttentionCount)).toBe(0);

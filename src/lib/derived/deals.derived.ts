@@ -3,7 +3,14 @@ import { ConsentStates, DealStatuses } from '$lib/enums/deal-status';
 import { clockStore } from '$lib/stores/clock.store';
 import { dealsStore } from '$lib/stores/deals.store';
 import type { Deal } from '$lib/types/deal';
-import { canSign, consentOf, dealStatus, isTerminal, sideOf } from '$lib/utils/deal.utils';
+import {
+	canSign,
+	consentOf,
+	dealStatus,
+	isExpired,
+	isTerminal,
+	sideOf
+} from '$lib/utils/deal.utils';
 import type { Principal } from '@icp-sdk/core/principal';
 import { derived } from 'svelte/store';
 
@@ -41,7 +48,9 @@ const needsMyAction = (deal: Deal, principal: Principal, nowNs: bigint): boolean
 
 	return (
 		canSign(deal, side, nowNs) ||
-		(dealStatus(deal) === DealStatuses.Created && consentOf(deal, side) === ConsentStates.Pending)
+		(dealStatus(deal) === DealStatuses.Created &&
+			consentOf(deal, side) === ConsentStates.Pending &&
+			!isExpired(deal, nowNs))
 	);
 };
 
