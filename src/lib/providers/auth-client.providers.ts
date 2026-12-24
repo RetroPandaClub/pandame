@@ -3,8 +3,7 @@ import {
 	AuthClient,
 	type AuthClientCreateOptions,
 	IdbStorage,
-	KEY_STORAGE_DELEGATION,
-	KEY_STORAGE_KEY
+	KEY_STORAGE_DELEGATION
 } from '@icp-sdk/auth/client';
 import type { Identity } from '@icp-sdk/core/agent';
 import { DelegationChain, isDelegationValid } from '@icp-sdk/core/identity';
@@ -31,8 +30,6 @@ export class AuthClientProvider {
 	// anything else the app keeps in IndexedDB.
 	readonly #storage: IdbStorage;
 
-	#authClient: AuthClient | undefined;
-
 	private constructor() {
 		this.#storage = new IdbStorage();
 	}
@@ -45,7 +42,13 @@ export class AuthClientProvider {
 		return this.#instance;
 	}
 
-	#buildAuthClient = (signInOptions?: SignInAuthClientOptions): AuthClient =>
+	/**
+	 * Never cached: a client reads the stored session once and keeps it, so a
+	 * reused one would miss a sign-in made in another tab. It is synchronous so a
+	 * sign-in can call it straight from a user-gesture handler without tripping
+	 * popup blockers.
+	 */
+	createAuthClient = (signInOptions?: SignInAuthClientOptions): AuthClient =>
 		new AuthClient({
 			storage: this.#storage,
 			idleOptions: {
@@ -54,56 +57,6 @@ export class AuthClientProvider {
 			},
 			...signInOptions
 		});
-
-	// Kept async even though the constructor is synchronous, so every caller
-	// uniformly awaits and the shape matches `safeCreateAuthClient`.
-	// eslint-disable-next-line require-await
-	createAuthClient = async ({
-		forceRecreate
-	}: { forceRecreate?: boolean } = {}): Promise<AuthClient> => {
-		const authClient = this.#authClient;
-
-		if (forceRecreate !== true && nonNullish(authClient)) {
-			return authClient;
-		}
-
-		this.#authClient = this.#buildAuthClient();
-
-		return this.#authClient;
-	};
-
-	/**
-	 * Clears any stored key and delegation before building a fresh client.
-	 *
-	 * Constructing a new `AuthClient` does not discard an existing delegation:
-	 * it pairs whatever delegation is in storage with whatever key is present.
-	 * Clearing the key without clearing the delegation would leave the
-	 * delegation pointing at a public key that no longer exists, which fails at
-	 * signature verification rather than at sign-in.
-	 */
-	safeCreateAuthClient = async (): Promise<AuthClient> => {
-		await Promise.all([
-			this.#storage.remove(KEY_STORAGE_KEY),
-			this.#storage.remove(KEY_STORAGE_DELEGATION)
-		]);
-
-		return await this.createAuthClient({ forceRecreate: true });
-	};
-
-	/**
-	 * Builds a client bound to one sign-in attempt.
-	 *
-	 * `identityProvider`, `derivationOrigin`,
-	 * `windowOpenerFeatures` and `openIdProvider` are constructor-bound rather
-	 * than arguments to `login()`, so each sign-in needs its own client.
-	 * Construction stays synchronous so this can be called straight from a
-	 * user-gesture handler without tripping popup blockers.
-	 */
-	createAuthClientForSignIn = (signInOptions: SignInAuthClientOptions): AuthClient => {
-		this.#authClient = this.#buildAuthClient(signInOptions);
-
-		return this.#authClient;
-	};
 
 	/**
 	 * Resolves the current identity, or `undefined` when signed out.
@@ -117,9 +70,11 @@ export class AuthClientProvider {
 			return undefined;
 		}
 
-		const authClient = await this.createAuthClient();
+		const identity = await this.createAuthClient().getIdentity();
 
-		return await authClient.getIdentity();
+		// A sign-in stores its delegation before its key. A read in between, such as
+		// the one on focus when the popup closes, finds no key: not a session yet.
+		return identity.getPrincipal().isAnonymous() ? undefined : identity;
 	};
 
 	#hasValidDelegation = async (): Promise<boolean> => {
@@ -167,12 +122,4 @@ export class AuthClientProvider {
 		// Delegation expiries are nanoseconds; `Date.now()` is milliseconds.
 		return Number(earliest / 1_000_000n);
 	};
-
-	get storage(): IdbStorage {
-		return this.#storage;
-	}
-
-	reset() {
-		this.#authClient = undefined;
-	}
 }
