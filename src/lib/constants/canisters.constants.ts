@@ -47,6 +47,6 @@ export const profilesCanisterId = (): Principal => {
 export const ICP_LEDGER_CANISTER_ID = 'ryjl3-tyaaa-aaaaa-aaaba-cai';
 
 // Test ICP ledger from https://github.com/dfinity/ledger-faucet: a clone of the
-// ICP ledger on mainnet, backed by a faucet, so the deployed app can go through
-// the whole escrow flow without moving real ICP.
+// ICP ledger on mainnet, backed by a faucet, so the deployed app can create
+// a deal and settle it without real ICP.
 export const TESTICP_LEDGER_CANISTER_ID = 'xafvr-biaaa-aaaai-aql5q-cai';
