@@ -17,13 +17,7 @@
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal, DealSide } from '$lib/types/deal';
-	import {
-		consentState,
-		dealStatus,
-		isExpired,
-		sideOf,
-		signatureState
-	} from '$lib/utils/deal.utils';
+	import { consentOf, dealStatus, isExpired, sideOf, signatureOf } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 
 	interface Props {
@@ -39,20 +33,8 @@
 
 	let mySide: DealSide = $derived(sideOf(deal, $userPrincipal));
 	let status = $derived(dealStatus(deal));
-	let myConsent = $derived(
-		mySide === 'payer'
-			? consentState(deal.payer_consent)
-			: mySide === 'recipient'
-				? consentState(deal.recipient_consent)
-				: undefined
-	);
-	let mySignature = $derived(
-		mySide === 'payer'
-			? signatureState(deal.payer_signature)
-			: mySide === 'recipient'
-				? signatureState(deal.recipient_signature)
-				: undefined
-	);
+	let myConsent = $derived(consentOf(deal, mySide));
+	let mySignature = $derived(signatureOf(deal, mySide));
 	let isBound = $derived(fromNullable(deal.recipient) !== undefined);
 	let expired = $derived(isExpired(deal, $clockStore));
 	let disputeId = $derived(fromNullable(deal.dispute));

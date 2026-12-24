@@ -4,6 +4,7 @@ import type { Deal } from '$lib/types/deal';
 import type { Dispute } from '$lib/types/dispute';
 import {
 	closedAtNs,
+	consentOf,
 	dealCountdown,
 	dealDispute,
 	dealTitle,
@@ -13,6 +14,7 @@ import {
 	expiryPolicyFromName,
 	expiryPolicyName,
 	isClaimableTip,
+	signatureOf,
 	signedAmount
 } from '$lib/utils/deal.utils';
 import { Principal } from '@icp-sdk/core/principal';
@@ -103,6 +105,30 @@ describe('deal.utils', () => {
 		it('should be positive for the recipient and for a viewer who is not a party', () => {
 			expect(signedAmount(deal, 'recipient')).toBe(100_000_000n);
 			expect(signedAmount(deal, 'unknown')).toBe(100_000_000n);
+		});
+	});
+
+	describe('consentOf and signatureOf', () => {
+		const deal: Pick<
+			Deal,
+			'payer_consent' | 'recipient_consent' | 'payer_signature' | 'recipient_signature'
+		> = {
+			payer_consent: { Accepted: null },
+			recipient_consent: { Pending: null },
+			payer_signature: { Yes: null },
+			recipient_signature: { Empty: null }
+		};
+
+		it('should read the side that is asked for', () => {
+			expect(consentOf(deal, 'payer')).toBe('Accepted');
+			expect(consentOf(deal, 'recipient')).toBe('Pending');
+			expect(signatureOf(deal, 'payer')).toBe('Yes');
+			expect(signatureOf(deal, 'recipient')).toBe('Empty');
+		});
+
+		it('should give nothing for someone who is not a party', () => {
+			expect(consentOf(deal, 'unknown')).toBeUndefined();
+			expect(signatureOf(deal, 'unknown')).toBeUndefined();
 		});
 	});
 
