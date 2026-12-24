@@ -23,7 +23,7 @@ describe('parse.utils', () => {
 			expect(parseDealId('18446744073709551615')).toBe(18_446_744_073_709_551_615n);
 		});
 
-		it.each([undefined, '', '-1', '0x10', '1.5', ' 1', 'abc'])(
+		it.each([undefined, '', '-1', '0x10', '1.5', ' 1', 'abc', '18446744073709551616'])(
 			'should give undefined for %j',
 			(text) => {
 				expect(parseDealId(text)).toBeUndefined();

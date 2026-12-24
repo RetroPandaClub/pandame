@@ -1,3 +1,4 @@
+import { NAT64_MAX } from '$lib/constants/app.constants';
 import { isNullish } from '@dfinity/utils';
 import { Principal } from '@icp-sdk/core/principal';
 
@@ -17,6 +18,14 @@ export const parsePrincipal = (text: string | undefined): Principal | undefined 
 	}
 };
 
-// Only plain digits: `BigInt` also takes `''`, `-1` and `0x10`, which are no deal's id.
-export const parseDealId = (text: string | undefined): bigint | undefined =>
-	text !== undefined && /^\d+$/.test(text) ? BigInt(text) : undefined;
+// Only plain digits: `BigInt` also takes `''`, `-1` and `0x10`, which are no
+// deal's id, and neither is a number the canister has no room for.
+export const parseDealId = (text: string | undefined): bigint | undefined => {
+	if (text === undefined || !/^\d+$/.test(text)) {
+		return undefined;
+	}
+
+	const id = BigInt(text);
+
+	return id <= NAT64_MAX ? id : undefined;
+};
