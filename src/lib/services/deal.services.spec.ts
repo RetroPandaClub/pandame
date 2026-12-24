@@ -1,6 +1,7 @@
 import type { EscrowDid } from '$declarations';
 import * as escrowApi from '$lib/api/escrow.api';
 import * as ledgerApi from '$lib/api/icrc-ledger.api';
+import { ESCROW_CANISTER_ID } from '$lib/constants/canisters.constants';
 import { ICP_LEDGER } from '$lib/constants/tokens.constants';
 import {
 	consentDeal,
@@ -96,6 +97,8 @@ describe('deal.services', () => {
 
 			expect(ledgerApi.approve).toHaveBeenCalledWith(
 				expect.objectContaining({
+					ledgerCanisterId: ICP_LEDGER.ledgerCanisterId,
+					spender: { owner: ESCROW_CANISTER_ID, subaccount: undefined },
 					amount: preApprovalAmount({
 						role: 'recipient-consent',
 						disputeReservePerParty: reserve,
@@ -286,6 +289,39 @@ describe('deal.services', () => {
 				expect.objectContaining({ params: expect.objectContaining({ expiry_policy: [] }) })
 			);
 		});
+
+		it.each(['payer', 'recipient'] as const)(
+			'should let only the escrow spend, and bind the counterparty as the %s',
+			async (side) => {
+				const counterparty = Ed25519KeyIdentity.generate().getPrincipal();
+
+				await createAndFundDeal({
+					amount,
+					expires_at_ns: expiresAtNs,
+					token: ICP_LEDGER,
+					[side]: counterparty
+				});
+
+				expect(ledgerApi.approve).toHaveBeenCalledWith(
+					expect.objectContaining({
+						ledgerCanisterId: ICP_LEDGER.ledgerCanisterId,
+						spender: { owner: ESCROW_CANISTER_ID, subaccount: undefined }
+					})
+				);
+				expect(escrowApi.createDeal).toHaveBeenCalledWith(
+					expect.objectContaining({
+						params: expect.objectContaining({
+							amount,
+							asset: { Icrc: Principal.fromText(ICP_LEDGER.ledgerCanisterId) },
+							expires_at_ns: expiresAtNs,
+							payer: [],
+							recipient: [],
+							[side]: [counterparty]
+						})
+					})
+				);
+			}
+		);
 
 		it('should approve a two-party deal from the live fee schedule', async () => {
 			await createAndFundDeal({
