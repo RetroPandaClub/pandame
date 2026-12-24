@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fromNullable } from '@dfinity/utils';
+	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
 	import type { Deal } from '$lib/types/deal';
 	import { expiryPolicyApplies, expiryPolicyCopy, expiryPolicyName } from '$lib/utils/deal.utils';
@@ -35,7 +36,7 @@
 	</div>
 {/if}
 
-{#if expiryPolicyApplies(deal)}
+{#if expiryPolicyApplies(deal, $clockStore)}
 	<div class="border-border-soft bg-bg-elevated flex flex-col gap-2 rounded-xl border p-4">
 		<dl class="flex items-baseline justify-between gap-3">
 			<dt class="text-body2 text-muted">{$i18n.expiry_policy.label}</dt>

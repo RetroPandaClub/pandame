@@ -1,6 +1,7 @@
 import {
 	ConsentStates,
 	DealStatuses,
+	SignatureStates,
 	TERMINAL_DEAL_STATUSES,
 	type ConsentState,
 	type DealStatusName,
@@ -148,6 +149,26 @@ export const signatureOf = (
 	return signatureState(side === 'payer' ? deal.payer_signature : deal.recipient_signature);
 };
 
+// Whose signature is missing on a deal that only one party signed. Nobody can
+// sign from the expiry on, so from then on nobody is waited for.
+export const waitingFor = (
+	deal: Pick<Deal, 'payer_signature' | 'recipient_signature' | 'status' | 'expires_at_ns'>,
+	nowNs: bigint
+): 'payer' | 'recipient' | undefined => {
+	if (dealStatus(deal) !== DealStatuses.Funded || isExpired(deal, nowNs)) {
+		return undefined;
+	}
+
+	const payerSigned = signatureOf(deal, 'payer') !== SignatureStates.Empty;
+	const recipientSigned = signatureOf(deal, 'recipient') !== SignatureStates.Empty;
+
+	if (payerSigned === recipientSigned) {
+		return undefined;
+	}
+
+	return payerSigned ? 'recipient' : 'payer';
+};
+
 export const isFullyConsented = (
 	deal: Pick<Deal, 'payer_consent' | 'recipient_consent'>
 ): boolean =>
@@ -199,11 +220,18 @@ export const expiryPolicyCopy = (
 		}
 	})[name];
 
-// Only a two-party deal before any dispute: a tip has no policy, and once disputed or closed the expiry no longer decides.
-export const expiryPolicyApplies = (deal: Pick<Deal, 'recipient' | 'status'>): boolean => {
+// Only a two-party deal before any dispute: a tip has no policy, and once
+// disputed or closed the expiry no longer decides. The canister applies it to a
+// funded deal alone: one still waiting for a consent at its expiry stays as it
+// is until a party cancels or declines it.
+export const expiryPolicyApplies = (
+	deal: Pick<Deal, 'recipient' | 'status' | 'expires_at_ns'>,
+	nowNs: bigint
+): boolean => {
 	const status = dealStatus(deal);
+
 	return (
 		fromNullable(deal.recipient) !== undefined &&
-		(status === DealStatuses.Created || status === DealStatuses.Funded)
+		(status === DealStatuses.Funded || (status === DealStatuses.Created && !isExpired(deal, nowNs)))
 	);
 };

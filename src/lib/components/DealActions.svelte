@@ -39,8 +39,9 @@
 	let expired = $derived(isExpired(deal, $clockStore));
 	let disputeId = $derived(fromNullable(deal.dispute));
 
-	// The canister refuses a first consent, a signature and a tip claim
-	// once the deal has expired: the expiry rules settle it instead.
+	// The canister refuses a first consent, a signature and a tip claim once the
+	// deal has expired. The expiry rules settle a funded deal; one never accepted
+	// stays until a party cancels or declines it.
 	const canConsent = $derived(
 		mySide !== 'unknown' &&
 			status === DealStatuses.Created &&

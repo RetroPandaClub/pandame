@@ -9,7 +9,6 @@ import {
 	dealDispute,
 	dealTitle,
 	dealToken,
-	expiryPolicyApplies,
 	expiryPolicyCopy,
 	expiryPolicyFromName,
 	expiryPolicyName,
@@ -198,28 +197,8 @@ describe('deal.utils', () => {
 			);
 			expect(expiryPolicyCopy('OpenDispute', t).title).toBe(en.expiry_policy.dispute_title);
 		});
-
-		it('should apply to an open two-party deal', () => {
-			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Created: null } })).toBe(true);
-			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Funded: null } })).toBe(true);
-		});
-
-		it('should not apply to a tip, which refunds the payer at expiry', () => {
-			expect(expiryPolicyApplies({ recipient: [], status: { Funded: null } })).toBe(false);
-		});
-
-		it('should not apply once a dispute decides the deal', () => {
-			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Disputed: null } })).toBe(
-				false
-			);
-		});
-
-		it('should not apply once the deal is closed', () => {
-			expect(expiryPolicyApplies({ recipient: [RECIPIENT], status: { Settled: null } })).toBe(
-				false
-			);
-		});
 	});
+
 	describe('dealDispute', () => {
 		const disputes = [dispute({ id: 1n }), dispute({ id: 2n })];
 

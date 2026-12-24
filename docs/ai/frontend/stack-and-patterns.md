@@ -224,7 +224,8 @@ route / component
   through `expiryPolicyCopy`). `createAndFundDeal` sends it as a variant and
   sends `[]` for a tip, which has no policy and would be refused. The deal
   page shows the policy and what it does at expiry with `DealExpiryCard`
-  while `expiryPolicyApplies` (an open deal with a bound recipient), so the
+  while `expiryPolicyApplies` (an open deal with a bound recipient, until it
+  expires without both consents), so the
   counterparty reads it before consenting. When
   `awaiting_arbitrators_since_ns` is set, the same card shows "Looking for
   arbitrators": the deal expired with a mixed tally, too few arbitrators can
