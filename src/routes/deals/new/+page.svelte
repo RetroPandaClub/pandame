@@ -19,9 +19,10 @@
 	import UploadCTA from '$lib/components/UploadCTA.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
-	import { DEAL_ROUTE, HISTORY_ROUTE } from '$lib/constants/routes.constants';
+	import { DEAL_ROUTE, dealModeOf, HISTORY_ROUTE } from '$lib/constants/routes.constants';
 	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 	import { settlementToken } from '$lib/derived/tokens.derived';
+	import type { DealMode } from '$lib/enums/deal-mode';
 	import { EXPIRY_POLICY_DEFAULT, type ExpiryPolicyName } from '$lib/enums/expiry-policy';
 	import { ledgerFee } from '$lib/services/balance.services';
 	import {
@@ -37,11 +38,9 @@
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
 	import { formatTokenAmount, msToNs, parseTokenAmount } from '$lib/utils/format.utils';
 
-	type Mode = 'pay' | 'receive';
-
 	// Initial tab is taken from the `side` query param so the home
 	// chatbot's Pay / Receive pick lands on the matching variant.
-	let mode: Mode = $state(page.url.searchParams.get('side') === 'receive' ? 'receive' : 'pay');
+	let mode: DealMode = $state(dealModeOf(page.url));
 	let counterpartyText = $state('');
 	let amountText = $state('');
 	let expiryLocal = $state(defaultExpiry());

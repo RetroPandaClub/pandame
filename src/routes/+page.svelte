@@ -9,57 +9,32 @@
 	import WelcomeScreen from '$lib/components/WelcomeScreen.svelte';
 	import {
 		HISTORY_ROUTE,
-		NEW_DEAL_ROUTE,
+		NEW_DEAL_MODE_ROUTE,
 		TRANSACTIONS_TAB_ROUTE
 	} from '$lib/constants/routes.constants';
 	import { userSignedIn } from '$lib/derived/user.derived';
+	import { DealModes, type DealMode } from '$lib/enums/deal-mode';
 	import { TransactionsTabs } from '$lib/enums/transactions-tab';
 	import { i18n } from '$lib/stores/i18n.store';
 
-	type Mode = 'pay' | 'receive';
+	// The first answer opens one of the two branches of the chat.
+	type Branch = 'create' | 'see-deals';
 
-	// The chatbot is a single decision tree with two branches: Create
-	// (multi-step wizard ending in `/deals/new`) and See Deal (one-step
-	// filter pick ending in `/transactions?tab=…` or `/history`). Each
-	// branch is gated by a separate `intent…` flag so the two are
-	// mutually exclusive and the user can't end up in a half-finished
-	// state.
-	let intentCreate = $state(false);
-	let intentSeeDeal = $state(false);
-	let mode: Mode | undefined = $state(undefined);
+	let branch: Branch | undefined = $state(undefined);
+	let mode: DealMode | undefined = $state(undefined);
 
 	// Header chip text mirrors the chatbot's current branch:
 	// "Hello!" → "New Deal" once the user commits to the create flow,
 	// → "See Deal" once they pick the see-deals branch.
 	let headerChip = $derived.by(() => {
-		if (intentCreate) {
+		if (branch === 'create') {
 			return $i18n.home.chip_new_deal;
 		}
-		if (intentSeeDeal) {
+		if (branch === 'see-deals') {
 			return $i18n.home.chip_see_deal;
 		}
 		return $i18n.home.chip_hello;
 	});
-
-	const startCreate = () => {
-		intentCreate = true;
-		intentSeeDeal = false;
-	};
-	const startSeeDeal = () => {
-		intentSeeDeal = true;
-		intentCreate = false;
-	};
-	const choosePay = () => {
-		mode = 'pay';
-	};
-	const chooseReceive = () => {
-		mode = 'receive';
-	};
-	const newDealRoute = (expert: boolean): string => {
-		const params = [mode === 'receive' && 'side=receive', expert && 'mode=expert'].filter(Boolean);
-
-		return params.length === 0 ? NEW_DEAL_ROUTE : `${NEW_DEAL_ROUTE}?${params.join('&')}`;
-	};
 </script>
 
 {#if !$userSignedIn}
@@ -91,19 +66,19 @@
 				{
 					id: 'create',
 					label: $i18n.home.choice_create,
-					pressed: intentCreate,
-					onclick: startCreate
+					pressed: branch === 'create',
+					onclick: () => (branch = 'create')
 				},
 				{
 					id: 'history',
 					label: $i18n.home.choice_history,
-					pressed: intentSeeDeal,
-					onclick: startSeeDeal
+					pressed: branch === 'see-deals',
+					onclick: () => (branch = 'see-deals')
 				}
 			]}
 		/>
 
-		{#if intentSeeDeal}
+		{#if branch === 'see-deals'}
 			<ChatBubble side="bot">
 				{$i18n.home.bot_see_deal_filter}
 			</ChatBubble>
@@ -139,7 +114,7 @@
 			/>
 		{/if}
 
-		{#if intentCreate}
+		{#if branch === 'create'}
 			<ChatBubble side="bot">
 				{$i18n.home.bot_pay_or_receive}
 			</ChatBubble>
@@ -149,14 +124,14 @@
 					{
 						id: 'pay',
 						label: $i18n.home.choice_pay,
-						pressed: mode === 'pay',
-						onclick: choosePay
+						pressed: mode === DealModes.Pay,
+						onclick: () => (mode = DealModes.Pay)
 					},
 					{
 						id: 'receive',
 						label: $i18n.home.choice_receive,
-						pressed: mode === 'receive',
-						onclick: chooseReceive
+						pressed: mode === DealModes.Receive,
+						onclick: () => (mode = DealModes.Receive)
 					}
 				]}
 			/>
@@ -172,12 +147,12 @@
 					{
 						id: 'guided',
 						label: $i18n.home.choice_guided,
-						href: newDealRoute(false)
+						href: NEW_DEAL_MODE_ROUTE(mode)
 					},
 					{
 						id: 'expert',
 						label: $i18n.home.choice_expert,
-						href: newDealRoute(true)
+						href: `${NEW_DEAL_MODE_ROUTE(mode)}&mode=expert`
 					}
 				]}
 			/>
