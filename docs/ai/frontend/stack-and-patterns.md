@@ -256,7 +256,7 @@ route / component
   and again in `:root, [data-theme='light']` (the runtime value). Dark mode is
   filling the scaffolded `[data-theme='dark']` block; no component changes.
 - Use the semantic utilities: `bg-bg` (canvas), `bg-bg-elevated` (cards,
-  inputs, modals), `bg-bg-soft`, `bg-bg-inverse`, `text-default`,
+  inputs, modals), `bg-bg-soft`, `text-default`,
   `text-default-inverse` (on brand fills), `text-muted`, `text-subtle`,
   `border-border`, `border-border-soft`, `bg-primary`, `primary-stroke`,
   `primary-light`, `shape-primary`, `success`, `warning`, `danger`, the
@@ -275,7 +275,7 @@ route / component
   and the nav badge do. An inline element needs `inline-block`, or the scale
   does not show. `Tabs` slides one pill between equal-width tabs.
 - Class order is sorted by `prettier-plugin-tailwindcss`.
-- Mobile-first: design at 375 × 812, add `md:` / `tall:` variants for larger
+- Mobile-first: design at 375 × 812, add `md:` variants for larger
   screens.
 
 ## Page composition
