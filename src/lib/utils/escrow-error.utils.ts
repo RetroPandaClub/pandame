@@ -1,6 +1,21 @@
-import { EscrowCanisterError } from '$lib/canisters/escrow.canister';
+import type { DealError } from '$lib/types/deal';
 import type { Token } from '$lib/types/token';
 import { formatTokenAmount } from '$lib/utils/format.utils';
+import { jsonReplacer } from '@dfinity/utils';
+
+// Preserves the original `EscrowError` payload so call sites can
+// branch on the variant tag instead of regex'ing the JSON message.
+export class EscrowCanisterError extends Error {
+	readonly variant: DealError;
+	readonly op: string;
+
+	constructor(op: string, variant: DealError) {
+		super(`Failed to ${op}: ${JSON.stringify(variant, jsonReplacer)}`);
+		this.name = 'EscrowCanisterError';
+		this.op = op;
+		this.variant = variant;
+	}
+}
 
 // Falls back to `err.message` so a new variant still surfaces: adding
 // one will compile but render the raw payload until a mapping is added.
