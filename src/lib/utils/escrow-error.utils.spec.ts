@@ -13,7 +13,6 @@ const t: I18n = { lang: 'en', ...en };
 const escrowError = (variant: EscrowError['variant']): EscrowError => ({
 	name: 'EscrowCanisterError',
 	message: 'Failed to consent_deal',
-	op: 'consent_deal',
 	variant
 });
 

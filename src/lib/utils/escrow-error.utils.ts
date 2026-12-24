@@ -7,12 +7,10 @@ import { jsonReplacer } from '@dfinity/utils';
 // branch on the variant tag instead of regex'ing the JSON message.
 export class EscrowCanisterError extends Error {
 	readonly variant: DealError;
-	readonly op: string;
 
 	constructor(op: string, variant: DealError) {
 		super(`Failed to ${op}: ${JSON.stringify(variant, jsonReplacer)}`);
 		this.name = 'EscrowCanisterError';
-		this.op = op;
 		this.variant = variant;
 	}
 }
