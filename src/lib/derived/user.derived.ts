@@ -7,8 +7,6 @@ export const userSignedIn: Readable<boolean> = derived(
 	(user) => user !== null && user !== undefined
 );
 
-export const userNotSignedIn: Readable<boolean> = derived(userSignedIn, (signedIn) => !signedIn);
-
 // Read this instead of `$userStore?.key` so every component agrees on
 // the principal source of truth and shape changes stay single-file.
 export const userPrincipalText: Readable<string | undefined> = derived(

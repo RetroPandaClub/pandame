@@ -8,9 +8,6 @@ export const arbitratorStatus = (
 ): ArbitratorStatusName =>
 	variantKey<ArbitratorStatusName>(arbitrator.status as Record<ArbitratorStatusName, unknown>);
 
-export const statusName = (status: ArbitratorStatus): ArbitratorStatusName =>
-	variantKey<ArbitratorStatusName>(status as Record<ArbitratorStatusName, unknown>);
-
 const STATUS_BY_NAME: Record<ArbitratorStatusName, ArbitratorStatus> = {
 	Active: { Active: null },
 	Suspended: { Suspended: null },

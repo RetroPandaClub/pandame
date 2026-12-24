@@ -11,28 +11,6 @@ import {
 import type { Identity } from '@icp-sdk/core/agent';
 import { Principal } from '@icp-sdk/core/principal';
 
-export const transfer = async ({
-	identity,
-	to,
-	amount,
-	createdAt,
-	ledgerCanisterId
-}: {
-	identity: Identity;
-	to: IcrcAccount;
-	amount: bigint;
-	createdAt?: bigint;
-	ledgerCanisterId: CanisterIdText;
-}): Promise<IcrcLedgerDid.BlockIndex> => {
-	const { transfer } = await ledgerCanister({ identity, ledgerCanisterId });
-
-	return transfer({
-		to: toCandidAccount(to),
-		amount,
-		...(nonNullish(createdAt) ? { created_at_time: createdAt } : {})
-	});
-};
-
 export const approve = async ({
 	identity,
 	ledgerCanisterId,

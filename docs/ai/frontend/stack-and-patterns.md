@@ -23,7 +23,7 @@ share links.
 | A callback prop (`onpicked`, `onclose`)                 | `$bindable`, unless the API needs it           |
 | `{#each items as item (item.id)}`                       | an `each` without a key (eslint error)         |
 
-Example: [`Chip.svelte:6`](../../../src/lib/components/Chip.svelte): `Props`
+Example: [`Button.svelte`](../../../src/lib/components/Button.svelte): `Props`
 declared in the file after the imports, required props first, optional
 callbacks typed `() => void | Promise<void>`, variant classes in one
 `Record<Variant, string>` instead of nested ternaries.

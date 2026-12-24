@@ -38,7 +38,6 @@
 		"chip_hello": "Hello!",
 		"chip_new_deal": "New Deal",
 		"chip_see_deal": "See Deal",
-		"opening_chip": "Hello!",
 		"bot_greeting_prefix": "Hello. Welcome to ",
 		"bot_greeting_brand": "PandaMe!",
 		"bot_greeting_suffix": " What would you like to do?",
@@ -84,10 +83,6 @@
 		"intro": "If you and your counterparty disagree on whether the deal was fulfilled, you can escalate to a panel of arbitrators. Each arbitrator votes; the majority decision releases or refunds the funds.",
 		"loading": "Loading the dispute…",
 		"deal_not_found": "We couldn't find that deal under your principal.",
-		"evidence_label": "Evidence",
-		"evidence_hint": "PDF, JPG or PNG · 10 MB max",
-		"reason_label": "What went wrong?",
-		"reason_placeholder": "Describe the dispute in a few sentences.",
 		"open_cta": "Open dispute",
 		"cancel_cta": "Back",
 		"back_to_deal": "Back to deal",
@@ -319,10 +314,7 @@
 		},
 		"status": {
 			"aborted": "Aborted",
-			"aborted_description": "Both parties rejected completion. The funds have been refunded to the payer.",
-			"disputed": "Disputed",
-			"arbitrated_settled": "Arbitrated · settled",
-			"arbitrated_refunded": "Arbitrated · refunded"
+			"aborted_description": "Both parties rejected completion. The funds have been refunded to the payer."
 		}
 	},
 	"create": {

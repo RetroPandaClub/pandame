@@ -3,15 +3,14 @@
 Only when nothing in [`../reusability.md`](../reusability.md) fits, even with
 a new prop.
 
-1. **Search.** The catalog, then `src/lib/components/**/*.svelte`. Something
-   marked **(unused)** that fits is reused, not rewritten.
+1. **Search.** The catalog, then `src/lib/components/**/*.svelte`.
 2. **Name.** PascalCase for the role, not the look (`DisputeCard`, not
    `RedPanel`); no `Component` / `Widget` suffix.
 3. **Place.** Flat in `src/lib/components/`, icons in `icons/`. Ask before a
    feature subfolder.
 4. **Props.** A named `interface Props` in the file, required props first,
    optional callbacks typed `() => void | Promise<void>`, no `$bindable` by
-   default. Model: [`Chip.svelte`](../../../../src/lib/components/Chip.svelte).
+   default. Model: [`Button.svelte`](../../../../src/lib/components/Button.svelte).
 5. **Compose.** Build on `Button`, `BrandHeader`, `Sheet`, `Modal`, `Money`,
    `Countdown`, `EmptyState`, `TextInput`, `FormField`, `Tabs` and the icons
    instead of new markup. Variant classes go in one `Record<Variant, string>`.

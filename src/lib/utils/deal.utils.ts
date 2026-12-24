@@ -1,5 +1,4 @@
 import {
-	ConsentStates,
 	DealStatuses,
 	TERMINAL_DEAL_STATUSES,
 	type ConsentState,
@@ -124,12 +123,6 @@ export const sideOf = (
 
 	return 'unknown';
 };
-
-export const isFullyConsented = (
-	deal: Pick<Deal, 'payer_consent' | 'recipient_consent'>
-): boolean =>
-	consentState(deal.payer_consent) === ConsentStates.Accepted &&
-	consentState(deal.recipient_consent) === ConsentStates.Accepted;
 
 // What the deal shows its amounts in: the symbol, name and decimals its ledger had at create time, so a later ledger change or another selected token does not restate it.
 export const dealToken = ({

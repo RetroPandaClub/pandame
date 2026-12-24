@@ -16,12 +16,6 @@ export const Votes = {
 
 export type VoteName = (typeof Votes)[keyof typeof Votes];
 
-// `Abstain` excluded: parties must agree on a verdict, not "no opinion".
-export const WITHDRAW_VOTES: readonly VoteName[] = [
-	Votes.ConcludedCorrectly,
-	Votes.IncorrectlyConcluded
-];
-
 // Keys of the canister's `DisputeOutcome` variant, so the UI can switch
 // without unwrapping the variant shape.
 export const DisputeOutcomes = {

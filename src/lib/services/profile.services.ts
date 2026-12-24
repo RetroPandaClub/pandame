@@ -3,7 +3,7 @@ import { getProfile as getProfileApi, setProfile } from '$lib/api/profiles.api';
 import { getIdentityOrAnonymous, safeGetIdentityOnce } from '$lib/services/identity.services';
 import { emptyProfile, type UserProfile } from '$lib/types/profile';
 import { defaultAvatarUrlForPrincipal } from '$lib/utils/avatar.utils';
-import { fromNullable, isNullish, nonNullish, toNullable } from '@dfinity/utils';
+import { fromNullable, nonNullish, toNullable } from '@dfinity/utils';
 import { Principal } from '@icp-sdk/core/principal';
 
 /**
@@ -74,6 +74,3 @@ export const ensureProfile = async (principal: string): Promise<UserProfile> => 
 		avatar_url: defaultAvatarUrlForPrincipal(principal)
 	});
 };
-
-export const profileIsEmpty = (profile: UserProfile): boolean =>
-	isNullish(profile.username) || profile.username.length === 0;

@@ -195,17 +195,6 @@ export class EscrowCanister extends Canister<EscrowService> {
 		);
 	};
 
-	getEscrowAccount = async ({
-		dealId,
-		...queryParams
-	}: {
-		dealId: bigint;
-	} & QueryParams): Promise<EscrowDid.Account> => {
-		const { get_escrow_account } = this.caller(queryParams);
-
-		return unwrap(await get_escrow_account(dealId), 'get escrow account');
-	};
-
 	listMyDeals = async ({
 		offset,
 		limit,
@@ -253,17 +242,6 @@ export class EscrowCanister extends Canister<EscrowService> {
 		const { get_dispute } = this.caller(queryParams);
 
 		return unwrap(await get_dispute(disputeId), 'get dispute');
-	};
-
-	getPublicDispute = async ({
-		disputeId,
-		...queryParams
-	}: {
-		disputeId: bigint;
-	} & QueryParams): Promise<EscrowDid.PublicDisputeView> => {
-		const { get_public_dispute } = this.caller(queryParams);
-
-		return unwrap(await get_public_dispute(disputeId), 'get public dispute');
 	};
 
 	listMyDisputes = async ({
@@ -427,26 +405,5 @@ export class EscrowCanister extends Canister<EscrowService> {
 		const { get_fees } = this.caller(queryParams ?? {});
 
 		return await get_fees();
-	};
-
-	getConfig = async (queryParams?: QueryParams): Promise<EscrowDid.Config> => {
-		const { config } = this.caller(queryParams ?? {});
-
-		return await config();
-	};
-
-	updateConfig = async ({
-		config,
-		...queryParams
-	}: {
-		config: EscrowDid.Config;
-	} & QueryParams): Promise<void> => {
-		const { update_config } = this.caller(queryParams);
-
-		const result = await update_config(config);
-
-		if ('Err' in result) {
-			throw new Error(`Failed to update config: ${JSON.stringify(result.Err)}`);
-		}
 	};
 }

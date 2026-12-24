@@ -2,8 +2,6 @@ import { profileStore } from '$lib/stores/profile.store';
 import { shortPrincipal } from '$lib/utils/format.utils';
 import { derived } from 'svelte/store';
 
-export const profileLoaded = derived(profileStore, (profile) => profile !== undefined);
-
 /**
  * Best-effort display name: full name → username → short principal.
  */
