@@ -143,8 +143,7 @@ icon library.
 | `dispute.constants`   | `PANEL_SIZE_FAST`, `PANEL_SIZE_FAIR`, `PANEL_SIZE_SLOW`, `PANEL_SIZE_DEFAULT`                                                                                                                   |
 
 Canister IDs for deployed canisters are in
-[`.icp/data/mappings/ic.ids.json`](../../../.icp/data/mappings/ic.ids.json);
-`WEEK_IN_MS` is **(unused)**.
+[`.icp/data/mappings/ic.ids.json`](../../../.icp/data/mappings/ic.ids.json).
 
 ## Enums (`$lib/enums/`)
 

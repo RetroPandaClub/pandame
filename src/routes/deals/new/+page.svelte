@@ -18,6 +18,7 @@
 	import TextInput from '$lib/components/TextInput.svelte';
 	import UploadCTA from '$lib/components/UploadCTA.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
+	import { MINUTE_IN_MS, WEEK_IN_MS } from '$lib/constants/app.constants';
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
 	import { DEAL_ROUTE } from '$lib/constants/routes.constants';
 	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
@@ -172,11 +173,12 @@
 	}
 
 	function defaultExpiry(): string {
-		const nowMs = Date.now();
-		const tzOffsetMs = new Date(nowMs).getTimezoneOffset() * 60_000;
-		const localNowMs = nowMs - tzOffsetMs;
-		const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-		return new Date(localNowMs + sevenDaysMs).toISOString().slice(0, 16);
+		const inAWeek = new Date(Date.now() + WEEK_IN_MS);
+		// `datetime-local` takes local time without a zone, and `toISOString` writes UTC:
+		// shift by the offset of that day, which a clock change can make differ from today's.
+		const tzOffsetMs = inAWeek.getTimezoneOffset() * MINUTE_IN_MS;
+
+		return new Date(inAWeek.getTime() - tzOffsetMs).toISOString().slice(0, 16);
 	}
 </script>
 
