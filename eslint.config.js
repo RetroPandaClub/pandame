@@ -152,7 +152,7 @@ export default tseslint.config(
 	},
 	{
 		// CLI scripts report progress on stdout.
-		files: ['scripts/**/*.ts', 'scripts/**/*.mjs'],
+		files: ['scripts/**/*.ts'],
 		rules: {
 			'no-console': 'off'
 		}
