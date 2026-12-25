@@ -236,7 +236,8 @@
 			</p>
 		{/if}
 
-		{#if dealStatus(preview) !== DealStatuses.Funded}
+		<!-- A settled tip keeps its button: the preview does not say who was paid, the claim does. -->
+		{#if dealStatus(preview) !== DealStatuses.Funded && dealStatus(preview) !== DealStatuses.Settled}
 			<p class="text-body2 text-muted" role="note">{$i18n.errors.not_claimable}</p>
 		{:else if isExpired(preview, $clockStore)}
 			<p class="text-body2 text-muted" role="note">{$i18n.errors.deal_expired}</p>

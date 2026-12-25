@@ -396,6 +396,6 @@
 		"missing_claim_code": "This link has no claim code. Ask the sender for the full claim link.",
 		"invalid_claim_code": "This claim code does not match the deal. Ask the sender for the full claim link.",
 		"already_claimed": "Someone else has already claimed this tip.",
-		"not_claimable": "This tip can no longer be claimed."
+		"not_claimable": "This deal cannot be claimed."
 	}
 }
