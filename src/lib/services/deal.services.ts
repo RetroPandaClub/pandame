@@ -14,9 +14,10 @@ import { dealsStore } from '$lib/stores/deals.store';
 import type { Deal, ExpiryPolicy, FeeSchedule } from '$lib/types/deal';
 import type { TokenLedger } from '$lib/types/token';
 import { consentState, expiryPolicyFromName, sideOf } from '$lib/utils/deal.utils';
+import { TipAlreadyClaimedError } from '$lib/utils/escrow-error.utils';
 import { emit } from '$lib/utils/events.utils';
 import { readAllPages } from '$lib/utils/pagination.utils';
-import { toNullable } from '@dfinity/utils';
+import { fromNullable, toNullable } from '@dfinity/utils';
 import type { IcrcAccount } from '@icp-sdk/canisters/ledger/icrc';
 import { Principal } from '@icp-sdk/core/principal';
 
@@ -119,6 +120,11 @@ export const acceptDeal = async ({
 	const identity = await safeGetIdentityOnce();
 
 	const updated = await escrowApi.acceptDeal({ identity, dealId, claimCode });
+
+	if (fromNullable(updated.recipient)?.toText() !== identity.getPrincipal().toText()) {
+		throw new TipAlreadyClaimedError();
+	}
+
 	reflectDeal(updated);
 	return updated;
 };
@@ -195,18 +201,6 @@ export const reclaimDeal = async ({ dealId }: { dealId: bigint }): Promise<Escro
 	const updated = await escrowApi.reclaimDeal({ identity, dealId });
 	reflectDeal(updated);
 	return updated;
-};
-
-export const listMyDeals = async ({
-	offset,
-	limit
-}: {
-	offset?: bigint;
-	limit?: bigint;
-} = {}): Promise<EscrowDid.DealView[]> => {
-	const identity = await safeGetIdentityOnce();
-
-	return await escrowApi.listMyDeals({ identity, offset, limit });
 };
 
 // One identity for every page, so a sign-in change mid-load cannot mix two accounts.

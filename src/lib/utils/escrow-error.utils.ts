@@ -50,11 +50,24 @@ export const friendlyEscrowError = (error: EscrowCanisterError, t: I18n, token?:
 	return error.message;
 };
 
+// The canister answers a claim of a tip that is already settled with the deal, not
+// with an error, whoever asks: only the recipient on it says who was paid.
+export class TipAlreadyClaimedError extends Error {
+	constructor() {
+		super('The tip was claimed by someone else');
+		this.name = 'TipAlreadyClaimedError';
+	}
+}
+
 // What a failed escrow action shows: the mapped copy for an escrow
 // error, the raw message for anything else.
 export const friendlyActionError = (err: unknown, t: I18n, token?: Token): string => {
 	if (err instanceof EscrowCanisterError) {
 		return friendlyEscrowError(err, t, token);
+	}
+
+	if (err instanceof TipAlreadyClaimedError) {
+		return t.errors.already_claimed;
 	}
 
 	return err instanceof Error ? err.message : String(err);
