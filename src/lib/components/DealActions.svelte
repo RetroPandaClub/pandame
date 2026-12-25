@@ -29,11 +29,13 @@
 
 	interface Props {
 		deal: Deal;
+		/** Takes the deal the canister answered an action with. */
+		ondeal: (deal: Deal) => void;
 		/** Re-reads the deal after an action, so the buttons match the canister. */
 		onrefresh: () => void | Promise<void>;
 	}
 
-	let { deal, onrefresh }: Props = $props();
+	let { deal, ondeal, onrefresh }: Props = $props();
 
 	let progress = $state(false);
 	let error: string | undefined = $state(undefined);
@@ -87,16 +89,16 @@
 		error = undefined;
 
 		try {
-			await action();
+			ondeal(await action());
 		} catch (err) {
 			error = friendlyActionError(err, $i18n, $settlementToken);
 			console.error(`${op} failed:`, err);
-		} finally {
-			progress = false;
 		}
 
 		// Also after a failure: an `InvalidState` means the deal moved on without this page.
+		// The buttons stay off until the read ends, so none acts on a deal out of date.
 		await onrefresh();
+		progress = false;
 	};
 
 	const onConsent = () => wrap('consentDeal', () => consentDeal({ deal }));

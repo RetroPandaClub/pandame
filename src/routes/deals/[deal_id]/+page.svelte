@@ -308,7 +308,7 @@
 			</Button>
 		{/if}
 
-		<DealActions {deal} onrefresh={() => watch?.refresh()} />
+		<DealActions {deal} ondeal={(next) => (deal = next)} onrefresh={() => watch?.refresh()} />
 	{/if}
 </Sheet>
 
