@@ -96,7 +96,7 @@
 		}
 
 		// Also after a failure: an `InvalidState` means the deal moved on without this page.
-		// The buttons stay off meanwhile: they still belong to the deal before the action.
+		// The buttons stay off until the read ends, so none acts on a deal out of date.
 		await onrefresh();
 		progress = false;
 	};
