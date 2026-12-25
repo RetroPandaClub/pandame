@@ -24,7 +24,8 @@ vi.mock('$lib/services/identity.services', () => ({
 
 // Every action on a deal ends the same way: the new deal in the store, then a reload for the rest.
 describe('deal.services actions', () => {
-	const deal = (amount: bigint) => ({ id: 7n, amount }) as Partial<Deal> as Deal;
+	const deal = (amount: bigint) =>
+		({ id: 7n, amount, recipient: [identity.getPrincipal()] }) as Partial<Deal> as Deal;
 	const onReload = vi.fn();
 
 	const actions = [
