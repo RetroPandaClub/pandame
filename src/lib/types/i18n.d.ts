@@ -380,6 +380,7 @@ interface I18nCreate {
 	upload_cta: string;
 	upload_caption: string;
 	help_label: string;
+	counterparty_missing: string;
 }
 
 interface I18nShare {

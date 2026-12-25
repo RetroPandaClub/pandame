@@ -8,6 +8,7 @@
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import DealFeeSummary from '$lib/components/DealFeeSummary.svelte';
 	import ExpiryPolicyPicker from '$lib/components/ExpiryPolicyPicker.svelte';
 	import FormField from '$lib/components/FormField.svelte';
 	import InfoLink from '$lib/components/InfoLink.svelte';
@@ -22,6 +23,7 @@
 	import { DEAL_ROUTE } from '$lib/constants/routes.constants';
 	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 	import { settlementToken } from '$lib/derived/tokens.derived';
+	import { DealModes, type DealMode } from '$lib/enums/deal-mode';
 	import { EXPIRY_POLICY_DEFAULT, type ExpiryPolicyName } from '$lib/enums/expiry-policy';
 	import { ledgerFee } from '$lib/services/balance.services';
 	import {
@@ -35,13 +37,14 @@
 	import type { Deal, FeeSchedule } from '$lib/types/deal';
 	import { isClaimableTip } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
-	import { formatTokenAmount, msToNs, parseTokenAmount } from '$lib/utils/format.utils';
-
-	type Mode = 'pay' | 'receive';
+	import { msToNs, parseTokenAmount } from '$lib/utils/format.utils';
+	import { isPayerMissing } from '$lib/utils/new-deal.utils';
 
 	// Initial tab is taken from the `side` query param so the home
 	// chatbot's Pay / Receive pick lands on the matching variant.
-	let mode: Mode = $state(page.url.searchParams.get('side') === 'receive' ? 'receive' : 'pay');
+	let mode: DealMode = $state(
+		page.url.searchParams.get('side') === DealModes.Receive ? DealModes.Receive : DealModes.Pay
+	);
 	let counterpartyText = $state('');
 	let amountText = $state('');
 	let expiryLocal = $state(defaultExpiry());
@@ -61,23 +64,23 @@
 	let token = $derived($settlementToken);
 
 	let amount = $derived(token === undefined ? undefined : parseTokenAmount(amountText, token));
-	const shown = (value: bigint | undefined): string | undefined =>
-		value === undefined || token === undefined ? undefined : formatTokenAmount(value, token);
 	let counterparty = $derived(parsePrincipal(counterpartyText));
 	// Pay binds the counterparty as recipient, Receive as payer.
 	let parties = $derived({
-		recipient: mode === 'pay' ? counterparty : undefined,
-		payer: mode === 'receive' ? counterparty : undefined
+		recipient: mode === DealModes.Pay ? counterparty : undefined,
+		payer: mode === DealModes.Receive ? counterparty : undefined
 	});
 	let role = $derived(inferCreateRole(parties));
 	let expiryMs = $derived(Date.parse(expiryLocal));
 	let expiryNs = $derived(Number.isFinite(expiryMs) ? msToNs(expiryMs) : undefined);
 
+	let payerMissing = $derived(isPayerMissing({ mode, counterpartyText }));
 	let valid = $derived(
 		amount !== undefined &&
 			amount > 0n &&
 			expiryNs !== undefined &&
 			expiryMs > Date.now() &&
+			!payerMissing &&
 			(counterpartyText.trim().length === 0 || counterparty !== undefined)
 	);
 
@@ -119,7 +122,6 @@
 			? undefined
 			: createDeposit({ role, amount: depositAmount, ledgerFee: transferFee, fees });
 	});
-	let totalAmount = $derived(amount === undefined ? undefined : deposit?.total);
 
 	const submit = async () => {
 		if (!valid || amount === undefined || expiryNs === undefined) {
@@ -199,8 +201,8 @@
 		bind:value={mode}
 		ariaLabel={$i18n.create.mode_aria}
 		tabs={[
-			{ id: 'pay', label: $i18n.create.mode_pay },
-			{ id: 'receive', label: $i18n.create.mode_receive }
+			{ id: DealModes.Pay, label: $i18n.create.mode_pay },
+			{ id: DealModes.Receive, label: $i18n.create.mode_receive }
 		]}
 	/>
 </BrandHeader>
@@ -214,8 +216,11 @@
 		}}
 	>
 		<FormField
-			label={mode === 'pay' ? $i18n.create.recipient_wallet_label : $i18n.create.payer_wallet_label}
+			label={mode === DealModes.Pay
+				? $i18n.create.recipient_wallet_label
+				: $i18n.create.payer_wallet_label}
 			htmlFor="counterparty"
+			hint={payerMissing ? $i18n.create.counterparty_missing : undefined}
 		>
 			<TextInput id="counterparty" bind:value={counterpartyText} placeholder="abcde-12345-…" />
 		</FormField>
@@ -263,37 +268,7 @@
 			</div>
 		{/if}
 
-		<section class="flex flex-col gap-[8px]">
-			<h3 class="text-default text-label font-sans font-medium tracking-[-0.32px]">
-				{$i18n.create.summary_label}
-			</h3>
-			<dl
-				class="text-default grid grid-cols-[1fr_auto] gap-y-[6px] font-sans text-[14px] font-medium tracking-[-0.28px]"
-			>
-				<dt>{$i18n.create.summary_amount}</dt>
-				<dd class="text-right">
-					{shown(amount) ?? `0 ${token?.symbol ?? ''}`}
-				</dd>
-				<dt>{$i18n.create.summary_fee}</dt>
-				<dd class="text-right">
-					{shown(deposit?.ledgerFees) ?? $i18n.deals.row.none}
-				</dd>
-				{#if isBound}
-					<dt class="motion-safe:animate-pop">{$i18n.create.summary_dispute_reserve}</dt>
-					<dd class="motion-safe:animate-pop text-right">
-						{shown(deposit?.disputeReserve) ?? $i18n.deals.row.none}
-					</dd>
-					<dt class="motion-safe:animate-pop">{$i18n.create.summary_creation_fee}</dt>
-					<dd class="motion-safe:animate-pop text-right">
-						{shown(deposit?.creationFee) ?? $i18n.deals.row.none}
-					</dd>
-				{/if}
-				<dt class="font-sans font-medium">{$i18n.create.summary_total}</dt>
-				<dd class="text-right font-sans font-semibold">
-					{shown(totalAmount) ?? $i18n.deals.row.none}
-				</dd>
-			</dl>
-		</section>
+		<DealFeeSummary {amount} {deposit} {isBound} {token} />
 
 		<FormField label={$i18n.create.title_deal_label} htmlFor="title-deal">
 			<TextInput
