@@ -73,14 +73,6 @@
 	let expiryMs = $derived(Date.parse(expiryLocal));
 	let expiryNs = $derived(Number.isFinite(expiryMs) ? msToNs(expiryMs) : undefined);
 
-	let valid = $derived(
-		amount !== undefined &&
-			amount > 0n &&
-			expiryNs !== undefined &&
-			expiryMs > Date.now() &&
-			(counterpartyText.trim().length === 0 || counterparty !== undefined)
-	);
-
 	// Anti-spam creation fee, pulled at create time by the canister for
 	// every bound deal (recipient or payer pre-bound). Tips skip it.
 	let isBound = $derived(role !== 'tip-create');
@@ -120,6 +112,16 @@
 			: createDeposit({ role, amount: depositAmount, ledgerFee: transferFee, fees });
 	});
 	let totalAmount = $derived(amount === undefined ? undefined : deposit?.total);
+
+	// The total has to be on screen: it is what the user agrees to pay.
+	let valid = $derived(
+		amount !== undefined &&
+			amount > 0n &&
+			totalAmount !== undefined &&
+			expiryNs !== undefined &&
+			expiryMs > Date.now() &&
+			(counterpartyText.trim().length === 0 || counterparty !== undefined)
+	);
 
 	const submit = async () => {
 		if (!valid || amount === undefined || expiryNs === undefined) {
