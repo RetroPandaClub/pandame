@@ -417,6 +417,8 @@ interface I18nErrors {
 	deal_expired: string;
 	missing_claim_code: string;
 	invalid_claim_code: string;
+	already_claimed: string;
+	not_claimable: string;
 }
 
 interface I18n {

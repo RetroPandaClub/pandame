@@ -394,6 +394,8 @@
 		"unsupported_asset": "This settlement asset is not supported yet.",
 		"deal_expired": "This deal has expired: it can no longer be consented to, signed or claimed.",
 		"missing_claim_code": "This link has no claim code. Ask the sender for the full claim link.",
-		"invalid_claim_code": "This claim code does not match the deal. Ask the sender for the full claim link."
+		"invalid_claim_code": "This claim code does not match the deal. Ask the sender for the full claim link.",
+		"already_claimed": "Someone else has already claimed this tip.",
+		"not_claimable": "This tip can no longer be claimed."
 	}
 }

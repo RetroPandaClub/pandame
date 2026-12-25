@@ -12,8 +12,10 @@
 	import Money from '$lib/components/Money.svelte';
 	import PandaMark from '$lib/components/PandaMark.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
+	import { DEAL_ROUTE } from '$lib/constants/routes.constants';
 	import { settlementToken } from '$lib/derived/tokens.derived';
 	import { userPrincipalText, userSignedIn } from '$lib/derived/user.derived';
+	import { DealStatuses } from '$lib/enums/deal-status';
 	import { acceptDeal, getClaimableDeal } from '$lib/services/deal.services';
 	import { clockStore } from '$lib/stores/clock.store';
 	import { i18n } from '$lib/stores/i18n.store';
@@ -86,6 +88,12 @@
 			const accepted = await acceptDeal({ dealId, claimCode });
 
 			if (claimant === $userPrincipalText) {
+				// A two-party deal only records the signature: nothing is paid until both signed.
+				if (dealStatus(accepted) !== DealStatuses.Settled) {
+					await goto(DEAL_ROUTE(accepted.id));
+					return;
+				}
+
 				claimed = accepted;
 			}
 		} catch (err) {
@@ -228,7 +236,9 @@
 			</p>
 		{/if}
 
-		{#if isExpired(preview, $clockStore)}
+		{#if dealStatus(preview) !== DealStatuses.Funded}
+			<p class="text-body2 text-muted" role="note">{$i18n.errors.not_claimable}</p>
+		{:else if isExpired(preview, $clockStore)}
 			<p class="text-body2 text-muted" role="note">{$i18n.errors.deal_expired}</p>
 		{:else if !$userSignedIn}
 			<p class="text-body2 text-muted">{$i18n.claim.signin_description}</p>
