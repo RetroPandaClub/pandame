@@ -360,7 +360,9 @@
 		"add_documents_label": "Add Documents",
 		"upload_cta": "Choose files to upload",
 		"upload_caption": "Zip, Jpg or Pdf. Maximum files 10 MB",
-		"help_label": "Do you need help?"
+		"help_label": "Do you need help?",
+		"counterparty_self": "You cannot make a deal with yourself.",
+		"text_too_long": "Too long: use fewer than {max} characters."
 	},
 	"share": {
 		"title": "Share your deal",
