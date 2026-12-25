@@ -66,3 +66,7 @@ const BADGE_COUNT_MAX = 9;
 // A count badge reads `9+` past nine so it keeps its round shape.
 export const formatBadgeCount = (count: number): string =>
 	count > BADGE_COUNT_MAX ? `${BADGE_COUNT_MAX}+` : String(count);
+
+// Canister limits count UTF-8 bytes, so an accent or an emoji takes more than one.
+export const fitsInBytes = (text: string, max: number): boolean =>
+	new TextEncoder().encode(text.trim()).length <= max;

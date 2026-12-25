@@ -1,5 +1,6 @@
 import type { Token } from '$lib/types/token';
 import {
+	fitsInBytes,
 	formatBadgeCount,
 	formatTokenAmount,
 	msToNs,
@@ -97,6 +98,15 @@ describe('format.utils', () => {
 		it('caps counts above nine at 9+', () => {
 			expect(formatBadgeCount(10)).toBe('9+');
 			expect(formatBadgeCount(42)).toBe('9+');
+		});
+	});
+
+	describe('fitsInBytes', () => {
+		it('counts bytes, not letters, and ignores the spaces around', () => {
+			expect(fitsInBytes(' abcd ', 4)).toBe(true);
+			expect(fitsInBytes('abcde', 4)).toBe(false);
+			expect(fitsInBytes('èè', 4)).toBe(true);
+			expect(fitsInBytes('èèe', 4)).toBe(false);
 		});
 	});
 });

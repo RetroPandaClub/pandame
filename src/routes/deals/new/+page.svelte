@@ -7,6 +7,7 @@
 	import BrandHeader from '$lib/components/BrandHeader.svelte';
 	import BrandHeaderBackButton from '$lib/components/BrandHeaderBackButton.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import DealFeeSummary from '$lib/components/DealFeeSummary.svelte';
 	import ExpiryPolicyPicker from '$lib/components/ExpiryPolicyPicker.svelte';
 	import FormField from '$lib/components/FormField.svelte';
 	import InfoLink from '$lib/components/InfoLink.svelte';
@@ -18,10 +19,12 @@
 	import UploadCTA from '$lib/components/UploadCTA.svelte';
 	import UserPrincipalBadge from '$lib/components/UserPrincipalBadge.svelte';
 	import { NAT64_MAX } from '$lib/constants/app.constants';
+	import { DEAL_NOTE_MAX_BYTES, DEAL_TITLE_MAX_BYTES } from '$lib/constants/deal.constants';
 	import { PANEL_SIZE_DEFAULT } from '$lib/constants/dispute.constants';
 	import { DEAL_ROUTE } from '$lib/constants/routes.constants';
 	import { SETTLEMENT_LEDGER } from '$lib/constants/tokens.constants';
 	import { settlementToken } from '$lib/derived/tokens.derived';
+	import { userPrincipalText } from '$lib/derived/user.derived';
 	import { EXPIRY_POLICY_DEFAULT, type ExpiryPolicyName } from '$lib/enums/expiry-policy';
 	import { ledgerFee } from '$lib/services/balance.services';
 	import {
@@ -35,7 +38,8 @@
 	import type { Deal, FeeSchedule } from '$lib/types/deal';
 	import { isClaimableTip } from '$lib/utils/deal.utils';
 	import { friendlyActionError } from '$lib/utils/escrow-error.utils';
-	import { formatTokenAmount, msToNs, parseTokenAmount } from '$lib/utils/format.utils';
+	import { msToNs, parseTokenAmount } from '$lib/utils/format.utils';
+	import { newDealIssues } from '$lib/utils/new-deal.utils';
 	import { parsePrincipal } from '$lib/utils/parse.utils';
 
 	type Mode = 'pay' | 'receive';
@@ -62,8 +66,6 @@
 	let token = $derived($settlementToken);
 
 	let amount = $derived(token === undefined ? undefined : parseTokenAmount(amountText, token));
-	const shown = (value: bigint | undefined): string | undefined =>
-		value === undefined || token === undefined ? undefined : formatTokenAmount(value, token);
 	let counterparty = $derived(parsePrincipal(counterpartyText));
 	// Pay binds the counterparty as recipient, Receive as payer.
 	let parties = $derived({
@@ -74,13 +76,31 @@
 	let expiryMs = $derived(Date.parse(expiryLocal));
 	let expiryNs = $derived(Number.isFinite(expiryMs) ? msToNs(expiryMs) : undefined);
 
+	let issues = $derived(
+		newDealIssues({
+			counterpartyText,
+			counterparty,
+			self: $userPrincipalText,
+			title: titleDeal,
+			agreement
+		})
+	);
+	let counterpartyHint = $derived(
+		issues.counterparty &&
+			{
+				invalid: $i18n.admin.invalid_principal,
+				self: $i18n.create.counterparty_self
+			}[issues.counterparty]
+	);
+	const tooLong = (max: number) => $i18n.create.text_too_long.replace('{max}', String(max));
+
 	let valid = $derived(
 		amount !== undefined &&
 			amount > 0n &&
 			expiryNs !== undefined &&
 			expiryNs <= NAT64_MAX &&
 			expiryMs > Date.now() &&
-			(counterpartyText.trim().length === 0 || counterparty !== undefined)
+			Object.values(issues).every((issue) => issue === undefined)
 	);
 
 	// Anti-spam creation fee, pulled at create time by the canister for
@@ -121,7 +141,6 @@
 			? undefined
 			: createDeposit({ role, amount: depositAmount, ledgerFee: transferFee, fees });
 	});
-	let totalAmount = $derived(amount === undefined ? undefined : deposit?.total);
 
 	const submit = async () => {
 		if (!valid || amount === undefined || expiryNs === undefined) {
@@ -207,6 +226,7 @@
 		<FormField
 			label={mode === 'pay' ? $i18n.create.recipient_wallet_label : $i18n.create.payer_wallet_label}
 			htmlFor="counterparty"
+			hint={counterpartyHint}
 		>
 			<TextInput id="counterparty" bind:value={counterpartyText} placeholder="abcde-12345-…" />
 		</FormField>
@@ -254,39 +274,13 @@
 			</div>
 		{/if}
 
-		<section class="flex flex-col gap-[8px]">
-			<h3 class="text-default text-label font-sans font-medium tracking-[-0.32px]">
-				{$i18n.create.summary_label}
-			</h3>
-			<dl
-				class="text-default grid grid-cols-[1fr_auto] gap-y-[6px] font-sans text-[14px] font-medium tracking-[-0.28px]"
-			>
-				<dt>{$i18n.create.summary_amount}</dt>
-				<dd class="text-right">
-					{shown(amount) ?? `0 ${token?.symbol ?? ''}`}
-				</dd>
-				<dt>{$i18n.create.summary_fee}</dt>
-				<dd class="text-right">
-					{shown(deposit?.ledgerFees) ?? $i18n.deals.row.none}
-				</dd>
-				{#if isBound}
-					<dt class="motion-safe:animate-pop">{$i18n.create.summary_dispute_reserve}</dt>
-					<dd class="motion-safe:animate-pop text-right">
-						{shown(deposit?.disputeReserve) ?? $i18n.deals.row.none}
-					</dd>
-					<dt class="motion-safe:animate-pop">{$i18n.create.summary_creation_fee}</dt>
-					<dd class="motion-safe:animate-pop text-right">
-						{shown(deposit?.creationFee) ?? $i18n.deals.row.none}
-					</dd>
-				{/if}
-				<dt class="font-sans font-medium">{$i18n.create.summary_total}</dt>
-				<dd class="text-right font-sans font-semibold">
-					{shown(totalAmount) ?? $i18n.deals.row.none}
-				</dd>
-			</dl>
-		</section>
+		<DealFeeSummary {amount} {deposit} {isBound} {token} />
 
-		<FormField label={$i18n.create.title_deal_label} htmlFor="title-deal">
+		<FormField
+			label={$i18n.create.title_deal_label}
+			htmlFor="title-deal"
+			hint={issues.title && tooLong(DEAL_TITLE_MAX_BYTES)}
+		>
 			<TextInput
 				id="title-deal"
 				bind:value={titleDeal}
@@ -294,7 +288,11 @@
 			/>
 		</FormField>
 
-		<FormField label={$i18n.create.agreement_label} htmlFor="agreement-details">
+		<FormField
+			label={$i18n.create.agreement_label}
+			htmlFor="agreement-details"
+			hint={issues.agreement && tooLong(DEAL_NOTE_MAX_BYTES)}
+		>
 			<textarea
 				id="agreement-details"
 				bind:value={agreement}
