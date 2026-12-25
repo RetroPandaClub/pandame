@@ -8,7 +8,11 @@ export interface NewDealIssues {
 	agreement?: 'too-long';
 }
 
-/** What the escrow would refuse in a new deal, so the form can say it first. */
+/**
+ * What stops a new deal, said before any money moves: what the escrow would
+ * refuse, and the user's own wallet, which it would take as a tip or as a deal
+ * without a payer.
+ */
 export const newDealIssues = ({
 	counterpartyText,
 	counterparty,
@@ -26,6 +30,10 @@ export const newDealIssues = ({
 	const counterpartyIssue = (): NewDealIssues['counterparty'] => {
 		if (counterparty === undefined) {
 			return counterpartyText.trim().length === 0 ? undefined : 'invalid';
+		}
+
+		if (counterparty.isAnonymous()) {
+			return 'invalid';
 		}
 
 		return counterparty.toText() === self ? 'self' : undefined;

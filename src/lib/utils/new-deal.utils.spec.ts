@@ -4,7 +4,8 @@ import { parsePrincipal } from '$lib/utils/parse.utils';
 import { describe, expect, it } from 'vitest';
 
 const ME = 'ryjl3-tyaaa-aaaaa-aaaba-cai';
-const OTHER = '2vxsx-fae';
+const OTHER = 'mxzaz-hqaaa-aaaar-qaada-cai';
+const ANONYMOUS = '2vxsx-fae';
 
 describe('new-deal.utils', () => {
 	describe('newDealIssues', () => {
@@ -24,8 +25,9 @@ describe('new-deal.utils', () => {
 			expect(issues({ wallet: ' ' })).toEqual(NONE);
 		});
 
-		it('should refuse a wallet that is not one, and the own one', () => {
+		it('should refuse a wallet that is not one, that is nobody, and the own one', () => {
 			expect(issues({ wallet: 'nope' }).counterparty).toBe('invalid');
+			expect(issues({ wallet: ANONYMOUS }).counterparty).toBe('invalid');
 			expect(issues({ wallet: ME }).counterparty).toBe('self');
 		});
 
