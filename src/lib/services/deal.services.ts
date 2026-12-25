@@ -12,6 +12,7 @@ import type { TokenLedger } from '$lib/types/token';
 import { consentState, expiryPolicyFromName, sideOf } from '$lib/utils/deal.utils';
 import { emit } from '$lib/utils/events.utils';
 import { readAllPages } from '$lib/utils/pagination.utils';
+import { oneAtATime } from '$lib/utils/turn.utils';
 import { toNullable } from '@dfinity/utils';
 import type { IcrcAccount } from '@icp-sdk/canisters/ledger/icrc';
 import { Principal } from '@icp-sdk/core/principal';
@@ -47,6 +48,10 @@ const expiryPolicyArg = ({
 }): [] | [ExpiryPolicy] =>
 	role === 'tip-create' || expiryPolicy === undefined ? [] : [expiryPolicyFromName(expiryPolicy)];
 
+// The escrow is the same spender for every deal and a new approval replaces the
+// one before: two "approve, then pull" at once would leave one pull short.
+const inTurn = oneAtATime();
+
 /**
  * Every create needs a pre-approval because `create_deal` pulls the
  * creator's deposit in the same call. Two-party amounts aren't known
@@ -58,46 +63,47 @@ const expiryPolicyArg = ({
  * two-party deals `funded` is the `Created` snapshot; it flips to
  * `Funded` when the counterparty consents.
  */
-export const createAndFundDeal = async (
+export const createAndFundDeal = (
 	request: CreateDealRequest
-): Promise<{ created: EscrowDid.DealView; funded: EscrowDid.DealView }> => {
-	const identity = await safeGetIdentityOnce();
-	const token = request.token ?? SETTLEMENT_LEDGER;
-	const ledger = createdLedger(token);
-	const role = inferCreateRole(request);
+): Promise<{ created: EscrowDid.DealView; funded: EscrowDid.DealView }> =>
+	inTurn(async () => {
+		const identity = await safeGetIdentityOnce();
+		const token = request.token ?? SETTLEMENT_LEDGER;
+		const ledger = createdLedger(token);
+		const role = inferCreateRole(request);
 
-	const ledgerFee = await ledgerApi.transactionFee({
-		identity,
-		ledgerCanisterId: token.ledgerCanisterId
+		const ledgerFee = await ledgerApi.transactionFee({
+			identity,
+			ledgerCanisterId: token.ledgerCanisterId
+		});
+
+		await ledgerApi.approve({
+			identity,
+			ledgerCanisterId: token.ledgerCanisterId,
+			amount: await createApprovalAmount({ role, amount: request.amount, ledgerFee }),
+			spender: spenderAccount(),
+			expiresAt: request.expires_at_ns
+		});
+
+		const created = await escrowApi.createDeal({
+			identity,
+			params: {
+				amount: request.amount,
+				expires_at_ns: request.expires_at_ns,
+				title: opt(request.title),
+				note: opt(request.note),
+				recipient: opt(request.recipient),
+				payer: opt(request.payer),
+				asset: { Icrc: ledger },
+				panel_size: opt(request.panelSize),
+				expiry_policy: expiryPolicyArg({ role, expiryPolicy: request.expiryPolicy })
+			}
+		});
+
+		reflectDeal(created);
+
+		return { created, funded: created };
 	});
-
-	await ledgerApi.approve({
-		identity,
-		ledgerCanisterId: token.ledgerCanisterId,
-		amount: await createApprovalAmount({ role, amount: request.amount, ledgerFee }),
-		spender: spenderAccount(),
-		expiresAt: request.expires_at_ns
-	});
-
-	const created = await escrowApi.createDeal({
-		identity,
-		params: {
-			amount: request.amount,
-			expires_at_ns: request.expires_at_ns,
-			title: opt(request.title),
-			note: opt(request.note),
-			recipient: opt(request.recipient),
-			payer: opt(request.payer),
-			asset: { Icrc: ledger },
-			panel_size: opt(request.panelSize),
-			expiry_policy: expiryPolicyArg({ role, expiryPolicy: request.expiryPolicy })
-		}
-	});
-
-	reflectDeal(created);
-
-	return { created, funded: created };
-};
 
 /**
  * Tip-claim entrypoint (`/claim/[deal_id]`). Open deals require the
@@ -142,32 +148,33 @@ export const signNo = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.
  * state-flip consents (e.g. payer on a 3a deal) skip it. Amounts are
  * exact because the deal snapshot already carries the fees.
  */
-export const consentDeal = async ({ deal }: { deal: Deal }): Promise<EscrowDid.DealView> => {
-	const identity = await safeGetIdentityOnce();
-	const role = inferConsentRole(deal, identity.getPrincipal());
+export const consentDeal = ({ deal }: { deal: Deal }): Promise<EscrowDid.DealView> =>
+	inTurn(async () => {
+		const identity = await safeGetIdentityOnce();
+		const role = inferConsentRole(deal, identity.getPrincipal());
 
-	if (role !== undefined) {
-		const ledgerCanisterId = deal.asset.Icrc.toText();
-		const ledgerFee = await ledgerApi.transactionFee({ identity, ledgerCanisterId });
+		if (role !== undefined) {
+			const ledgerCanisterId = deal.asset.Icrc.toText();
+			const ledgerFee = await ledgerApi.transactionFee({ identity, ledgerCanisterId });
 
-		await ledgerApi.approve({
-			identity,
-			ledgerCanisterId,
-			amount: preApprovalAmount({
-				role,
-				amount: deal.amount,
-				disputeReservePerParty: deal.fees.dispute_reserve_per_party,
-				ledgerFee
-			}),
-			spender: spenderAccount(),
-			expiresAt: deal.expires_at_ns
-		});
-	}
+			await ledgerApi.approve({
+				identity,
+				ledgerCanisterId,
+				amount: preApprovalAmount({
+					role,
+					amount: deal.amount,
+					disputeReservePerParty: deal.fees.dispute_reserve_per_party,
+					ledgerFee
+				}),
+				spender: spenderAccount(),
+				expiresAt: deal.expires_at_ns
+			});
+		}
 
-	const updated = await escrowApi.consentDeal({ identity, dealId: deal.id });
-	reflectDeal(updated);
-	return updated;
-};
+		const updated = await escrowApi.consentDeal({ identity, dealId: deal.id });
+		reflectDeal(updated);
+		return updated;
+	});
 
 export const rejectDeal = async ({ dealId }: { dealId: bigint }): Promise<EscrowDid.DealView> => {
 	const identity = await safeGetIdentityOnce();
