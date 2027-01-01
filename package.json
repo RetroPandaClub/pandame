@@ -54,7 +54,7 @@
 		"eslint-plugin-import-x": "^4.19.0",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.14.0",
-		"jsdom": "^31.0.1",
+		"jsdom": "^31.3.0",
 		"playwright": "^1.59.1",
 		"postcss": "^8.5.31",
 		"prettier": "^3.10.1",
